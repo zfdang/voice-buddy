@@ -4,6 +4,8 @@ import Accelerate
 struct AutomaticMicrophoneRouter {
     static let sampleRate = 16_000
     private static let windowFrames = sampleRate / 10
+    private static let minimumWaitFrames = 4 * windowFrames
+    private static let maximumWaitFrames = 10 * windowFrames
     private static let activityThreshold: Float = 0.002
     private static let switchRatio: Float = 2 // 6 dB
 
@@ -39,19 +41,21 @@ struct AutomaticMicrophoneRouter {
     }
 
     private var pending: [Int: [String: Track]] = [:]
-    private var nextFrameBySource: [String: Int] = [:]
+    private var nextFrameBySource: [String: Int]
     private var finalizedThrough = 0
     private var newestFrame = 0
+    private var waitFrames = minimumWaitFrames
     private var activeUID: String
     private var challengerUID: String?
 
-    init(preferredUID: String) {
+    init(preferredUID: String, sourceUIDs: Set<String>) {
         activeUID = preferredUID
+        nextFrameBySource = Dictionary(uniqueKeysWithValues: sourceUIDs.map { ($0, 0) })
     }
 
     mutating func append(_ samples: UnsafeBufferPointer<Float>, from uid: String, at frame: Int) -> [Segment] {
-        guard !samples.isEmpty, frame >= 0 else { return [] }
-        let previousEnd = nextFrameBySource[uid] ?? frame
+        guard !samples.isEmpty, frame >= 0, let lastEnd = nextFrameBySource[uid] else { return [] }
+        let previousEnd = lastEnd == 0 ? frame : lastEnd
         // Allow small differences between the resampler output size and the next timestamp.
         let start = abs(previousEnd - frame) <= 16 ? previousEnd : frame
         let end = start + samples.count
@@ -68,8 +72,11 @@ struct AutomaticMicrophoneRouter {
             cursor += count
         }
         newestFrame = max(newestFrame, end)
-        // Give inputs with larger callback buffers one extra window to arrive.
-        return drain(through: newestFrame - Self.windowFrames)
+        waitFrames = min(Self.maximumWaitFrames, max(waitFrames, samples.count + 2 * Self.windowFrames))
+        // Wait until every input reaches the window boundary. Cap the wait so a
+        // disconnected input or an input that never produced samples can't block dictation.
+        let allSourcesThrough = nextFrameBySource.values.min() ?? 0
+        return drain(through: max(allSourcesThrough, newestFrame - waitFrames))
     }
 
     mutating func finish() -> [Segment] {
@@ -111,9 +118,8 @@ struct AutomaticMicrophoneRouter {
             challengerUID = nil
         }
 
-        guard let track = tracks[activeUID],
-              let first = tracks.values.map(\.firstFrame).min(),
-              let end = tracks.values.map(\.endFrame).max() else { return nil }
-        return Segment(uid: activeUID, samples: track.samples[first ..< end], changedSource: activeUID != previousUID)
+        guard let track = tracks[activeUID] else { return nil }
+        return Segment(uid: activeUID, samples: track.samples[track.firstFrame ..< track.endFrame],
+                       changedSource: activeUID != previousUID)
     }
 }

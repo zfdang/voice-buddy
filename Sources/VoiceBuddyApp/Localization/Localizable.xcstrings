@@ -2110,6 +2110,23 @@
         }
       }
     },
+    "No physical microphone is available for automatic detection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No physical microphone is available for automatic detection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可用于自动检测的实体麦克风。"
+          }
+        }
+      }
+    },
     "No audio was captured. Check your microphone and try again.": {
       "extractionState": "manual",
       "localizations": {

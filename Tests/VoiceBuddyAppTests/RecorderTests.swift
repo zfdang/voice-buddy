@@ -1,7 +1,17 @@
+import CoreAudio
 import XCTest
 @testable import VoiceBuddyApp
 
 final class RecorderTests: XCTestCase {
+    func testAutomaticCaptureOnlyAllowsKnownHardwareTransports() {
+        XCTAssertTrue(AudioDevices.supportsAutomaticCapture(transportType: kAudioDeviceTransportTypeBuiltIn))
+        XCTAssertTrue(AudioDevices.supportsAutomaticCapture(transportType: kAudioDeviceTransportTypeUSB))
+        XCTAssertTrue(AudioDevices.supportsAutomaticCapture(transportType: kAudioDeviceTransportTypeBluetooth))
+        XCTAssertFalse(AudioDevices.supportsAutomaticCapture(transportType: kAudioDeviceTransportTypeVirtual))
+        XCTAssertFalse(AudioDevices.supportsAutomaticCapture(transportType: kAudioDeviceTransportTypeAggregate))
+        XCTAssertFalse(AudioDevices.supportsAutomaticCapture(transportType: kAudioDeviceTransportTypeUnknown))
+    }
+
     func testUnavailableDeviceFallsBackToDefaultWhenRequested() throws {
         guard ProcessInfo.processInfo.environment["VOICE_BUDDY_TEST_MICROPHONE"] != nil else {
             throw XCTSkip("Set VOICE_BUDDY_TEST_MICROPHONE to test microphone fallback")
