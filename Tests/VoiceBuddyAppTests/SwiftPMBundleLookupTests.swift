@@ -18,6 +18,33 @@ final class SwiftPMBundleLookupTests: XCTestCase {
         XCTAssertEqual(resolved, expected)
     }
 
+    func testRedirectsWhenRequestedPathUsesSymlinkedParentDirectory() throws {
+        let manager = FileManager.default
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("VoiceBuddyBundleLookup-\(UUID().uuidString)")
+        let app = root.appendingPathComponent("Voice Buddy.app")
+        let resources = app.appendingPathComponent("Contents/Resources")
+        let bundleName = "VoiceBuddy_VoiceBuddyApp.bundle"
+        let expected = resources.appendingPathComponent(bundleName).path
+        defer { try? manager.removeItem(at: root) }
+
+        try manager.createDirectory(at: resources.appendingPathComponent(bundleName), withIntermediateDirectories: true)
+        let linkedRoot = root.appendingPathComponent("linked")
+        try manager.createSymbolicLink(at: linkedRoot, withDestinationURL: root)
+
+        // The requested bundle does not exist, so standardizedFileURL cannot resolve
+        // the symlink in its parent directory; the main bundle URL can.
+        let requested = linkedRoot.appendingPathComponent("Voice Buddy.app")
+            .appendingPathComponent(bundleName).path
+        let resolved = SwiftPMBundleLookup.fallbackPath(
+            forRequestedPath: requested,
+            mainBundleURL: app,
+            resourceURL: resources
+        )
+
+        XCTAssertEqual(resolved, expected)
+    }
+
     func testDoesNotRedirectWhenRequestedBundleAlreadyExistsAtRoot() {
         let mainURL = URL(fileURLWithPath: "/tmp/Build/Products")
         let resourceURL = URL(fileURLWithPath: "/tmp/Build/Products/Contents/Resources")

@@ -62,6 +62,27 @@ jobs:
         with:
           path: './pages'
 
+      # actions/deploy-pages looks up the artifact through the GitHub API and can
+      # race the upload on a freshly created run (it reported 0 artifacts while the
+      # artifact existed a second later). Wait until the artifact is visible first.
+      - name: Wait for Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          for attempt in $(seq 1 12); do
+            if gh api "repos/$GH_REPO/actions/runs/${{ github.run_id }}/artifacts" \
+                --jq '.artifacts[] | select(.name == "github-pages") | .id' | grep -q .; then
+              echo "Pages artifact is available"
+              exit 0
+            fi
+            echo "Waiting for Pages artifact (attempt $attempt/12)"
+            sleep 5
+          done
+          echo "Pages artifact did not become visible" >&2
+          exit 1
+
       - name: Deploy to GitHub Pages (myvoicebuddy.com)
         id: deployment
         uses: actions/deploy-pages@v5

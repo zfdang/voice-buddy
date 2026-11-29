@@ -19,16 +19,18 @@ enum SwiftPMBundleLookup {
     ) -> String? {
         guard let resourceURL else { return nil }
 
-        let requestedURL = URL(fileURLWithPath: requestedPath).standardizedFileURL
+        let requestedURL = URL(fileURLWithPath: requestedPath)
         let bundleName = requestedURL.lastPathComponent
-        guard bundleName.hasSuffix(".bundle"), !bundleName.isEmpty else {
+        guard bundleName.hasSuffix(".bundle"), bundleName.count > ".bundle".count else {
             return nil
         }
 
-        let expectedRootPath = mainBundleURL.standardizedFileURL
-            .appendingPathComponent(bundleName)
-            .path
-        guard requestedURL.path == expectedRootPath else {
+        // Compare directories by filesystem identity instead of normalized strings.
+        // `standardizedFileURL` resolves symlinks only for path components that exist:
+        // for a missing `<App>.app/<Name>.bundle` it can turn the main bundle path
+        // `/private/tmp/App.app` into `/tmp/App.app`, while the requested path keeps
+        // `/private/tmp/...`, making a string comparison reject a valid lookup.
+        guard sameDirectory(requestedURL.deletingLastPathComponent(), mainBundleURL) else {
             return nil
         }
 
@@ -36,14 +38,33 @@ enum SwiftPMBundleLookup {
             return nil
         }
 
-        let candidatePath = resourceURL.standardizedFileURL
-            .appendingPathComponent(bundleName)
-            .path
-        guard candidatePath != requestedURL.path, fileExists(candidatePath) else {
-            return nil
+        let candidates = [
+            resourceURL.appendingPathComponent(bundleName),
+            mainBundleURL.appendingPathComponent("Contents/Resources").appendingPathComponent(bundleName)
+        ]
+        for candidate in candidates {
+            let path = candidate.path
+            guard path != requestedURL.path, fileExists(path) else { continue }
+            return path
         }
 
-        return candidatePath
+        return nil
+    }
+
+    private static func sameDirectory(_ lhs: URL, _ rhs: URL) -> Bool {
+        let manager = FileManager.default
+        if let lhsID = manager.fileSystemIdentifier(for: lhs.path),
+           let rhsID = manager.fileSystemIdentifier(for: rhs.path) {
+            return lhsID == rhsID
+        }
+        return lhs.standardizedFileURL.path == rhs.standardizedFileURL.path
+    }
+}
+
+private extension FileManager {
+    func fileSystemIdentifier(for path: String) -> NSNumber? {
+        guard let attributes = try? attributesOfItem(atPath: path) else { return nil }
+        return attributes[.systemFileNumber] as? NSNumber
     }
 }
 

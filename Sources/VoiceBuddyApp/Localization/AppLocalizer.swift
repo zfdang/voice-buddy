@@ -16,8 +16,29 @@ enum AppLocalizer {
         let strings: [String: Entry]
     }
 
+    private static let resourceBundleName = "VoiceBuddy_VoiceBuddyApp.bundle"
+
+    /// Locates the SwiftPM resource bundle without evaluating `Bundle.module` first.
+    /// A packaged app keeps the bundle in `Contents/Resources`, while `swift test`
+    /// and development builds keep it next to the build products.
+    private static let resourceBundle: Bundle? = {
+        let manager = FileManager.default
+        let roots = [
+            Bundle.main.resourceURL,
+            Bundle.main.bundleURL.appendingPathComponent("Contents/Resources"),
+            Bundle.main.bundleURL
+        ]
+        for root in roots.compactMap({ $0 }) {
+            let path = root.appendingPathComponent(resourceBundleName).path
+            if manager.fileExists(atPath: path), let bundle = Bundle(path: path) {
+                return bundle
+            }
+        }
+        return Bundle.module
+    }()
+
     private static let catalogStrings: [String: [String: String]] = {
-        guard let url = Bundle.module.url(forResource: "Localizable", withExtension: "xcstrings"),
+        guard let url = resourceBundle?.url(forResource: "Localizable", withExtension: "xcstrings"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode(XCStringsCatalog.self, from: data) else {
             return [:]
@@ -40,12 +61,13 @@ enum AppLocalizer {
         interfaceLanguage == "zh" || (interfaceLanguage == "system" && preferredLanguages.first?.hasPrefix("zh") == true)
     }
 
-    static func string(_ key: String, interfaceLanguage: String, bundle: Bundle = Bundle.module) -> String {
+    static func string(_ key: String, interfaceLanguage: String, bundle: Bundle? = nil) -> String {
         let useChinese = isChinese(interfaceLanguage: interfaceLanguage)
         let targetLang = useChinese ? "zh-Hans" : "en"
+        let resolvedBundle = bundle ?? resourceBundle
 
         // 1. Prefer compiled `.lproj` when built via Xcode IDE.
-        if let lprojPath = bundle.path(forResource: targetLang, ofType: "lproj"),
+        if let lprojPath = resolvedBundle?.path(forResource: targetLang, ofType: "lproj"),
            let lprojBundle = Bundle(path: lprojPath) {
             let localized = lprojBundle.localizedString(forKey: key, value: nil, table: nil)
             if localized != key || !useChinese {
@@ -54,7 +76,7 @@ enum AppLocalizer {
         }
 
         // 2. Use parsed `Localizable.xcstrings` catalog (standard SwiftPM CLI resource bundle).
-        if bundle === Bundle.module,
+        if resolvedBundle === resourceBundle,
            let value = catalogStrings[key]?[targetLang] {
             return value
         }
