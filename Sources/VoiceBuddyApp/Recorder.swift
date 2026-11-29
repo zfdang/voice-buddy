@@ -108,7 +108,9 @@ final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
         guard let primary else { throw Self.configurationError() }
         lock.lock(); samples = []; level = 0; diagnostics = CaptureDiagnostics(); lock.unlock()
         sources = configured
-        automaticRouter = configured.count > 1 ? AutomaticMicrophoneRouter(preferredUID: primary.uniqueID) : nil
+        automaticRouter = configured.count > 1
+            ? AutomaticMicrophoneRouter(preferredUID: primary.uniqueID, sourceUIDs: Set(configured.values.map { $0.device.uniqueID }))
+            : nil
         self.session = session
         session.startRunning()
         guard session.isRunning else {
@@ -210,13 +212,13 @@ final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
 
     func stop() -> (samples: [Float], diagnostics: CaptureDiagnostics) {
         session?.stopRunning()
-        for output in session?.outputs ?? [] {
-            (output as? AVCaptureAudioDataOutput)?.setSampleBufferDelegate(nil, queue: nil)
-        }
         captureQueue.sync {
             if let remaining = automaticRouter?.finish() { append(remaining) }
             automaticRouter = nil
             sources = [:]
+        }
+        for output in session?.outputs ?? [] {
+            (output as? AVCaptureAudioDataOutput)?.setSampleBufferDelegate(nil, queue: nil)
         }
         session = nil
         lock.lock(); defer { lock.unlock() }
