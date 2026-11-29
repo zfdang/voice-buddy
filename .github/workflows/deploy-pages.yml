@@ -57,32 +57,50 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      # Keep reruns from matching a previous attempt's artifact.
       - name: Upload Pages site artifact
+        id: upload
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: './pages'
 
-      # actions/deploy-pages looks up the artifact through the GitHub API and can
-      # race the upload on a freshly created run (it reported 0 artifacts while the
-      # artifact existed a second later). Wait until the artifact is visible first.
+      # Match the artifact client used by actions/deploy-pages@v5.
+      - name: Install Pages artifact client
+        run: npm install --prefix "$RUNNER_TEMP/pages-artifact-client" --no-audit --no-fund --no-package-lock --ignore-scripts @actions/artifact@2.1.8
+
       - name: Wait for Pages artifact to become visible
+        uses: actions/github-script@v8
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        shell: bash
-        run: |
-          for attempt in $(seq 1 12); do
-            if gh api "repos/$GH_REPO/actions/runs/${{ github.run_id }}/artifacts" \
-                --jq '.artifacts[] | select(.name == "github-pages") | .id' | grep -q .; then
-              echo "Pages artifact is available"
-              exit 0
-            fi
-            echo "Waiting for Pages artifact (attempt $attempt/12)"
-            sleep 5
-          done
-          echo "Pages artifact did not become visible" >&2
-          exit 1
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        with:
+          script: |
+            const { join } = require('node:path')
+            const { DefaultArtifactClient } = require(join(
+              process.env.RUNNER_TEMP, 'pages-artifact-client/node_modules/@actions/artifact'
+            ))
+            const { PAGES_ARTIFACT_NAME: name, PAGES_ARTIFACT_ID: id } = process.env
+            if (!id) throw new Error('Upload did not return a Pages artifact ID')
+
+            const client = new DefaultArtifactClient()
+            for (let attempt = 1; attempt <= 12; attempt++) {
+              try {
+                const { artifacts } = await client.listArtifacts()
+                const matches = artifacts.filter(artifact => artifact.name === name)
+                if (matches.length === 1 && String(matches[0].id) === id) {
+                  core.info(`Pages artifact ${id} is available`)
+                  return
+                }
+              } catch (error) {
+                core.info(`Artifact lookup failed: ${error.message}`)
+              }
+              if (attempt < 12) await new Promise(resolve => setTimeout(resolve, 5000))
+            }
+            throw new Error(`Pages artifact ${id} did not become visible`)
 
       - name: Deploy to GitHub Pages (myvoicebuddy.com)
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
