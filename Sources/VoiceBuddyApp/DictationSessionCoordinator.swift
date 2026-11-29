@@ -278,7 +278,13 @@ final class DictationSessionCoordinator {
 
         do {
             let microphoneName = try recorder.start(deviceUID: prefs.microphoneUID)
-            DiagnosticLog.shared.record("recording.device id=\(diagnosticSession) name=\(microphoneName.debugDescription) selection=\(prefs.microphoneUID.isEmpty ? "default" : "selected")")
+            let selection: String
+            switch prefs.microphoneUID {
+            case Recorder.automaticDeviceUID: selection = "automatic"
+            case "": selection = "default"
+            default: selection = "selected"
+            }
+            DiagnosticLog.shared.record("recording.device id=\(diagnosticSession) name=\(microphoneName.debugDescription) selection=\(selection)")
             hud.recording = true
             DiagnosticLog.shared.record("recording.started id=\(diagnosticSession)")
             if prefs.pauseMediaDuringRecording {
