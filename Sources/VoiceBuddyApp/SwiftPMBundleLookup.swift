@@ -19,16 +19,14 @@ enum SwiftPMBundleLookup {
     ) -> String? {
         guard let resourceURL else { return nil }
 
-        let requestedURL = URL(fileURLWithPath: requestedPath).standardizedFileURL
+        let requestedURL = URL(fileURLWithPath: requestedPath)
         let bundleName = requestedURL.lastPathComponent
-        guard bundleName.hasSuffix(".bundle"), !bundleName.isEmpty else {
+        guard bundleName.hasSuffix(".bundle"), bundleName.count > ".bundle".count else {
             return nil
         }
 
-        let expectedRootPath = mainBundleURL.standardizedFileURL
-            .appendingPathComponent(bundleName)
-            .path
-        guard requestedURL.path == expectedRootPath else {
+        // Resolve the existing parent directory of the missing resource bundle.
+        guard sameDirectory(requestedURL.deletingLastPathComponent(), mainBundleURL) else {
             return nil
         }
 
@@ -36,14 +34,33 @@ enum SwiftPMBundleLookup {
             return nil
         }
 
-        let candidatePath = resourceURL.standardizedFileURL
-            .appendingPathComponent(bundleName)
-            .path
-        guard candidatePath != requestedURL.path, fileExists(candidatePath) else {
-            return nil
+        let candidates = [
+            resourceURL.appendingPathComponent(bundleName),
+            mainBundleURL.appendingPathComponent("Contents/Resources").appendingPathComponent(bundleName)
+        ]
+        for candidate in candidates {
+            let path = candidate.path
+            guard path != requestedURL.path, fileExists(path) else { continue }
+            return path
         }
 
-        return candidatePath
+        return nil
+    }
+
+    private static func sameDirectory(_ lhs: URL, _ rhs: URL) -> Bool {
+        let lhsPath = lhs.resolvingSymlinksInPath().standardizedFileURL.path
+        let rhsPath = rhs.resolvingSymlinksInPath().standardizedFileURL.path
+        if lhsPath == rhsPath { return true }
+
+        let manager = FileManager.default
+        guard let lhsAttributes = try? manager.attributesOfItem(atPath: lhsPath),
+              let rhsAttributes = try? manager.attributesOfItem(atPath: rhsPath),
+              lhsAttributes[.type] as? FileAttributeType == .typeDirectory,
+              rhsAttributes[.type] as? FileAttributeType == .typeDirectory,
+              let lhsVolume = lhsAttributes[.systemNumber] as? NSNumber,
+              let lhsInode = lhsAttributes[.systemFileNumber] as? NSNumber else { return false }
+        return lhsVolume == rhsAttributes[.systemNumber] as? NSNumber
+            && lhsInode == rhsAttributes[.systemFileNumber] as? NSNumber
     }
 }
 
