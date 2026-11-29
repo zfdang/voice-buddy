@@ -31,6 +31,8 @@ final class SwiftPMBundleLookupTests: XCTestCase {
         try manager.createDirectory(at: resources.appendingPathComponent(bundleName), withIntermediateDirectories: true)
         let linkedRoot = root.appendingPathComponent("linked")
         try manager.createSymbolicLink(at: linkedRoot, withDestinationURL: root)
+        let appAlias = root.appendingPathComponent("Alias.app")
+        try manager.createSymbolicLink(at: appAlias, withDestinationURL: app)
 
         // The requested bundle does not exist, so standardizedFileURL cannot resolve
         // the symlink in its parent directory; the main bundle URL can.
@@ -43,6 +45,38 @@ final class SwiftPMBundleLookupTests: XCTestCase {
         )
 
         XCTAssertEqual(resolved, expected)
+        XCTAssertEqual(
+            SwiftPMBundleLookup.fallbackPath(
+                forRequestedPath: appAlias.appendingPathComponent(bundleName).path,
+                mainBundleURL: app,
+                resourceURL: resources
+            ),
+            expected
+        )
+    }
+
+    func testDoesNotRedirectIdenticalInodesFromDifferentVolumes() throws {
+        let manager = FileManager.default
+        let mainURL = URL(fileURLWithPath: "/")
+        let externalURL = URL(fileURLWithPath: "/System/Volumes/Preboot")
+        guard let main = try? manager.attributesOfItem(atPath: mainURL.path),
+              let external = try? manager.attributesOfItem(atPath: externalURL.path),
+              let inode = main[.systemFileNumber] as? NSNumber,
+              inode == external[.systemFileNumber] as? NSNumber,
+              let mainVolume = main[.systemNumber] as? NSNumber,
+              let externalVolume = external[.systemNumber] as? NSNumber,
+              mainVolume != externalVolume else {
+            throw XCTSkip("Requires two mounted volumes with identical root inodes")
+        }
+
+        let resources = mainURL.appendingPathComponent("Contents/Resources")
+        let bundleName = "VoiceBuddy_VoiceBuddyApp.bundle"
+        XCTAssertNil(SwiftPMBundleLookup.fallbackPath(
+            forRequestedPath: externalURL.appendingPathComponent(bundleName).path,
+            mainBundleURL: mainURL,
+            resourceURL: resources,
+            fileExists: { $0 == resources.appendingPathComponent(bundleName).path }
+        ))
     }
 
     func testDoesNotRedirectWhenRequestedBundleAlreadyExistsAtRoot() {

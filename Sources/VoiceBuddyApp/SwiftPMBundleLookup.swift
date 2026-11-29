@@ -25,11 +25,7 @@ enum SwiftPMBundleLookup {
             return nil
         }
 
-        // Compare directories by filesystem identity instead of normalized strings.
-        // `standardizedFileURL` resolves symlinks only for path components that exist:
-        // for a missing `<App>.app/<Name>.bundle` it can turn the main bundle path
-        // `/private/tmp/App.app` into `/tmp/App.app`, while the requested path keeps
-        // `/private/tmp/...`, making a string comparison reject a valid lookup.
+        // Resolve the existing parent directory of the missing resource bundle.
         guard sameDirectory(requestedURL.deletingLastPathComponent(), mainBundleURL) else {
             return nil
         }
@@ -52,19 +48,19 @@ enum SwiftPMBundleLookup {
     }
 
     private static func sameDirectory(_ lhs: URL, _ rhs: URL) -> Bool {
-        let manager = FileManager.default
-        if let lhsID = manager.fileSystemIdentifier(for: lhs.path),
-           let rhsID = manager.fileSystemIdentifier(for: rhs.path) {
-            return lhsID == rhsID
-        }
-        return lhs.standardizedFileURL.path == rhs.standardizedFileURL.path
-    }
-}
+        let lhsPath = lhs.resolvingSymlinksInPath().standardizedFileURL.path
+        let rhsPath = rhs.resolvingSymlinksInPath().standardizedFileURL.path
+        if lhsPath == rhsPath { return true }
 
-private extension FileManager {
-    func fileSystemIdentifier(for path: String) -> NSNumber? {
-        guard let attributes = try? attributesOfItem(atPath: path) else { return nil }
-        return attributes[.systemFileNumber] as? NSNumber
+        let manager = FileManager.default
+        guard let lhsAttributes = try? manager.attributesOfItem(atPath: lhsPath),
+              let rhsAttributes = try? manager.attributesOfItem(atPath: rhsPath),
+              lhsAttributes[.type] as? FileAttributeType == .typeDirectory,
+              rhsAttributes[.type] as? FileAttributeType == .typeDirectory,
+              let lhsVolume = lhsAttributes[.systemNumber] as? NSNumber,
+              let lhsInode = lhsAttributes[.systemFileNumber] as? NSNumber else { return false }
+        return lhsVolume == rhsAttributes[.systemNumber] as? NSNumber
+            && lhsInode == rhsAttributes[.systemFileNumber] as? NSNumber
     }
 }
 
