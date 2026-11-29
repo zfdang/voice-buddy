@@ -27,4 +27,23 @@ final class RecorderTests: XCTestCase {
         XCTAssertGreaterThan(Double(result.samples.count), duration * 16000 * 0.8, "Capture must remain active for most of the recording")
         XCTAssertEqual(result.diagnostics.conversionFailures, 0)
     }
+
+    func testAutomaticCaptureCombinesConcurrentInputsIntoOneTimelineWhenRequested() throws {
+        guard ProcessInfo.processInfo.environment["VOICE_BUDDY_TEST_MULTIPLE_MICROPHONES"] != nil else {
+            throw XCTSkip("Set VOICE_BUDDY_TEST_MULTIPLE_MICROPHONES to test two or more working inputs")
+        }
+        let recorder = Recorder()
+        try recorder.start(deviceUID: Recorder.automaticDeviceUID)
+        let duration = 2.0
+        Thread.sleep(forTimeInterval: duration)
+        let liveSamples = recorder.currentSamples.count
+        let result = recorder.stop()
+
+        let expectedSamples = duration * Double(AutomaticMicrophoneRouter.sampleRate)
+        XCTAssertGreaterThan(Double(liveSamples), expectedSamples * 0.7)
+        XCTAssertGreaterThan(Double(result.samples.count), expectedSamples * 0.8)
+        XCTAssertLessThan(Double(result.samples.count), expectedSamples * 1.2)
+        XCTAssertGreaterThan(Double(result.diagnostics.outputFrames), expectedSamples * 1.5)
+        XCTAssertEqual(result.diagnostics.conversionFailures, 0)
+    }
 }

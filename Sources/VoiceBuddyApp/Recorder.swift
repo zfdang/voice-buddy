@@ -22,68 +22,127 @@ struct CaptureDiagnostics {
 }
 
 final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
+    static let automaticDeviceUID = "voice-buddy:automatic-microphone"
+
+    private final class CaptureSource {
+        let device: AVCaptureDevice
+        var converter: AVAudioConverter?
+        var format: AVAudioFormat?
+
+        init(device: AVCaptureDevice) {
+            self.device = device
+        }
+    }
+
     private var session: AVCaptureSession?
     private let captureQueue = DispatchQueue(label: "VoiceBuddy.audioCapture")
     private let lock = NSLock()
     private var samples: [Float] = []
     private var level: Float = 0
     private var diagnostics = CaptureDiagnostics()
-    private var converter: AVAudioConverter?
-    private var sourceFormat: AVAudioFormat?
-    private let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
+    private var sources: [ObjectIdentifier: CaptureSource] = [:]
+    private var automaticRouter: AutomaticMicrophoneRouter?
+    private let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(AutomaticMicrophoneRouter.sampleRate), channels: 1, interleaved: false)!
     var currentLevel: Float { lock.lock(); defer { lock.unlock() }; return level }
     var currentSamples: [Float] { lock.lock(); defer { lock.unlock() }; return samples }
 
     @discardableResult
     func start(deviceUID: String) throws -> String {
-        if let existing = session {
-            existing.stopRunning()
-            captureQueue.sync { }
-            session = nil
-        }
-        let device: AVCaptureDevice?
-        if deviceUID.isEmpty {
-            device = AVCaptureDevice.default(for: .audio)
-        } else {
-            let selected = AVCaptureDevice(uniqueID: deviceUID)
-            if let selected, selected.hasMediaType(.audio), selected.isConnected {
-                device = selected
-            } else {
-                device = AVCaptureDevice.default(for: .audio)
-                DiagnosticLog.shared.record("recording.selected_microphone_unavailable fallback_to_default=\(device != nil)")
+        if session != nil { _ = stop() }
+        let defaultDevice = AVCaptureDevice.default(for: .audio)
+        if deviceUID == Self.automaticDeviceUID {
+            let alternatives = AudioDevices.devices().compactMap { uid, _ in
+                uid == defaultDevice?.uniqueID ? nil : Self.availableDevice(AVCaptureDevice(uniqueID: uid))
+            }
+            let devices = [Self.availableDevice(defaultDevice)].compactMap { $0 } + alternatives
+            do {
+                return try startCapture(devices: devices, automatic: true)
+            } catch {
+                guard devices.count > 1, let fallback = devices.first else { throw error }
+                DiagnosticLog.shared.record("recording.automatic_microphone_unavailable fallback_to_primary=true")
+                return try startCapture(devices: [fallback], automatic: false)
             }
         }
-        guard let device, device.hasMediaType(.audio), device.isConnected else {
+        let selected = deviceUID.isEmpty ? nil : Self.availableDevice(AVCaptureDevice(uniqueID: deviceUID))
+        if !deviceUID.isEmpty && selected == nil {
+            DiagnosticLog.shared.record("recording.selected_microphone_unavailable fallback_to_default=\(defaultDevice != nil)")
+        }
+        let devices = [selected ?? Self.availableDevice(defaultDevice)].compactMap { $0 }
+        return try startCapture(devices: devices, automatic: false)
+    }
+
+    private static func availableDevice(_ device: AVCaptureDevice?) -> AVCaptureDevice? {
+        guard let device, device.hasMediaType(.audio), device.isConnected else { return nil }
+        return device
+    }
+
+    private func startCapture(devices: [AVCaptureDevice], automatic: Bool) throws -> String {
+        guard !devices.isEmpty else {
             throw NSError(domain: "VoiceBuddy", code: 1, userInfo: [NSLocalizedDescriptionKey: "Selected microphone is unavailable."])
         }
-        let input = try AVCaptureDeviceInput(device: device)
         let session = AVCaptureSession()
-        let output = AVCaptureAudioDataOutput()
-        guard session.canAddInput(input), session.canAddOutput(output) else {
-            throw NSError(domain: "VoiceBuddy", code: 2, userInfo: [NSLocalizedDescriptionKey: "Unable to configure microphone."])
+        var primary: AVCaptureDevice?
+        var configured: [ObjectIdentifier: CaptureSource] = [:]
+        session.beginConfiguration()
+        for device in devices {
+            do {
+                let output = try addSource(device, to: session)
+                configured[ObjectIdentifier(output)] = CaptureSource(device: device)
+                if primary == nil { primary = device }
+            } catch {
+                if !automatic {
+                    session.commitConfiguration()
+                    throw error
+                }
+                DiagnosticLog.shared.record("recording.microphone_configuration_failed name=\(device.localizedName.debugDescription)")
+            }
         }
-        session.addInput(input)
-        output.setSampleBufferDelegate(self, queue: captureQueue)
-        session.addOutput(output)
+        session.commitConfiguration()
+        guard let primary else { throw Self.configurationError() }
         lock.lock(); samples = []; level = 0; diagnostics = CaptureDiagnostics(); lock.unlock()
-        converter = nil; sourceFormat = nil
+        sources = configured
+        automaticRouter = configured.count > 1 ? AutomaticMicrophoneRouter(preferredUID: primary.uniqueID) : nil
+        self.session = session
         session.startRunning()
         guard session.isRunning else {
-            output.setSampleBufferDelegate(nil, queue: nil)
-            throw NSError(domain: "VoiceBuddy", code: 2, userInfo: [NSLocalizedDescriptionKey: "Unable to configure microphone."])
+            _ = stop()
+            throw Self.configurationError()
         }
-        self.session = session
-        DiagnosticLog.shared.record("recording.capture_session custom_device=\(!deviceUID.isEmpty)")
-        return input.device.localizedName
+        DiagnosticLog.shared.record("recording.capture_session automatic=\(automatic) input_count=\(configured.count)")
+        return primary.localizedName
+    }
+
+    private func addSource(_ device: AVCaptureDevice, to session: AVCaptureSession) throws -> AVCaptureAudioDataOutput {
+        let input = try AVCaptureDeviceInput(device: device)
+        let output = AVCaptureAudioDataOutput()
+        guard session.canAddInput(input), session.canAddOutput(output) else {
+            throw Self.configurationError()
+        }
+        session.addInputWithNoConnections(input)
+        session.addOutputWithNoConnections(output)
+        let connection = AVCaptureConnection(inputPorts: input.ports, output: output)
+        guard session.canAddConnection(connection) else {
+            session.removeOutput(output)
+            session.removeInput(input)
+            throw Self.configurationError()
+        }
+        session.addConnection(connection)
+        output.setSampleBufferDelegate(self, queue: captureQueue)
+        return output
+    }
+
+    private static func configurationError() -> NSError {
+        NSError(domain: "VoiceBuddy", code: 2, userInfo: [NSLocalizedDescriptionKey: "Unable to configure microphone."])
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let description = CMSampleBufferGetFormatDescription(sampleBuffer),
+        guard let source = sources[ObjectIdentifier(output)],
+              let description = CMSampleBufferGetFormatDescription(sampleBuffer),
               let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(description),
               let format = AVAudioFormat(streamDescription: asbd) else { return }
-        if sourceFormat != format {
-            sourceFormat = format
-            converter = AVAudioConverter(from: format, to: target)
+        if source.format != format {
+            source.format = format
+            source.converter = AVAudioConverter(from: format, to: target)
             DiagnosticLog.shared.record("recording.format sample_rate=\(format.sampleRate) channels=\(format.channelCount)")
         }
         let frames = AVAudioFrameCount(CMSampleBufferGetNumSamples(sampleBuffer))
@@ -96,12 +155,12 @@ final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
             diagnostics.record(inputFrames: Int(frames), outputFrames: outputFrames, allocated: allocated, conversionFailed: conversionFailed, errorCode: conversionErrorCode)
             lock.unlock()
         }
-        guard let converter, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { return }
+        guard let converter = source.converter, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { return }
         buffer.frameLength = frames
         guard CMSampleBufferCopyPCMDataIntoAudioBufferList(sampleBuffer, at: 0, frameCount: Int32(frames), into: buffer.mutableAudioBufferList) == noErr else {
             conversionFailed = true; return
         }
-        let capacity = AVAudioFrameCount(ceil(Double(frames) * 16000 / format.sampleRate) + 64)
+        let capacity = AVAudioFrameCount(ceil(Double(frames) * target.sampleRate / format.sampleRate) + 64)
         guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
         allocated = true
         var consumed = false; var error: NSError?
@@ -112,15 +171,46 @@ final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
         guard status != .error, let data = out.floatChannelData?[0] else {
             conversionFailed = true; conversionErrorCode = error?.code; return
         }
-        let n = Int(out.frameLength); var rms: Float = 0
-        outputFrames = n
-        if n > 0 { vDSP_rmsqv(data, 1, &rms, vDSP_Length(n)) }
-        lock.lock(); samples.append(contentsOf: UnsafeBufferPointer(start: data, count: n)); level = rms; lock.unlock()
+        outputFrames = Int(out.frameLength)
+        let audio = UnsafeBufferPointer(start: data, count: outputFrames)
+        if automaticRouter != nil {
+            let timestamp = CMTimeConvertScale(sampleBuffer.presentationTimeStamp, timescale: Int32(AutomaticMicrophoneRouter.sampleRate), method: .roundHalfAwayFromZero)
+            if timestamp.isNumeric,
+               let segments = automaticRouter?.append(audio, from: source.device.uniqueID, at: Int(timestamp.value)) {
+                append(segments)
+            }
+        } else {
+            append(audio)
+        }
+    }
+
+    private func append(_ segments: [AutomaticMicrophoneRouter.Segment]) {
+        for segment in segments {
+            if segment.changedSource, let source = sources.values.first(where: { $0.device.uniqueID == segment.uid }) {
+                DiagnosticLog.shared.record("recording.microphone_switched name=\(source.device.localizedName.debugDescription)")
+            }
+            segment.samples.withUnsafeBufferPointer { append($0) }
+        }
+    }
+
+    private func append(_ audio: UnsafeBufferPointer<Float>) {
+        var rms: Float = 0
+        if let base = audio.baseAddress, !audio.isEmpty {
+            vDSP_rmsqv(base, 1, &rms, vDSP_Length(audio.count))
+        }
+        lock.lock(); samples.append(contentsOf: audio); level = rms; lock.unlock()
     }
 
     func stop() -> (samples: [Float], diagnostics: CaptureDiagnostics) {
         session?.stopRunning()
-        captureQueue.sync { }
+        for output in session?.outputs ?? [] {
+            (output as? AVCaptureAudioDataOutput)?.setSampleBufferDelegate(nil, queue: nil)
+        }
+        captureQueue.sync {
+            if let remaining = automaticRouter?.finish() { append(remaining) }
+            automaticRouter = nil
+            sources = [:]
+        }
         session = nil
         lock.lock(); defer { lock.unlock() }
         let result = (samples, diagnostics)

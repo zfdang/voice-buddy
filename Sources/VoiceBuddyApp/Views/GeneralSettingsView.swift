@@ -1,3 +1,4 @@
+import AVFoundation
 import KeyboardShortcuts
 import LaunchAtLogin
 import SwiftUI
@@ -13,6 +14,7 @@ struct GeneralSettingsView: View {
 
     @State private var showPromptPreview = false
     @State private var copiedPromptTip = false
+    @State private var microphones = AudioDevices.devices()
 
     private func t(_ key: String) -> String { preferencesStore.t(key) }
 
@@ -157,11 +159,14 @@ struct GeneralSettingsView: View {
             SettingsCard(title: t("Audio & Feedback")) {
                 SettingRow(
                     title: t("Microphone"),
-                    subtitle: t("Select audio capture device")
+                    subtitle: preferencesStore.preferences.microphoneUID == Recorder.automaticDeviceUID
+                        ? t("Switch microphones based on input signal while dictating")
+                        : t("Select audio capture device")
                 ) {
                     Picker("", selection: $preferencesStore.preferences.microphoneUID) {
+                        Text(t("Auto Detect Microphone")).tag(Recorder.automaticDeviceUID)
                         Text(t("System default")).tag("")
-                        ForEach(AudioDevices.devices(), id: \.0) { device in
+                        ForEach(microphones, id: \.0) { device in
                             Text(device.1).tag(device.0)
                         }
                     }
@@ -254,5 +259,13 @@ struct GeneralSettingsView: View {
             }
         }
         .frame(maxWidth: 580)
+        .onAppear { microphones = AudioDevices.devices() }
+        .onReceive(
+            NotificationCenter.default.publisher(for: AVCaptureDevice.wasConnectedNotification)
+                .merge(with: NotificationCenter.default.publisher(for: AVCaptureDevice.wasDisconnectedNotification))
+                .receive(on: DispatchQueue.main)
+        ) { _ in
+            microphones = AudioDevices.devices()
+        }
     }
 }
