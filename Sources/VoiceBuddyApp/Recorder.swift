@@ -51,10 +51,17 @@ final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
         if session != nil { _ = stop() }
         let defaultDevice = AVCaptureDevice.default(for: .audio)
         if deviceUID == Self.automaticDeviceUID {
-            let alternatives = AudioDevices.devices().compactMap { uid, _ in
-                uid == defaultDevice?.uniqueID ? nil : Self.availableDevice(AVCaptureDevice(uniqueID: uid))
+            var devices = AudioDevices.devices(automatic: true).compactMap { uid, _ in
+                Self.availableDevice(AVCaptureDevice(uniqueID: uid))
             }
-            let devices = [Self.availableDevice(defaultDevice)].compactMap { $0 } + alternatives
+            if let preferred = devices.firstIndex(where: { $0.uniqueID == defaultDevice?.uniqueID }) {
+                devices.swapAt(0, preferred)
+            }
+            guard !devices.isEmpty else {
+                throw NSError(domain: "VoiceBuddy", code: 3, userInfo: [
+                    NSLocalizedDescriptionKey: "No physical microphone is available for automatic detection."
+                ])
+            }
             do {
                 return try startCapture(devices: devices, automatic: true)
             } catch {
@@ -220,13 +227,20 @@ final class Recorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
 }
 
 enum AudioDevices {
-    static func devices() -> [(String, String)] {
+    static func devices(automatic: Bool = false) -> [(String, String)] {
         var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
         var size: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size) == noErr else { return [] }
         var ids = [AudioDeviceID](repeating: 0, count: Int(size) / MemoryLayout<AudioDeviceID>.size)
         guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &ids) == noErr else { return [] }
         return ids.compactMap { id in
+            if automatic {
+                var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyTransportType, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+                var transport: UInt32 = 0
+                var size = UInt32(MemoryLayout<UInt32>.size)
+                guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &transport) == noErr,
+                      supportsAutomaticCapture(transportType: transport) else { return nil }
+            }
             var a = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyStreamConfiguration, mScope: kAudioObjectPropertyScopeInput, mElement: kAudioObjectPropertyElementMain)
             var n: UInt32 = 0
             guard AudioObjectGetPropertyDataSize(id, &a, 0, nil, &n) == noErr, n > 0 else { return nil }
@@ -237,6 +251,24 @@ enum AudioDevices {
             return (uid, name)
         }
     }
+
+    // Only known hardware transports enter automatic capture. This also keeps aggregate
+    // devices from opening the same physical inputs as their individual members.
+    static func supportsAutomaticCapture(transportType: UInt32) -> Bool {
+        switch transportType {
+        case kAudioDeviceTransportTypeBuiltIn, kAudioDeviceTransportTypeUSB,
+             kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE,
+             kAudioDeviceTransportTypePCI, kAudioDeviceTransportTypeFireWire,
+             kAudioDeviceTransportTypeThunderbolt, kAudioDeviceTransportTypeAVB,
+             kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort,
+             kAudioDeviceTransportTypeContinuityCaptureWired,
+             kAudioDeviceTransportTypeContinuityCaptureWireless:
+            return true
+        default:
+            return false
+        }
+    }
+
     static func id(for uid: String) -> AudioDeviceID? {
         var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain); var size: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size) == noErr else { return nil }

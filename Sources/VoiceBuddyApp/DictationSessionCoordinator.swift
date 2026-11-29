@@ -302,7 +302,7 @@ final class DictationSessionCoordinator {
             }
         } catch {
             DiagnosticLog.shared.record("recording.failed id=\(diagnosticSession) error_type=\(String(describing: type(of: error))) code=\((error as NSError).code)")
-            hud.status = error.localizedDescription
+            hud.status = preferencesStore.t(error.localizedDescription)
             overlay.showStatus(hud: hud, preferencesStore: preferencesStore)
         }
     }
