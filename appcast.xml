@@ -3,6 +3,15 @@
     <channel>
         <title>Voice Buddy</title>
         <item>
+            <title>1.8.1</title>
+            <pubDate>Sun, 29 Nov 2026 07:33:42 +0000</pubDate>
+            <sparkle:version>1.8.1</sparkle:version>
+            <sparkle:shortVersionString>1.8.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.zip" length="51016766" type="application/octet-stream" sparkle:edSignature="+/vqOD5lkgTGnE8L2/jEPWvzbj4Ht13DVNCUcxsNzvjpG4Wdvh1PueAaiqYDAM7ylsEfvqhXL5IcszMMdMBqAA=="/>
+        </item>
+        <item>
             <title>1.8.0</title>
             <pubDate>Sun, 29 Nov 2026 06:01:15 +0000</pubDate>
             <sparkle:version>1.8.0</sparkle:version>
@@ -19,15 +28,6 @@
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.7.0-macOS.zip" length="50993966" type="application/octet-stream" sparkle:edSignature="tjLqcBDkqi4bL8tDhn2V47Ywg44WDI0KDxv9HQS+YiMG/XCuSdUyd8u/R2SL8KuQaLSmyRcAA/yE3UJ8T8LTAw=="/>
-        </item>
-        <item>
-            <title>1.6.0</title>
-            <pubDate>Thu, 19 Nov 2026 01:32:53 +0000</pubDate>
-            <sparkle:version>1.6.0</sparkle:version>
-            <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.6.0-macOS.zip" length="51052324" type="application/octet-stream" sparkle:edSignature="lmQm35SzZQ37gK+02jjIqLcI2T/MqcPa2e4/y/Ow/znjBxhqkkpyDcAJQ+WxWDyprVWEFX8CR5l/uCoNiK4LBQ=="/>
         </item>
     </channel>
 </rss>
