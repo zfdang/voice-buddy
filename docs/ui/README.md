@@ -1,3 +1,5 @@
+> **历史原型说明**：本文对应的 [交互原型](index.html) 为早期 V1 静态概念原型，正式的 macOS 原生 SwiftUI 应用已实现于 [`Sources/VoiceBuddyApp/`](../../Sources/VoiceBuddyApp/)。
+>
 > **最新方向（2026-11-05）**：首期优先应用内直接运行本地模型，不要求安装 Ollama、LM Studio 或 Python 服务。下文有关这些服务的描述为先前方案，以此说明及模型集成文档的最新决定为准。
 
 # Voice Buddy 首版 UI 设计

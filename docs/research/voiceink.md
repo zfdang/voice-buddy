@@ -22,7 +22,7 @@ VoiceInk 是目前开源社区中成熟度高、且与 **Voice Buddy** 在产品
   - **邮件与文档客户端（Mail, Outlook, Word, Pages）**：倾向于商务正式口吻，规范标点分段，自动修饰书面语。
   - **即时通讯应用（微信, Slack, Telegram, 飞书）**：保留自然的口语节奏与短句，不做过度书面化重写。
 - **Voice Buddy 的现状与切入点**：
-  Voice Buddy 在 [`App.swift`](../Sources/VoiceBuddyApp/App.swift) 中已经捕获了 `targetPID` 与 `targetAppName`，当前插入前已掌握目标上下文。后续只需在设置中引入“场景规则映射表”，在调用文本整理流水线时注入应用专属上下文提示词即可。
+  Voice Buddy 在 [`App.swift`](../../Sources/VoiceBuddyApp/App.swift) 与 [`DictationSessionCoordinator.swift`](../../Sources/VoiceBuddyApp/DictationSessionCoordinator.swift) 中已处理目标应用上下文与自动插入流程。后续只需在设置中引入“场景规则映射表”，在调用文本整理流水线时注入应用专属上下文提示词即可。
 
 ### 2.2 自定义词典与纠错自学习（Custom Vocabulary & Auto-Learn）
 - **功能机制**：

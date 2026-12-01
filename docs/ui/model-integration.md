@@ -1,8 +1,10 @@
+> **历史设计档案说明**：应用内 Swift/MLX 与 CoreML 原生端侧推理已于 [`Sources/VoiceBuddyApp/Models.swift`](../../Sources/VoiceBuddyApp/Models.swift) 实现（当前支持 Qwen3-ASR 0.6B/1.7B、Whisper Large-v3 Turbo、SenseVoice Small、Apple Speech 及 4 款本地 Qwen 文本模型）。以下为首期技术选型调研记录，保留作历史参考。
+>
 > **最新决定（2026-11-05）**：首期优先采用应用内 Swift/MLX 运行 ASR 与文本模型，无需用户安装 Ollama、LM Studio 或 Python 服务。下文是参考项目原有架构的调研记录，外部服务作为备选研究，不是默认依赖。具体模型版本、权重格式和可行性以原型验证为准。
 
 # 首期模型接入：参考 video-auto-translate
 
-状态：设计参考，尚未移植或验证。参考仓库位于 `/Users/zfdang/workspaces/video-auto-translate`，以当前代码为依据；其架构文档中的规划不能当作已实现能力。
+状态：早期设计参考。本文基于早期参考项目 `video-auto-translate` 当时的代码整理；其架构文档中的规划不能当作已实现能力。
 
 ## 两种实现方式与首期选择
 

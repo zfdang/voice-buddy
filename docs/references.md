@@ -1,7 +1,7 @@
 # 核心参考项目与行业标杆全景调研 (References & Industry Benchmarks)
 
-> 文档创建：2026-11-05  
-> 适用项目：**Voice Buddy** (离线优先、跨应用 macOS 智能语音输入与转录工具)
+> 文档创建：2026-11-05（早期行业调研与路线图档案；现已作为 MIT 开源项目统一维护，最新功能请见 [README.md](../README.md)）  
+> 适用项目：**Voice Buddy** (MIT 开源、离线优先、跨应用 macOS 智能语音输入与转录工具)
 
 ---
 
@@ -64,7 +64,7 @@ graph TD
 | **[Voicetypr](https://github.com/ideaplexa/voicetypr)** | Rust + Tauri | 本地 Whisper / ONNX + 可选云端 | 一般（主要面向英文开发者） | **本地 CLI 命令行、Agent API 接口、音视频长文件转录、Vibe Coding 代码格式化** | Voice Buddy 采用原生 Swift/MLX，在 Apple Silicon 能效更高；千问中英混说准确度大幅领先 Whisper。 |
 | **[VoiceInk](https://github.com/Beingpax/VoiceInk)** | 原生 Swift + AppKit (macOS) | `whisper.cpp` / `FluidAudio` + 可选云端 | 易产生同音幻觉与中英漏字 | **上下文场景规则（IDE/办公/聊天）、专有词汇纠错、历史记录检索看板、双模 AI 助手** | Voice Buddy 具备更顶级的 3D 拟物动效与细腻光标流式动效，且千问 ASR 在中文语境更原生。 |
 | **[MacWispr](https://github.com/vasanthsreeram/macwispr)** | 原生 Swift + MLX (macOS) | 本地 Qwen3-ASR (`speech-swift`) | 优秀（Qwen3 生态） | **Swift/MLX 内存模型加载、`mlx.metallib` 打包、Silero VAD 集成、TextInserter 逻辑** | Voice Buddy 补充了完整的端到端自动化测试、多级别文本模型切换、完备的关于与自动升级体系。 |
-| **Superwhisper & Wispr Flow** | 原生 macOS 商业闭源软件 | 本地 CoreML / 远程云端模型 | 良好（Wispr Flow 云端效果佳） | **极致丝滑的无感输入体验、自适应语气润色、商业化交互细节** | 商业软件普遍采用高昂订阅制（$10~$15/月）且依赖云端上传。Voice Buddy **100% 离线、零订阅、彻底杜绝隐私外泄**。 |
+| **Superwhisper & Wispr Flow** | 原生 macOS 商业闭源软件 | 本地 CoreML / 远程云端模型 | 良好（Wispr Flow 云端效果佳） | **极致丝滑的无感输入体验、自适应语气润色、商业化交互细节** | 商业软件普遍采用高昂订阅制（$10~$15/月）且依赖云端上传。Voice Buddy **MIT 开源、100% 离线、零订阅、彻底杜绝隐私外泄**。 |
 | **[VoiceKey](https://github.com/J3n5en/voicekey)** | Swift + Tauri (macOS/多端) | 接入豆包/微信输入法等云端 ASR | 极佳（专为中文输入调优） | **长按/点按手势防误触、修饰键（CapsLock/Fn）监听、中文口语停顿容错** | Voice Buddy 坚持本地离线运行，无需配置第三方 API 密钥或逆向云端接口，数据不离机。 |
 | **[VoxLocal](https://github.com/romarayt/VoxLocal)** | 原生 Swift + AppKit (macOS) | `whisper.cpp` + 本机 Ollama | 一般（依赖 Whisper） | **不抢焦点浮窗、录音/处理/失败完整状态机、AX 注入失败时的安全剪贴板回退** | Voice Buddy 在插入失败时提供专用结果编辑器并标记剪贴板防追踪，保护用户隐私。 |
 | **[Handy](https://github.com/cjpais/Handy)** | 跨平台 (Swift/Go/Python) | 本地 Whisper/Parakeet + Silero VAD | 一般 | **同时提供按住/切换模式、严格静音切片过滤、跨平台架构解耦** | 为 Voice Buddy 提供了低延迟释放检测与长录音音频切片算法参考。 |
@@ -109,7 +109,7 @@ graph TD
 - **核心定位**：商业化体验基准。
 - **重点借鉴与突围**：
   1. **极致丝滑低摩擦**：按键即说、松手即上屏，不抢焦点；
-  2. **Voice Buddy 的差异化突围**：商业软件依赖高额月度订阅（$10~$15/月）且往往依赖云端上传；Voice Buddy 坚持 **100% 离线、零订阅、彻底杜绝数据泄露**。
+  2. **Voice Buddy 的差异化突围**：商业软件依赖高额月度订阅（$10~$15/月）且往往依赖云端上传；Voice Buddy 坚持 **MIT 开源、100% 离线、零订阅、彻底杜绝数据泄露**。
 
 #### ⑤ [VoiceKey](https://github.com/J3n5en/voicekey)
 - **核心定位**：专注于极致中文输入体验的开源工具。
@@ -162,7 +162,7 @@ graph TD
   - 保护编程标示符（camelCase, snake_case）；
   - 自动转义与包裹命令行选项（`--flags`）与行内代码块（`` `code` ``）。
 - [ ] **自定义专有名词词典 (Custom Vocabulary)**（源自 VoiceInk）：
-  - 设置界面提供专有名词表，作为偏置词注入模型以彻底杜绝同音错字。
+  - 设置界面提供专有名词表，作为偏置词注入模型以彻底杜绝同音错字。（注：当前 Qwen3-ASR 已默认内置 120+ 开发者术语上下文偏置 [`DeveloperASRContext.swift`](../Sources/VoiceBuddyApp/DeveloperASRContext.swift)，用户自定义词表仍待后续开放。）
 - [ ] **中文口语断句与长按手势防抖优化**（源自 VoiceKey）。
 
 ### 🎯 第二阶段（P2 中期迭代）：本地音视频文件转录与历史看板
@@ -180,9 +180,9 @@ graph TD
   - 开放本地轻量 IPC / Unix Domain Socket 接口，允许 Cursor、Claude Code 等本地 Agent 直接接入语音能力。
 
 ### 🎯 第四阶段（P4 远期战略）：极速备选引擎与全局 Copilot
-- [ ] **极速轻量备选引擎接入 (SenseVoice / WhisperKit)**（源自 SenseVoice / WhisperKit）：
-  - 评估引入 SenseVoice-Small 作为毫秒级轻量极速引擎；
-  - 评估 WhisperKit Core ML 方案用于电池节能模式。
+- [x] **极速轻量备选引擎接入 (SenseVoice / Whisper CoreML)**（源自 SenseVoice / Whisper 生态，已于 `Models.swift` 实现）：
+  - 已接入 SenseVoice-Small (CoreML) 作为毫秒级轻量极速引擎；
+  - 已接入 Whisper Large-v3 Turbo (CoreML) 支持 ANE 硬件加速与 90+ 语言。
 - [ ] **双模热键 AI 助手 (Dictate vs. Assistant Mode)**（源自 VoiceInk）：
   - 独立助手快捷键：读取选中文本 + 口述指令 → 本地 Qwen 翻译、总结或润色后替换。
 - [ ] **Windows 跨平台版本探索**（源自 Voicetypr / sherpa-onnx 跨平台经验）。

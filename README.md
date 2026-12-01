@@ -1,13 +1,14 @@
 # Voice Buddy
 
-> **100% 本地运行的 macOS 语音输入搭子 · 零数据上云 · 隐私安全**
+> **100% 本地运行的开源 macOS 语音输入搭子 · MIT License · 零数据上云 · 隐私安全**
 >
 > 🌐 **官方网站**：[https://myvoicebuddy.com](https://myvoicebuddy.com)  
-> 📦 **最新版本**：[GitHub Releases (Latest)](https://github.com/zfdang/voice-buddy/releases/latest) · 适用于 Apple Silicon (M1/M2/M3/M4) · macOS 15.0+
+> 📦 **最新版本**：[GitHub Releases (Latest)](https://github.com/zfdang/voice-buddy/releases/latest) · 适用于 Apple Silicon (M1 及后续芯片) · macOS 15.0+  
+> 📄 **开源协议**：[MIT License](LICENSE) · 全部源码、测试与站点统一开源在 [`zfdang/voice-buddy`](https://github.com/zfdang/voice-buddy)
 
-Voice Buddy 是一款从底层遵循「本地优先（Local-First）」哲学打造的 macOS 极速语音输入工具。无论是在微信、飞书、文档、浏览器还是终端中，长按快捷键说话，松手即可直接在当前光标位置自动完成端侧转写、大模型智能润色并键入文字。
+Voice Buddy 是一款基于 **MIT 协议开源**、从底层遵循「本地优先（Local-First）」哲学打造的 macOS 极速语音输入工具。无论是在微信、飞书、文档、浏览器还是终端中，长按快捷键说话，松手即可直接在当前光标位置自动完成端侧转写、大模型智能润色并键入文字。
 
-全部语音识别与文本润色均在 Apple Silicon 芯片本地完成，音频和文字绝不离开你的 Mac！
+全部语音识别与文本润色均在 Apple Silicon 芯片本地完成，音频和文字绝不离开你的 Mac，全部 Swift 源码均在 GitHub 公开可审计。
 
 ![Voice Buddy 语音听写主窗口](docs/images/00_recording_overlay.png)
 
@@ -15,11 +16,12 @@ Voice Buddy 是一款从底层遵循「本地优先（Local-First）」哲学打
 
 ## 🌟 核心特色
 
-### 1. 100% 本地模型端侧推理 · 极致隐私与安全（核心主打）
+### 1. 100% 本地模型端侧推理 · 开源透明可审计（核心主打）
+- **MIT 完全开源可审计**：从麦克风音频采集、端侧模型推理到文本注入与剪贴板标记，全部源码公开在 GitHub，每一处隐私与网络边界皆可验证。
 - **零数据上云**：麦克风音频流仅在 Apple Silicon 统一内存中流转，全程离线计算。在飞行模式、无网络环境下依旧 100% 顺畅工作。
-- **零录音留存**：本地模型（Whisper / SenseVoice / Qwen3-ASR）全程在内存中处理音频；仅在使用系统原生 Apple Speech 时会短暂写入临时 WAV 文件并在识别结束后立即删除，绝不保留历史录音。
-- **零 API 费用与额度焦虑**：无需配置 OpenAI、DeepSeek、百度等云端 Key，无需按字按次扣费，无使用门槛。
-- **密码框拦截与剪贴板防护**：焦点移入密码输入控件时自动拦截，防止敏感信息误注入；剪贴板写入自带 macOS Transient 瞬态隐私标记，不污染 Raycast、Paste、Maccy 等剪贴板历史工具。
+- **零录音留存**：本地模型（Qwen3-ASR / Whisper / SenseVoice）全程在内存中处理音频；仅在使用系统原生 Apple Speech 时会短暂写入临时 WAV 文件并在识别结束后立即删除，绝不保留历史录音。
+- **零 API 费用与额度焦虑**：无需配置 OpenAI、DeepSeek、百度等云端 Key，无需按字按次扣费，下载或自行编译即可免费使用。
+- **密码框拦截与剪贴板防护**：焦点移入密码输入控件时自动拦截，防止敏感信息误注入；剪贴板写入自带 `org.nspasteboard.ConcealedType` 与 `org.nspasteboard.TransientType` 瞬态隐私标记，不污染 Raycast、Paste、Maccy 等剪贴板历史工具。
 
 ### 2. 语音识别 + 本地智能整理润色（双重效果对比）
 - **声学识别与端侧智能协同**：说话时不可避免的口癖、倒装与停顿，毫秒级消除“嗯、啊、那个、就是说”等语气词，自动规范标点、修整语法。
@@ -31,24 +33,27 @@ Voice Buddy 是一款从底层遵循「本地优先（Local-First）」哲学打
   - **轻度规整（Light，默认推荐）**：纯本地确定性规则清洗，规范多余空格与逗号孤立口癖词，保护原始语意与改口历史，零模型内存开销与毫秒级即时响应。
   - **适度优化（Moderate）**：由轻量端侧大模型补全标点、修剪语病，严密保留原句原意。
   - **深度润色（Deep）**：由端侧大模型深度梳理语句结构与倒装，使书面表达更加流畅得体。
-  - **结构总结 / 专业重构（Professional Rewrite / Summarized）**：自动提炼口语核心要点，分条列项排版，适合会议纪要与长篇构思。
+  - **结构总结 / 专业重构（Professional Rewrite）**：自动提炼口语核心要点，分条列项排版，适合会议纪要与长篇构思。
 
-### 3. 多引擎声学模型自由适配
-- **Whisper Large-v3 Turbo** (CoreML · 980 MB)：全球 90+ 语言全覆盖，专业多语言与纯英文霸主，支持 Apple Neural Engine (ANE) 硬件加速。
+### 3. 五大端侧声学模型自由适配
+- **Qwen 3 ASR 0.6B** (MLX 8-bit · 960 MB)：轻量高速日常首选，中英混说准确，默认内置 120+ 开发者 / Git / AI 术语上下文增强。
+- **Qwen 3 ASR 1.7B** (MLX 8-bit · 1.7 GB)：高精旗舰，适合长句、专业学术与复杂代码术语听写，同样内置开发者术语上下文增强。
+- **Whisper Large v3 Turbo** (CoreML · 980 MB)：全球 90+ 语言全覆盖，专业多语言与纯英文首选，支持 Apple Neural Engine (ANE) 硬件加速。
 - **SenseVoice Small** (CoreML · 230 MB)：30~80ms 极速瞬间响应，中英粤日韩五语首选，超低显存开销。
-- **Qwen3-ASR** (MLX · 960 MB ~ 1.7 GB)：旗舰中英混说识别，技术术语与专业词汇高精听写。
-- **Apple Speech** (系统原生 · 0 MB)：系统内置听写服务，0 磁盘占用，免下载即刻可用。
+- **Apple Speech** (系统原生 · 0 MB)：依赖 macOS 系统「听写」开启，0 磁盘占用，免下载即刻可用。
 
 ### 4. 4 款分级本地文本模型矩阵
 - **Qwen 3.5 0.8B (INT5)**（494 MB）：极速轻量，显存占用极低，日常快速听写与标点整理首选。
 - **Qwen 3.5 0.8B (INT8)**（763 MB）：高精量化，表达更加严谨细腻，适合正式长文与重写润色。
-- **Qwen 3 1.7B (Dense 4-bit)**（923 MB）：逻辑进阶，倒装句理顺与口语重构更自然，理解力强。
+- **Qwen 3 1.7B (4-bit)**（923 MB）：逻辑进阶，Dense 架构，倒装句理顺与口语重构更自然，理解力强。
 - **Qwen 3 4B (4-bit)**（2.26 GB）：深度重写与旗舰级指令遵循，深度段落逻辑重构与书面文风润色。
 
 ### 5. 为 macOS 深度定制的输入体验
 - **跨应用光标直入与粘贴保护**：全局系统级唤醒，无需切换应用窗口；若遇无法直接输入的特殊控件，自动保留在剪贴板并提示一键 `Cmd+V` 粘贴。
 - **极简单键长按（Fn / 🌐 键）**：单手长按键盘左下角的 Fn / 🌐 地球键即可自由倾诉，松手即打字。
-- **智能背景音乐暂停**：录音时自动检测并暂停 Apple Music、IINA、Movist Pro、QuickTime 等背景播放器，松手后无缝恢复，告别杂音干扰。
+- **智能自动检测麦克风（Auto Detect Microphone）**：实时检测活跃硬件麦克风信号并自动路由，切换外接麦、耳机或笔记本内置麦无需频繁手动改设置。
+- **120+ 开发者术语增强（Qwen3-ASR）**：覆盖 Git/GitHub 工作流、Swift/macOS、前后端语言、基础设施协议与 AI 工具链高频术语，显著降低技术名词同音误识。
+- **智能背景音乐暂停**：录音时通过 MediaRemote 与无障碍控制双层确定性验证管线，自动检测并暂停 Apple Music、IINA、Movist Pro、QuickTime 等背景播放器，松手后无缝恢复。
 - **随按随消**：说话中途轻按 `Esc` 键即可即时放弃本次输入，不打扰当前节奏。
 
 ---
@@ -77,14 +82,14 @@ Voice Buddy 是一款从底层遵循「本地优先（Local-First）」哲学打
 
 ### 首次配置步骤
 1. 打开应用，按引导授予「麦克风」权限（用于录音）与「辅助功能」权限（用于自动向光标处键入文字）。
-2. 在「语音识别」设置中，一键下载你喜爱的端侧声学模型（如 Whisper Turbo、SenseVoice Small 或 Qwen3 ASR）。
+2. 在「语音识别」设置中，一键下载你喜爱的端侧声学模型（如 Qwen 3 ASR、Whisper Turbo 或 SenseVoice Small）。
 3. 模型下载完成后，所有后续录音、识别与润色即可**100% 离线脱网运行**。
 
 ---
 
 ## 📸 软件界面预览
 
-采用 Remote Buddy 经典侧边栏架构，模块清晰，操作跟手：
+原生 macOS 分组侧边栏界面，模块清晰，操作跟手：
 
 | 通用设置与五档润色 | 识别结果与多级测试 |
 | :---: | :---: |
@@ -127,7 +132,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ./build.sh --package
 
 # 指定自定义版本号并打包
-./build.sh -v 1.5.1 --package
+./build.sh -v 1.8.1 --package
 ```
 
 构建产物输出至 `dist/` 目录：
@@ -140,17 +145,28 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 Voice Buddy 集成了 Sparkle 框架以支持无缝静默更新检测：
 - 官方统一升级订阅源：`https://myvoicebuddy.com/appcast.xml`
-- 更新安装包通过官网镜像（`https://myvoicebuddy.com/downloads/`）直链下载，无需代理即可快速更新。
+- 更新安装包通过官网镜像（`https://myvoicebuddy.com/downloads/`）直链下载，稳定快速完成校验与更新。
 - 可在「关于」面板中随时手动点击「检查更新」。
 
 ---
 
 ## 🔒 隐私与安全承诺
 
-Voice Buddy 是一款从架构底层遵循本地优先（Local-First）原则的生产力工具：
+Voice Buddy 是一款从架构底层遵循本地优先（Local-First）原则的开源生产力工具：
 - **音频零留存**：本地模型音频流仅在内存中推理处理；使用 Apple Speech 时短暂写入系统临时 WAV 并在识别完成后即刻删除，绝不留存录音或上传云端。
 - **文字绝不上云**：语音转写与 AI 整理的文字完全由本地芯片运行的大模型生成，不与任何外部服务器通信。
 - **系统安全防范**：输入焦点进入密码框时自动拦截，剪贴板写入自带瞬态标记保护历史隐私。
+
+---
+
+## 📚 项目文档 (Documentation)
+
+完整文档导航请参阅 [docs/README.md](docs/README.md)：
+- [CONTRIBUTING.md](CONTRIBUTING.md) — 贡献指南、分支与 Conventional Commits 规范
+- [SECURITY.md](SECURITY.md) — 安全策略、隐私设计边界与漏洞报告方式
+- [docs/repository-governance.md](docs/repository-governance.md) — 仓库治理、CI/CD 与发布流程规范
+- [docs/media-playback-control.md](docs/media-playback-control.md) — 媒体播放暂停与恢复双层验证架构
+- [docs/dependencies.md](docs/dependencies.md) — SwiftPM 依赖清单与版本约束
 
 ---
 
@@ -163,5 +179,7 @@ Voice Buddy 是一款从架构底层遵循本地优先（Local-First）原则的
 ## 💬 反馈与交流
 
 - **官方网站**：[https://myvoicebuddy.com](https://myvoicebuddy.com)
+- **开源仓库**：[github.com/zfdang/voice-buddy](https://github.com/zfdang/voice-buddy)
 - **问题反馈**：[GitHub Issues](https://github.com/zfdang/voice-buddy/issues)
+- **安全报告**：[GitHub Security Advisories](https://github.com/zfdang/voice-buddy/security/advisories/new)
 - **遥控搭子**：[remote.zfdang.com](https://remote.zfdang.com)
