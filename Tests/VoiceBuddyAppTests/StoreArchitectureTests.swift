@@ -1,4 +1,5 @@
 import Foundation
+import KeyboardShortcuts
 import XCTest
 @testable import VoiceBuddyApp
 @testable import VoiceBuddyCore
@@ -201,5 +202,13 @@ final class StoreArchitectureTests: XCTestCase {
             "检查更新…",
             "退出 Voice Buddy"
         ])
+    }
+
+    func testDefaultDictationShortcutIsCtrlShiftV() {
+        XCTAssertFalse(Preferences().useFnKey)
+        XCTAssertEqual(
+            KeyboardShortcuts.Name.toggleDictation.initialShortcut,
+            KeyboardShortcuts.Shortcut(.v, modifiers: [.control, .shift])
+        )
     }
 }
