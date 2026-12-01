@@ -571,3 +571,48 @@ button:focus-visible {
 .justify-end {
   justify-content: flex-end;
 }
+
+.footer-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.footer-brand-name {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.footer-tagline {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.footer-links a {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .footer-bar {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+}
