@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice Buddy — 100% On-Device macOS Voice Dictation & AI Text Refinement</title>
-  <meta name="description" content="Speak naturally, type effortlessly. 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Zero cloud transmission, zero audio caching, zero API fees." />
+  <title>Voice Buddy — Open-Source 100% On-Device macOS Voice Dictation & AI Refinement</title>
+  <meta name="description" content="Speak naturally, type effortlessly. MIT open-source, 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Zero cloud transmission, zero audio caching, zero API fees." />
 
   <!-- Canonical & Multilingual Alternate Hreflang -->
   <link rel="canonical" href="https://myvoicebuddy.com/en.html" />
@@ -13,14 +13,14 @@
   <link rel="alternate" hreflang="x-default" href="https://myvoicebuddy.com/" />
 
   <!-- Social Graph & Meta Cards -->
-  <meta property="og:title" content="Voice Buddy — 100% On-Device macOS Voice Dictation & AI Text Refinement" />
-  <meta property="og:description" content="Speak naturally, type effortlessly. 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Zero cloud transmission, zero audio caching, zero API fees." />
+  <meta property="og:title" content="Voice Buddy — Open-Source 100% On-Device macOS Voice Dictation & AI Refinement" />
+  <meta property="og:description" content="Speak naturally, type effortlessly. MIT open-source, 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Zero cloud transmission, zero audio caching, zero API fees." />
   <meta property="og:url" content="https://myvoicebuddy.com/en.html" />
   <meta property="og:image" content="https://myvoicebuddy.com/assets/dictation_en.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Voice Buddy" />
-  <meta name="twitter:description" content="100% On-Device macOS Voice Dictation & AI Text Refinement." />
+  <meta name="twitter:description" content="MIT open-source, 100% on-device macOS voice dictation & AI text refinement." />
   <meta name="twitter:image" content="https://myvoicebuddy.com/assets/dictation_en.png" />
 
   <!-- Lightweight Vector Favicon & Touch Icon -->
@@ -51,7 +51,9 @@
   <!-- Top Announcement Banner -->
   <div class="bg-ink text-white text-xs sm:text-sm py-2 px-4 border-b border-white/10">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div aria-hidden="true"></div>
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="top-banner-oss">
+        <span>✨ Open Source (MIT) · Full Swift source code on GitHub →</span>
+      </a>
       <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="text-limeAccent hover:underline font-medium inline-flex items-center gap-1">
         Looking for Remote Buddy? Visit remote.zfdang.com →
       </a>
@@ -78,17 +80,24 @@
         <a href="#ai-refine" class="hover:text-ink transition">AI Refine</a>
         <a href="#how" class="hover:text-ink transition">Workflow</a>
         <a href="#models" class="hover:text-ink transition">Models</a>
+        <a href="#open-source" class="hover:text-ink transition">Open Source</a>
         <a href="#download" class="hover:text-ink transition">Download</a>
       </nav>
 
-      <!-- Language Toggle + CTA -->
+      <!-- GitHub, Language Toggle & CTA -->
       <div class="flex items-center gap-2.5">
+        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="github-nav-btn" aria-label="Voice Buddy GitHub Repository">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
         <a href="./" id="langSwitchBtn" class="px-3 py-1.5 rounded-lg border border-black/15 bg-white hover:bg-neutral-100 text-xs font-semibold transition flex items-center gap-1.5 text-neutral-800 shadow-sm" title="切换为简体中文版本">
           <span>🌐</span>
           <span>中文</span>
         </a>
         <a href="#download" class="px-3.5 py-2 rounded-xl bg-ink text-white hover:bg-neutral-800 text-xs sm:text-sm font-semibold transition shadow-sm">
-          Download <span data-vb-version>v1.3.0</span> ↓
+          Download <span data-vb-version>v1.8.1</span> ↓
         </a>
       </div>
     </div>
@@ -101,7 +110,7 @@
       <div class="lg:col-span-6 space-y-6">
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 shadow-sm text-xs font-semibold text-neutral-700">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>100% On-Device Inference · Privacy Guaranteed · Zero Cloud API Costs · Multilingual</span>
+          <span>MIT Open Source · 100% On-Device Inference · Auditable Privacy · Zero Cloud API Costs</span>
         </div>
 
         <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.12] text-ink">
@@ -127,9 +136,21 @@
           </div>
         </div>
 
+        <div class="hero-cta-row">
+          <a href="#download" class="hero-cta-primary">
+            <span>↓ Download <span data-vb-version>v1.8.1</span></span>
+          </a>
+          <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hero-cta-secondary">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+            </svg>
+            <span>GitHub Source (MIT) ↗</span>
+          </a>
+        </div>
+
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-neutral-500 font-medium pt-2">
-          <span>💻 Designed for Apple Silicon (M-Series) · macOS 15.0+</span>
-          <span>🔒 100% On-Device · Free & Open Source</span>
+          <span>💻 Designed for Apple Silicon (M1+) · macOS 15.0+</span>
+          <span>📄 MIT Open Source · Publicly Auditable · Zero Cloud Data</span>
         </div>
       </div>
 
@@ -183,6 +204,7 @@
   <!-- Highlights Bar -->
   <section class="bg-ink text-white py-4 border-y border-black">
     <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-around gap-4 text-xs sm:text-sm font-semibold tracking-wide">
+      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> MIT Open Source & Auditable</span>
       <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> 100% On-Device Inference</span>
       <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> Zero Cloud API Costs</span>
       <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> Full Offline Availability</span>
@@ -197,7 +219,7 @@
       <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">00 / PRIVACY & SECURITY FIRST</div>
       <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Your voice belongs to you, and only you.</h2>
       <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        All acoustic transcription and LLM refinement happen inside Apple Silicon unified memory—zero internet required, eliminating leaks from the hardware up.
+        All acoustic transcription and LLM refinement happen inside Apple Silicon unified memory—zero internet required. The entire Swift codebase is open source under the MIT License so every privacy guarantee can be audited firsthand.
       </p>
     </div>
 
@@ -214,7 +236,7 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔥</div>
         <h3 class="text-xl font-bold">Zero Audio Storage</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Audio buffers are cleared immediately from memory after processing. No audio files, recordings, or cache files are ever written to your local disk.
+          Local models (Qwen3-ASR / Whisper / SenseVoice) process audio buffers strictly in memory and release them immediately. When using built-in Apple Speech, a temporary WAV file is written briefly to the system temp directory and deleted right after recognition—no recordings are ever retained.
         </p>
       </div>
 
@@ -222,7 +244,7 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">💎</div>
         <h3 class="text-xl font-bold">Zero API Cost or Quota Anxiety</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          No user accounts to register, no third-party API keys to configure, and zero per-token billing anxieties. Download and start speaking immediately.
+          No user accounts to register, no third-party API keys to configure, and zero per-token billing anxieties. Download or build from source and start speaking immediately.
         </p>
       </div>
 
@@ -230,14 +252,17 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔒</div>
         <h3 class="text-xl font-bold">Secure Input & Transient Clipboard</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Dictation is automatically intercepted on secure password fields to prevent credential leaks. Injections use transient clipboard markers to evade third-party clipboard scrapers.
+          Dictation is automatically intercepted on secure password fields to prevent credential leaks. Injections use Concealed and Transient pasteboard markers to keep clipboard managers clean.
         </p>
       </div>
     </div>
 
-    <div class="mt-6 text-right">
-      <a href="https://github.com/zfdang/voice-buddy#privacy--security" target="_blank" rel="noopener" class="text-sm font-semibold text-neutral-700 hover:text-ink underline">
-        Read our full Privacy & Security Commitments on GitHub ↗
+    <div class="mt-6 flex flex-wrap items-center justify-end gap-5 text-sm font-semibold text-neutral-700">
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="hover:text-ink underline">
+        Read Security & Privacy Policy (SECURITY.md) ↗
+      </a>
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hover:text-ink underline">
+        Inspect Source on GitHub ↗
       </a>
     </div>
   </section>
@@ -289,16 +314,16 @@
         <div class="p-6 sm:p-8 rounded-3xl bg-ink text-white border border-black flex flex-col justify-between space-y-4 shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-limeAccent text-ink" id="polCardBadge">AI Refined & Polished Text</span>
-              <span id="activeLevelTag" class="text-xs font-mono text-limeAccent">Deterministic Local Cleanup · Light Polish (Level 1 · Default)</span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-limeAccent text-ink" id="polCardBadge">Deterministic Local Rule Cleanup</span>
+              <span id="activeLevelTag" class="text-xs font-mono text-limeAccent">Local Rule Engine · Light Polish (Level 1 · Default)</span>
             </div>
             <blockquote id="polishedTextBox" class="text-lg sm:text-xl text-white font-semibold leading-relaxed">
               “Hey David, regarding next week's release schedule, let's have a quick sync at 2 PM, and QA team please have the test cases ready.”
             </blockquote>
           </div>
           <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-emerald-300">
-            <span id="polCardFoot">✓ Instant local rule cleanup · Removes hesitations and normalizes spacing · Zero model memory overhead</span>
-            <span class="font-mono">v1.2.0 Tested in Results Center</span>
+            <span id="polCardFoot">✓ Instant deterministic local rule cleanup · Removes hesitations and normalizes spacing · Zero model memory overhead</span>
+            <span class="font-mono">Live Comparison in Results</span>
           </div>
         </div>
       </div>
@@ -318,7 +343,7 @@
       <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">02 / THREE-STEP WORKFLOW</div>
       <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Effortless typing in three natural steps.</h2>
       <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        Direct injection into the active cursor without window switching.
+        Direct injection into the active cursor with automatic microphone routing and verified background media pause/resume.
       </p>
     </div>
 
@@ -338,7 +363,7 @@
         </div>
         <h3 class="text-xl font-bold">Hold and Speak</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Press and hold Fn / Globe or ^⌥Space to speak freely. Supports both "Hold to Talk" and "Toggle On/Off" modes.
+          Press and hold Fn / Globe or ^⌥Space to speak freely. Supports both "Hold to Talk" and "Toggle On/Off" modes, plus automatic active hardware microphone detection.
         </p>
       </div>
 
@@ -346,7 +371,7 @@
         <div class="text-xs font-mono font-bold text-sageDark">STEP 03</div>
         <h3 class="text-xl font-bold">Release to Type</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          The moment you release, acoustic recognition and LLM refinement complete in milliseconds—typing words directly at your cursor.
+          The moment you release, acoustic recognition and LLM refinement complete in milliseconds—typing words directly at your cursor and resuming paused media.
         </p>
       </div>
     </div>
@@ -422,7 +447,7 @@
           </div>
           <p class="text-sm font-semibold text-neutral-800">Lightweight & fast · Best daily balance for programming, technical terms, and bilingual dictation.</p>
           <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Tailored for software engineering and technical communication</li>
+            <li>Includes built-in 120+ developer, Git, Swift & AI contextual biasing terms</li>
             <li>Minimal memory footprint, seamless on 8GB / 16GB Apple Silicon</li>
             <li>Millisecond low-latency streaming with accurate code keyword recognition</li>
           </ul>
@@ -442,7 +467,7 @@
           </div>
           <p class="text-sm font-semibold text-neutral-800">Flagship accuracy · Built for long complex sentences, technical seminars, and deep code reviews.</p>
           <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Highest accuracy for complex phrasing and academic terminology</li>
+            <li>Includes built-in 120+ developer, Git, Swift & AI contextual biasing terms</li>
             <li>Gold standard for lengthy technical lectures and code analysis</li>
             <li>Deeply integrated with Apple Silicon Metal GPU unified memory</li>
           </ul>
@@ -457,7 +482,7 @@
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 100~200ms</span>
           </div>
-          <p class="text-sm font-semibold text-neutral-800">macOS built-in dictation service, zero disk space, zero download needed.</p>
+          <p class="text-sm font-semibold text-neutral-800">macOS built-in dictation service (requires macOS Dictation enabled), zero disk space, zero download needed.</p>
           <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
             <li>Ready to use out of the box with zero model downloads</li>
             <li>Native system-level integration, ultra-lightweight</li>
@@ -472,6 +497,66 @@
           <strong>On-Device Language Models:</strong> Paired with on-device Qwen LLMs (Qwen 3.5 0.8B INT5/INT8, Qwen 3 1.7B, Qwen 3 4B), providing private text restructuring and punctuation cleanup across all acoustic engines.
         </p>
       </div>
+    </div>
+  </section>
+
+  <!-- 04 / OPEN SOURCE & COMMUNITY -->
+  <section id="open-source" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+    <div class="space-y-3 max-w-3xl">
+      <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">04 / OPEN SOURCE & COMMUNITY</div>
+      <h2 class="text-3xl sm:text-4xl font-black tracking-tight">100% open source, transparent and auditable.</h2>
+      <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
+        Voice Buddy is completely open-sourced under the <strong class="text-ink">MIT License</strong> in the unified <code class="font-mono">zfdang/voice-buddy</code> repository—bringing the native macOS app source, test suites, documentation, and website together in one place.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">📄</div>
+        <h3 class="text-xl font-bold">MIT Licensed & Auditable</h3>
+        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          Every line covering audio capture, on-device inference, and pasteboard protection is open for inspection—verify our privacy guarantees directly in code.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🛠️</div>
+        <h3 class="text-xl font-bold">Native Swift / MLX Stack</h3>
+        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          Built with Swift 6, SwiftUI, AppKit, CoreML, and Apple MLX, backed by unit tests, a deterministic media playback controller, and Sparkle updates.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🤝</div>
+        <h3 class="text-xl font-bold">Built with the Community</h3>
+        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          Report bugs, propose new model integrations, or submit Pull Requests on GitHub to help shape local-first voice input on macOS.
+        </p>
+      </div>
+    </div>
+
+    <!-- Build from Source Terminal Block -->
+    <div class="oss-terminal">
+      <div class="oss-terminal-bar">
+        <div class="oss-terminal-dots" aria-hidden="true">
+          <span class="oss-terminal-dot oss-terminal-dot--red"></span>
+          <span class="oss-terminal-dot oss-terminal-dot--amber"></span>
+          <span class="oss-terminal-dot oss-terminal-dot--green"></span>
+        </div>
+        <span class="oss-terminal-title">Build from Source · Xcode 26+ / Swift 6.2+ / macOS 15.0+</span>
+      </div>
+      <pre class="oss-terminal-pre"><code><span class="oss-terminal-cmd">git clone</span> https://github.com/zfdang/voice-buddy.git
+<span class="oss-terminal-cmd">cd</span> voice-buddy
+<span class="oss-terminal-cmd">DEVELOPER_DIR=</span>/Applications/Xcode.app/Contents/Developer swift test
+<span class="oss-terminal-cmd">./build.sh</span> --open</code></pre>
+    </div>
+
+    <div class="oss-links-row">
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="oss-link-chip">GitHub Repository ↗</a>
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="oss-link-chip">Contributing Guide ↗</a>
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="oss-link-chip">Security Policy ↗</a>
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/LICENSE" target="_blank" rel="noopener" class="oss-link-chip">MIT License ↗</a>
     </div>
   </section>
 
@@ -512,23 +597,28 @@
       <div class="text-xs font-mono uppercase tracking-widest text-limeAccent font-bold">READY TO GET STARTED?</div>
       <h2 class="text-3xl sm:text-5xl font-black tracking-tight">Let your thoughts flow freely.</h2>
       <p class="text-neutral-300 text-sm sm:text-lg max-w-xl mx-auto">
-        100% on-device inference · Absolute privacy · Zero cloud costs · Download and try today.
+        100% on-device inference · MIT open source · Zero cloud costs · Download or build from source today.
       </p>
 
       <div class="pt-2 flex flex-wrap items-center justify-center gap-4">
-        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.3.0-macOS.dmg" class="px-7 py-4 rounded-2xl bg-limeAccent text-ink hover:brightness-95 font-extrabold text-sm sm:text-base transition shadow-lg">
-          <span>↓ Download Voice Buddy <span data-vb-version>v1.3.0</span> (.dmg)</span>
+        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.dmg" class="px-7 py-4 rounded-2xl bg-limeAccent text-ink hover:brightness-95 font-extrabold text-sm sm:text-base transition shadow-lg">
+          <span>↓ Download Voice Buddy <span data-vb-version>v1.8.1</span> (.dmg)</span>
         </a>
-        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.3.0-macOS.zip" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-sm sm:text-base transition">
+        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.zip" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-sm sm:text-base transition">
           ZIP Portable
         </a>
-        <a href="https://github.com/zfdang/voice-buddy/releases/tag/v1.3.0" target="_blank" rel="noopener" class="px-5 py-4 rounded-2xl text-neutral-300 hover:text-white text-sm font-medium underline">
-          Release Notes (<span data-vb-version>v1.3.0</span>) ↗
+        <a href="https://github.com/zfdang/voice-buddy/releases/tag/v1.8.1" target="_blank" rel="noopener" class="px-5 py-4 rounded-2xl text-neutral-300 hover:text-white text-sm font-medium underline">
+          Release Notes (<span data-vb-version>v1.8.1</span>) ↗
         </a>
       </div>
 
+      <div class="download-sub-links">
+        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener">Browse Source on GitHub ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/releases" target="_blank" rel="noopener">All Releases ↗</a>
+      </div>
+
       <div class="text-xs text-neutral-400 font-mono pt-2">
-        Designed for Apple Silicon (M1+) · macOS 15.0+
+        Designed for Apple Silicon (M1+) · macOS 15.0+ · MIT License
       </div>
     </div>
   </section>
@@ -541,12 +631,14 @@
           <img src="assets/voice_buddy_color_512.png" width="28" height="28" alt="Voice Buddy Mascot" class="w-full h-full object-contain" loading="lazy" decoding="async" />
         </div>
         <span class="font-extrabold text-ink">voice buddy.</span>
-        <span>100% on-device macOS voice dictation assistant · Zero cloud transmission · Protecting every word you say.</span>
+        <span>MIT open-source · 100% on-device macOS voice dictation assistant · Zero cloud transmission</span>
       </div>
-      <div class="flex items-center gap-5 font-medium">
+      <div class="flex flex-wrap items-center gap-5 font-medium">
         <a href="./en.html" class="hover:text-ink">myvoicebuddy.com</a>
         <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hover:text-ink">GitHub ↗</a>
-        <a href="https://github.com/zfdang/voice-buddy/issues" target="_blank" rel="noopener" class="hover:text-ink">Feedback ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/releases" target="_blank" rel="noopener" class="hover:text-ink">Releases ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="hover:text-ink">Security ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/issues" target="_blank" rel="noopener" class="hover:text-ink">Issues ↗</a>
         <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="hover:text-ink">Remote Buddy ↗</a>
       </div>
     </div>
