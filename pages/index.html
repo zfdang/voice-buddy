@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice Buddy (语音搭子) — 100% 纯本地 macOS AI 语音输入与智能润色工具</title>
-  <meta name="description" content="想说的，说出来就写好了。100% 纯端侧运行的 macOS 语音识别与本地大模型润色工具，零数据上云、零录音留存、零 API 费用。" />
+  <title>Voice Buddy (语音搭子) — 开源纯本地 macOS AI 语音输入与智能润色工具</title>
+  <meta name="description" content="想说的，说出来就写好了。基于 MIT 协议完全开源、100% 纯端侧运行的 macOS 语音识别与本地大模型润色工具，零数据上云、零录音留存、零 API 费用。" />
 
   <!-- Canonical & Multilingual Alternate Hreflang -->
   <link rel="canonical" href="https://myvoicebuddy.com/" />
@@ -13,14 +13,14 @@
   <link rel="alternate" hreflang="x-default" href="https://myvoicebuddy.com/" />
 
   <!-- Social Graph & Meta Cards -->
-  <meta property="og:title" content="Voice Buddy (语音搭子) — 100% 纯本地 macOS AI 语音输入与智能润色工具" />
-  <meta property="og:description" content="想说的，说出来就写好了。100% 纯端侧运行的 macOS 语音识别与本地大语言模型润色工具，零数据上云、零录音留存、零 API 费用。" />
+  <meta property="og:title" content="Voice Buddy (语音搭子) — 开源纯本地 macOS AI 语音输入与智能润色工具" />
+  <meta property="og:description" content="想说的，说出来就写好了。基于 MIT 协议完全开源、100% 纯端侧运行的 macOS 语音识别与本地大语言模型润色工具，零数据上云、零录音留存、零 API 费用。" />
   <meta property="og:url" content="https://myvoicebuddy.com/" />
   <meta property="og:image" content="https://myvoicebuddy.com/assets/dictation.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Voice Buddy (语音搭子)" />
-  <meta name="twitter:description" content="100% 纯本地端侧 macOS 语音识别与 AI 智能润色工具。" />
+  <meta name="twitter:description" content="MIT 开源 · 100% 纯本地端侧 macOS 语音识别与 AI 智能润色工具。" />
   <meta name="twitter:image" content="https://myvoicebuddy.com/assets/dictation.png" />
 
   <!-- Lightweight Vector Favicon & Touch Icon -->
@@ -51,7 +51,9 @@
   <!-- 顶部公告栏 -->
   <div class="bg-ink text-white text-xs sm:text-sm py-2 px-4 border-b border-white/10">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div aria-hidden="true"></div>
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="top-banner-oss">
+        <span>✨ MIT 开源 · 全部 Swift 源码现已公开在 GitHub →</span>
+      </a>
       <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="text-limeAccent hover:underline font-medium inline-flex items-center gap-1">
         寻找「遥控搭子 Remote Buddy」？前往 remote.zfdang.com →
       </a>
@@ -78,17 +80,24 @@
         <a href="#ai-refine" class="hover:text-ink transition">AI 智能润色</a>
         <a href="#how" class="hover:text-ink transition">使用方式</a>
         <a href="#models" class="hover:text-ink transition">端侧模型</a>
+        <a href="#open-source" class="hover:text-ink transition">开源</a>
         <a href="#download" class="hover:text-ink transition">下载</a>
       </nav>
 
-      <!-- 语言切换与下载 CTA -->
+      <!-- GitHub、语言切换与下载 CTA -->
       <div class="flex items-center gap-2.5">
+        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="github-nav-btn" aria-label="Voice Buddy GitHub 开源仓库">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
         <a href="en.html" id="langSwitchBtn" class="px-3 py-1.5 rounded-lg border border-black/15 bg-white hover:bg-neutral-100 text-xs font-semibold transition flex items-center gap-1.5 text-neutral-800 shadow-sm" title="Switch to English version">
           <span>🌐</span>
           <span>EN</span>
         </a>
         <a href="#download" class="px-3.5 py-2 rounded-xl bg-ink text-white hover:bg-neutral-800 text-xs sm:text-sm font-semibold transition shadow-sm">
-          下载 <span data-vb-version>v1.3.0</span> ↓
+          下载 <span data-vb-version>v1.8.1</span> ↓
         </a>
       </div>
     </div>
@@ -101,7 +110,7 @@
       <div class="lg:col-span-6 space-y-6">
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 shadow-sm text-xs font-semibold text-neutral-700">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>100% 本地端侧推理 · 隐私安全有保障 · 零云端 API 费用 · 支持中英混说</span>
+          <span>MIT 开源 · 100% 本地端侧推理 · 隐私安全可审计 · 零云端 API 费用</span>
         </div>
 
         <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.12] text-ink">
@@ -127,9 +136,21 @@
           </div>
         </div>
 
+        <div class="hero-cta-row">
+          <a href="#download" class="hero-cta-primary">
+            <span>↓ 免费下载 <span data-vb-version>v1.8.1</span></span>
+          </a>
+          <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hero-cta-secondary">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+            </svg>
+            <span>GitHub 开源源码 (MIT) ↗</span>
+          </a>
+        </div>
+
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-neutral-500 font-medium pt-2">
-          <span>💻 适用于 Apple Silicon (M 系列芯片) · macOS 15.0+</span>
-          <span>🔒 零数据上云 · 完全免费开源</span>
+          <span>💻 适用于 Apple Silicon (M1+) · macOS 15.0+</span>
+          <span>📄 MIT 开源协议 · 代码公开可审计 · 零数据上云</span>
         </div>
       </div>
 
@@ -183,6 +204,7 @@
   <!-- 特性亮眼横幅 -->
   <section class="bg-ink text-white py-4 border-y border-black">
     <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-around gap-4 text-xs sm:text-sm font-semibold tracking-wide">
+      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> MIT 完全开源可审计</span>
       <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> 100% 纯端侧计算</span>
       <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> 零云端 API 费用</span>
       <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> 纯离线无网可用</span>
@@ -197,7 +219,7 @@
       <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">00 / 隐私与安全第一</div>
       <h2 class="text-3xl sm:text-4xl font-black tracking-tight">你的声音，永远只属于你。</h2>
       <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        所有声学转写与大语言模型润色均在 Mac 本地统一内存中完成，无需联网，从物理底层杜绝隐私泄露。
+        所有声学转写与大语言模型润色均在 Mac 本地统一内存中完成，无需联网。全部 Swift 源码以 MIT 协议开源公开，每一行隐私边界都可亲自审计。
       </p>
     </div>
 
@@ -214,7 +236,7 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔥</div>
         <h3 class="text-xl font-bold">零录音留存</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          音频处理完毕后即刻从内存中释放，从不在本地磁盘写入录音文件或音频缓存，从物理底层杜绝任何泄露可能。
+          本地模型（Qwen3-ASR / Whisper / SenseVoice）音频流全程仅在内存中推理，处理完毕立即释放；仅使用系统原生 Apple Speech 时会短暂写入系统临时 WAV 并在识别后即刻删除，绝不保留历史录音。
         </p>
       </div>
 
@@ -222,7 +244,7 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">💎</div>
         <h3 class="text-xl font-bold">零 API 费用与额度焦虑</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          无需注册账号，无需配置第三方 API Key，没有按字扣费的后顾之忧，下载即可免费使用。
+          无需注册账号，无需配置第三方 API Key，没有按字扣费的后顾之忧，下载或自行编译即可免费使用。
         </p>
       </div>
 
@@ -230,14 +252,17 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔒</div>
         <h3 class="text-xl font-bold">安全保护与剪贴板防护</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          遇到密码输入框时自动拦截，杜绝敏感密码误听写；支持 Transient 瞬态剪贴板标记，不被任何历史剪贴板工具偷录。
+          遇到密码输入框时自动拦截，杜绝敏感密码误听写；支持 Transient / Concealed 瞬态剪贴板标记，不被任何历史剪贴板工具偷录。
         </p>
       </div>
     </div>
 
-    <div class="mt-6 text-right">
-      <a href="https://github.com/zfdang/voice-buddy#%E9%9A%90%E7%A7%81%E4%B8%8E%E5%AE%89%E5%85%A8%E6%89%BF%E8%AF%BA" target="_blank" rel="noopener" class="text-sm font-semibold text-neutral-700 hover:text-ink underline">
-        阅读 GitHub 完整隐私与安全承诺 ↗
+    <div class="mt-6 flex flex-wrap items-center justify-end gap-5 text-sm font-semibold text-neutral-700">
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="hover:text-ink underline">
+        查看 GitHub 安全与隐私策略 (SECURITY.md) ↗
+      </a>
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hover:text-ink underline">
+        审计开源源码 ↗
       </a>
     </div>
   </section>
@@ -289,8 +314,8 @@
         <div class="p-6 sm:p-8 rounded-3xl bg-ink text-white border border-black flex flex-col justify-between space-y-4 shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-limeAccent text-ink" id="polCardBadge">AI 智能整理结果</span>
-              <span id="activeLevelTag" class="text-xs font-mono text-limeAccent">纯本地规则清洗 · 轻度规整 (Level 1 · 默认)</span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-limeAccent text-ink" id="polCardBadge">本地规则清洗</span>
+              <span id="activeLevelTag" class="text-xs font-mono text-limeAccent">纯本地规则引擎 · 轻度规整 (Level 1 · 默认)</span>
             </div>
             <blockquote id="polishedTextBox" class="text-lg sm:text-xl text-white font-semibold leading-relaxed">
               “李经理，关于下周排期计划，我们下午两点开个短会过一下，测试同学记得把用例准备好。”
@@ -298,7 +323,7 @@
           </div>
           <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-emerald-300">
             <span id="polCardFoot">✓ 纯本地规则清洗 · 去除多余空格与逗号孤立口癖 · 零模型开销与毫秒级即时响应</span>
-            <span class="font-mono">v1.2.0 结果中心实测</span>
+            <span class="font-mono">结果中心实时对比</span>
           </div>
         </div>
       </div>
@@ -318,7 +343,7 @@
       <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">02 / 使用方式</div>
       <h2 class="text-3xl sm:text-4xl font-black tracking-tight">自然输入，就这么简单。</h2>
       <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        全局光标即时注入，彻底告别繁琐的窗口切换。
+        全局光标即时注入，自动检测活跃麦克风并智能暂停背景媒体，告别繁琐的窗口切换。
       </p>
     </div>
 
@@ -338,7 +363,7 @@
         </div>
         <h3 class="text-xl font-bold">长按，说话</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          单手轻按 Fn / 地球键或 ^⌥Space 即可自由倾诉。支持「长按说话」或「按键启停」两种触发方式。
+          单手轻按 Fn / 地球键或 ^⌥Space 即可自由倾诉。支持「长按说话」或「按键启停」双模式，并支持自动检测活跃硬件麦克风。
         </p>
       </div>
 
@@ -422,7 +447,7 @@
           </div>
           <p class="text-sm font-semibold text-neutral-800">极速轻量 · 推荐日常快速听写与中英混说，显存占用极低，平衡首选。</p>
           <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>程序员写代码、日常技术交流与中英夹杂沟通推荐</li>
+            <li>默认内置 120+ 开发者 / Git / AI 术语上下文增强</li>
             <li>极低内存开销，8GB / 16GB Apple Silicon 流畅无压</li>
             <li>毫秒级低延迟响应，中英混合词汇精准识别</li>
           </ul>
@@ -442,7 +467,7 @@
           </div>
           <p class="text-sm font-semibold text-neutral-800">高精旗舰 · 适合长句、专业学术与深度编程代码术语，多语种更严谨细腻。</p>
           <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>长篇正式讲座、代码评审与复杂算法术语严谨听写</li>
+            <li>默认内置 120+ 开发者 / Git / AI 术语上下文增强</li>
             <li>旗舰级高精度，技术术语与长难句识别标杆</li>
             <li>深度融合 Apple Silicon Metal GPU 统一内存</li>
           </ul>
@@ -457,7 +482,7 @@
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 100~200ms</span>
           </div>
-          <p class="text-sm font-semibold text-neutral-800">macOS 系统内置听写服务，0 磁盘占用，免下载即刻可用。</p>
+          <p class="text-sm font-semibold text-neutral-800">macOS 系统内置听写服务（依赖系统「听写」开启），0 磁盘占用，免下载即刻可用。</p>
           <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
             <li>即装即用，无需额外下载任何模型文件</li>
             <li>原生系统级支持，极简轻快</li>
@@ -472,6 +497,66 @@
           <strong>本地大语言模型：</strong>搭配内置的端侧 Qwen 大模型矩阵（Qwen 3.5 0.8B INT5/INT8 · Qwen 3 1.7B · Qwen 3 4B），无论使用哪款声学引擎，都能畅享无缝的本地大模型智能润色与书面重构。
         </p>
       </div>
+    </div>
+  </section>
+
+  <!-- 04 / 开源透明与社区共建 -->
+  <section id="open-source" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+    <div class="space-y-3 max-w-3xl">
+      <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">04 / 开源透明与社区共建</div>
+      <h2 class="text-3xl sm:text-4xl font-black tracking-tight">100% 开源，透明可审计。</h2>
+      <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
+        Voice Buddy 基于 <strong class="text-ink">MIT License</strong> 在统一的 <code class="font-mono">zfdang/voice-buddy</code> GitHub 仓库中完全开源。应用源码、单元测试、设计文档与官网分发流水线全部公开，欢迎查阅、自行编译或参与贡献。
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">📄</div>
+        <h3 class="text-xl font-bold">MIT 开源 · 隐私可验证</h3>
+        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          音频采集、端侧模型推理与剪贴板保护全链路源码公开，无需盲信承诺，随时可亲自审查每一处网络与权限边界。
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🛠️</div>
+        <h3 class="text-xl font-bold">原生 Swift / MLX 架构</h3>
+        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          采用 Swift 6、SwiftUI、AppKit、CoreML 与 Apple MLX 构建，配套完整单元测试、媒体控制状态机与 Sparkle 自动更新。
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🤝</div>
+        <h3 class="text-xl font-bold">欢迎参与共建</h3>
+        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          欢迎在 GitHub 提交 Issue 反馈体验或适配需求，也欢迎发起 Pull Request 共同打磨 macOS 本地语音输入生态。
+        </p>
+      </div>
+    </div>
+
+    <!-- 从源码构建终端框 -->
+    <div class="oss-terminal">
+      <div class="oss-terminal-bar">
+        <div class="oss-terminal-dots" aria-hidden="true">
+          <span class="oss-terminal-dot oss-terminal-dot--red"></span>
+          <span class="oss-terminal-dot oss-terminal-dot--amber"></span>
+          <span class="oss-terminal-dot oss-terminal-dot--green"></span>
+        </div>
+        <span class="oss-terminal-title">Build from Source · Xcode 26+ / Swift 6.2+ / macOS 15.0+</span>
+      </div>
+      <pre class="oss-terminal-pre"><code><span class="oss-terminal-cmd">git clone</span> https://github.com/zfdang/voice-buddy.git
+<span class="oss-terminal-cmd">cd</span> voice-buddy
+<span class="oss-terminal-cmd">DEVELOPER_DIR=</span>/Applications/Xcode.app/Contents/Developer swift test
+<span class="oss-terminal-cmd">./build.sh</span> --open</code></pre>
+    </div>
+
+    <div class="oss-links-row">
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="oss-link-chip">GitHub 仓库 ↗</a>
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="oss-link-chip">贡献指南 (CONTRIBUTING) ↗</a>
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="oss-link-chip">安全策略 (SECURITY) ↗</a>
+      <a href="https://github.com/zfdang/voice-buddy/blob/main/LICENSE" target="_blank" rel="noopener" class="oss-link-chip">MIT License ↗</a>
     </div>
   </section>
 
@@ -512,23 +597,28 @@
       <div class="text-xs font-mono uppercase tracking-widest text-limeAccent font-bold">立即体验 · 释放双手</div>
       <h2 class="text-3xl sm:text-5xl font-black tracking-tight">让好思路，顺畅流淌。</h2>
       <p class="text-neutral-300 text-sm sm:text-lg max-w-xl mx-auto">
-        100% 纯本地运行 · 极致隐私安全 · 零云端费用 · 立即下载开始体验。
+        100% 纯本地运行 · MIT 开源 · 零云端费用 · 立即下载或从源码构建体验。
       </p>
 
       <div class="pt-2 flex flex-wrap items-center justify-center gap-4">
-        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.3.0-macOS.dmg" class="px-7 py-4 rounded-2xl bg-limeAccent text-ink hover:brightness-95 font-extrabold text-sm sm:text-base transition shadow-lg">
-          <span>↓ 下载 Voice Buddy <span data-vb-version>v1.3.0</span> (DMG)</span>
+        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.dmg" class="px-7 py-4 rounded-2xl bg-limeAccent text-ink hover:brightness-95 font-extrabold text-sm sm:text-base transition shadow-lg">
+          <span>↓ 下载 Voice Buddy <span data-vb-version>v1.8.1</span> (DMG)</span>
         </a>
-        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.3.0-macOS.zip" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-sm sm:text-base transition">
+        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.zip" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-sm sm:text-base transition">
           ZIP 绿色便携版
         </a>
-        <a href="https://github.com/zfdang/voice-buddy/releases/tag/v1.3.0" target="_blank" rel="noopener" class="px-5 py-4 rounded-2xl text-neutral-300 hover:text-white text-sm font-medium underline">
-          发行说明 (<span data-vb-version>v1.3.0</span>) ↗
+        <a href="https://github.com/zfdang/voice-buddy/releases/tag/v1.8.1" target="_blank" rel="noopener" class="px-5 py-4 rounded-2xl text-neutral-300 hover:text-white text-sm font-medium underline">
+          发行说明 (<span data-vb-version>v1.8.1</span>) ↗
         </a>
       </div>
 
+      <div class="download-sub-links">
+        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener">查看 GitHub 开源源码 ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/releases" target="_blank" rel="noopener">所有历史版本 (Releases) ↗</a>
+      </div>
+
       <div class="text-xs text-neutral-400 font-mono pt-2">
-        适用于 Apple Silicon (M1+) · macOS 15.0+
+        适用于 Apple Silicon (M1+) · macOS 15.0+ · MIT License
       </div>
     </div>
   </section>
@@ -541,11 +631,13 @@
           <img src="assets/voice_buddy_color_512.png" width="28" height="28" alt="Voice Buddy Mascot" class="w-full h-full object-contain" loading="lazy" decoding="async" />
         </div>
         <span class="font-extrabold text-ink">voice buddy.</span>
-        <span>100% 纯本地端侧运行的 macOS 语音输入搭子 · 零数据上云 · 保护你的每一句话。</span>
+        <span>MIT 开源 · 100% 纯本地端侧运行的 macOS 语音输入搭子 · 零数据上云</span>
       </div>
-      <div class="flex items-center gap-5 font-medium">
+      <div class="flex flex-wrap items-center gap-5 font-medium">
         <a href="https://myvoicebuddy.com/" class="hover:text-ink">myvoicebuddy.com</a>
         <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hover:text-ink">GitHub ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/releases" target="_blank" rel="noopener" class="hover:text-ink">Releases ↗</a>
+        <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="hover:text-ink">安全策略 ↗</a>
         <a href="https://github.com/zfdang/voice-buddy/issues" target="_blank" rel="noopener" class="hover:text-ink">反馈问题 ↗</a>
         <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="hover:text-ink">遥控搭子 ↗</a>
       </div>

@@ -2,8 +2,8 @@
 
 > **CRITICAL & INVIOLABLE DIRECTIVES FOR ALL AI AGENTS & AUTOMATION SCRIPTS**
 >
-> This repository holds the source code, tests, website, and distribution configuration for **Voice Buddy** (`zfdang/voice-buddy`).
-> It contains the complete source code, tests, documentation, GitHub Pages landing site (`pages/`), and Sparkle update distribution configuration (`appcast.xml`).
+> This unified **MIT open-source** repository holds the source code, tests, website, and distribution configuration for **Voice Buddy** (`zfdang/voice-buddy`).
+> It contains the complete source code, tests, documentation (`docs/README.md`), GitHub Pages landing site (`pages/`), open-source governance files (`LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`), and Sparkle update distribution configuration (`appcast.xml`).
 
 ---
 
@@ -16,7 +16,8 @@
 | **`scripts/`** | 构建打包与签名脚本 | 本地构建脚本 `build-app.sh`、图标生成脚本与发布辅助工具 |
 | **`pages/`** | 官方网站 (`myvoicebuddy.com`) | 静态展示站，由 `.github/workflows/deploy-pages.yml` 自动部署至 GitHub Pages |
 | **`appcast.xml`** | Sparkle 自动更新源 | 维护各版本下载链接、版本号、硬件要求与 EdDSA 签名 |
-| **`docs/`** | 内部设计与公共预览资产 | 包含架构文档、依赖约束以及用于 README 的软件界面截图 (`docs/images/`) |
+| **`docs/`** | 项目文档中心与资产 | 详见 [`docs/README.md`](docs/README.md)，包含治理规范、架构设计、实验记录、早期调研档案与截图 (`docs/images/`) |
+| **`LICENSE` / `CONTRIBUTING.md` / `SECURITY.md`** | 开源协议与社区规范 | MIT 开源协议文本、贡献指南与安全漏洞私密报告策略 |
 
 ---
 

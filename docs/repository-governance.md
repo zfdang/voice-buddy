@@ -1,23 +1,23 @@
 # Voice Buddy 仓库治理与分发规范 (Repository Governance & Release Policy)
 
-> **版本**：2.0.0  
-> **生效日期**：2026-11-18  
+> **版本**：2.1.0  
+> **生效日期**：2026-12-01  
 > **适用范围**：Voice Buddy 项目所有开发者、自动化流水线（CI/CD）及 AI 编程助理。
 
 ---
 
 ## 1. 架构定位与设计哲学
 
-**Voice Buddy** 源代码、自动化测试、官方网站与安装包分发均维护在 [`zfdang/voice-buddy`](https://github.com/zfdang/voice-buddy) 仓库中：
+**Voice Buddy** 是一个基于 **MIT License** 完全开源的统一仓库（[`zfdang/voice-buddy`](https://github.com/zfdang/voice-buddy)），集成核心源码、自动化测试、项目文档、官方网站与安装包分发：
 
 ```mermaid
 flowchart TD
-    subgraph Repo["zfdang/voice-buddy"]
+    subgraph Repo["zfdang/voice-buddy (MIT Open Source)"]
         Code["核心源码 Sources/"]
         Tests["自动化测试 Tests/"]
         BuildConf["构建配置 Package.swift"]
         Scripts["打包/签名脚本 scripts/"]
-        Docs["设计与说明文档 docs/"]
+        Docs["项目文档与规范 docs/"]
         Pages["官方网站 pages/ -> myvoicebuddy.com"]
         Appcast["Sparkle 升级描述源 appcast.xml"]
         Releases["GitHub Releases 挂载二进制产物 (.dmg, .zip)"]
@@ -32,14 +32,15 @@ flowchart TD
 
 ### 1.1 核心组件与分工
 - **代码与测试套件**：包含 100% 完整的 Swift 源码（`Sources/`）与单元/系统弹性测试套件（`Tests/`）。
+- **开源治理与文档**：根目录包含 `LICENSE`、`CONTRIBUTING.md`、`SECURITY.md` 与 `README.md`，`docs/` 索引见 [`docs/README.md`](README.md)。
 - **官方展示网站**：位于 `pages/` 目录，通过 `.github/workflows/deploy-pages.yml` 自动部署至 GitHub Pages 并绑定独立域名 `https://myvoicebuddy.com`。
 - **Sparkle 自动更新与镜像分发**：
-  - 根目录与 `pages/` 同步维护 `appcast.xml`。
+  - 根目录维护权威 `appcast.xml`，`pages/appcast.xml` 与 `pages/downloads/latest.json` 作为仓库内静态回退快照。
   - Sparkle 升级订阅源统一设置为 `https://myvoicebuddy.com/appcast.xml`。
-  - 更新源内部 enclosure 下载直链优先指向 `https://myvoicebuddy.com/downloads/Voice-Buddy-*.zip`，确保国内用户不翻墙也能高速稳定自动更新。
+  - 更新源内部 enclosure 下载直链优先指向 `https://myvoicebuddy.com/downloads/Voice-Buddy-*.zip`，确保各地区用户均可通过官网镜像高速稳定自动更新。
 - **发布与部署自动化**：
-  - 手动触发 `release.yml`（通过 Actions 页面输入 tag 或推送 `v*` tag），运行编译打包、Apple 代码签名及 Sparkle 密钥验签。
-  - 发布完成后自动触发 `deploy-pages.yml`，将产物与 appcast 同步至 `pages/downloads/` 并部署到 `myvoicebuddy.com`。
+  - 手动触发 `release.yml`（通过 Actions 页面输入 tag 或推送 `v*` tag），运行编译打包、Apple 代码签名、公证及 Sparkle 密钥验签，并将最新 `appcast.xml` 提交回 `main`。
+  - 发布完成后自动触发 `deploy-pages.yml`（通过 `scripts/prepare-pages-update-feeds.sh` 与 `scripts/verify-pages-update-feeds.py`），将最新产物、`appcast.xml` 与 `latest.json` 同步到 GitHub Pages 产物并部署到 `myvoicebuddy.com`。
 
 ---
 

@@ -65,7 +65,7 @@
 
 KeyboardShortcuts 的 [3.1.0 发布说明](https://github.com/sindresorhus/KeyboardShortcuts/releases/tag/3.1.0)包含 macOS 27 兼容性改进；这不能代替原故障机器上的崩溃报告比对和新包回归验证。
 
-日后更新时先核对发布说明与版本要求，运行 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift package update`，审查锁文件、执行测试及应用打包。CI 继续仅按既有手动／标签规则触发。
+日后更新时先核对发布说明与版本要求，运行 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift package update`，审查锁文件、执行测试及应用打包。CI 按 `.github/workflows/ci.yml` 规则在推送 `main`、非 Draft PR 以及 `workflow_dispatch` 时触发验证；发版工作流 `.github/workflows/release.yml` 继续仅按标签或手动触发。
 
 ## 本地验证
 
