@@ -4,6 +4,13 @@ import VoiceBuddyCore
 
 @MainActor
 final class RefinementPreviewTests: XCTestCase {
+    func testShortNumberPassesPreviewValidationWithoutLoadingModel() async throws {
+        let source = "百分之三十"
+        let output = try await LocalModels().refine(source, mode: .moderate)
+        XCTAssertEqual(output, "30%")
+        XCTAssertNil(TextCleanup.unsafeReason(output, original: source))
+    }
+
     func testOriginalPreviewUsesCapturedTextAndPreservesPreferences() async {
         let state = AppState()
         state.original = "  周三，不对，周四。  "

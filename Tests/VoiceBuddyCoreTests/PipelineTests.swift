@@ -13,6 +13,20 @@ private final class PipelineEvents: @unchecked Sendable {
 }
 
 final class PipelineTests: XCTestCase {
+    func testNormalizedNumbersPassRefinementWithoutLosingOriginal() async throws {
+        for (spoken, written) in [("百分之三十", "30%"), ("一千二百三十四", "1234"),
+                                  ("三点五度", "3.5度"), ("二零二六年", "2026年")] {
+            let pipeline = Pipeline(detector: Detector(value: true), transcription: ASR(text: spoken),
+                                    refinement: Editor(text: written))
+            let output = try await pipeline.run(samples: [1], language: "zh", mode: .balanced)
+            XCTAssertEqual(output.original, spoken)
+            XCTAssertEqual(output.result, written)
+            XCTAssertTrue(TextCleanup.looksSafe(written + "。", original: spoken))
+            XCTAssertFalse(TextCleanup.looksSafe("unrelated", original: spoken))
+        }
+        XCTAssertFalse(TextCleanup.looksSafe("20%", original: "百分之三十"))
+    }
+
     func testFnHoldAndChord() {
         var fn = FnKeyGesture()
         XCTAssertEqual(fn.fnChanged(down: true, holdToTalk: true), .press)
@@ -255,5 +269,58 @@ extension PipelineTests {
         XCTAssertEqual(gesture.press(hold: false), .none)
         XCTAssertEqual(gesture.release(hold: false), .none)
         XCTAssertEqual(gesture.press(hold: false), .toggle)
+    }
+    func testPreLLMNormalizationAndShortTextBypass() {
+        let prepared = TextCleanup.prepareForRefinement("  今天下午三点钟，啊不对，是两点钟，在三帆中学的明远校区。  ")
+        XCTAssertTrue(prepared.contains("三帆中学"))
+        XCTAssertTrue(prepared.contains("啊不对"))
+        XCTAssertTrue(prepared.contains("明远校区"))
+
+        let percent = TextCleanup.prepareForRefinement("同比增长百分之三十")
+        XCTAssertEqual(percent, "同比增长30%")
+
+        XCTAssertTrue(TextCleanup.shouldBypassLLMRefinement("好的", mode: .balanced))
+        XCTAssertTrue(TextCleanup.shouldBypassLLMRefinement("没问题。", mode: .moderate))
+        for mode in [Refinement.balanced, .moderate] {
+            for input in ["我我我同意", "我我觉得", "嗯我同意", "可以可以吗", "然后，然后"] {
+                XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement(input, mode: mode), input)
+            }
+            for input in ["谢谢", "好好休息", "哈哈哈", "30%", "1234"] {
+                XCTAssertTrue(TextCleanup.shouldBypassLLMRefinement(input, mode: mode), input)
+            }
+        }
+        XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("好的", mode: .rewrite))
+        XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("呃好的", mode: .balanced))
+        XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("不对", mode: .balanced))
+        XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("github", mode: .balanced))
+        XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("今天下午两点开会", mode: .balanced))
+    }
+    func testDynamicListIntentPromptTailoring() {
+        for input in ["今天是第一天", "第一季度收入增长百分之三十", "请安装 v1.2.3", "温度三点五度",
+                      "Give me a second.", "Please update issue 42.", "今天下午三点，开会"] {
+            let prepared = TextCleanup.prepareForRefinement(input)
+            XCTAssertFalse(RefinementPrompts.hasExplicitListIntent(in: prepared), prepared)
+        }
+        for input in ["有三点，检查日志，修复错误，更新文档", "苹果、香蕉、橙子", "1. Check logs\n2. Restart",
+                      "First, check logs. Second, restart.", "一、检查日志，二、重启服务"] {
+            let prepared = TextCleanup.prepareForRefinement(input)
+            XCTAssertTrue(RefinementPrompts.hasExplicitListIntent(in: prepared), prepared)
+        }
+        XCTAssertTrue(RefinementPrompts.hasExplicitListIntent(in: "两个事情第一检查登录错误第二更新安装文档"))
+        XCTAssertTrue(RefinementPrompts.hasExplicitListIntent(in: "首先检查日志，其次重启服务"))
+        XCTAssertFalse(RefinementPrompts.hasExplicitListIntent(in: "呃会议是周三不对周四下午两点"))
+        XCTAssertFalse(RefinementPrompts.hasExplicitListIntent(in: "帮我买苹果和香蕉"))
+
+        let rewriteListPrompt = RefinementPrompts.prompt(for: .rewrite, input: "两个事情第一检查登录错误第二更新安装文档")
+        let rewriteSinglePrompt = RefinementPrompts.prompt(for: .rewrite, input: "呃会议是周三不对周四下午两点")
+        XCTAssertNotNil(rewriteListPrompt)
+        XCTAssertNotNil(rewriteSinglePrompt)
+        XCTAssertNotEqual(rewriteListPrompt, rewriteSinglePrompt)
+        XCTAssertTrue(rewriteListPrompt!.contains("拆分为每条独立换行的列表"))
+        XCTAssertTrue(rewriteSinglePrompt!.contains("不要强行拆成列表"))
+        XCTAssertEqual(
+            RefinementPrompts.prompt(for: .balanced, input: "两个事情第一检查登录错误第二更新安装文档"),
+            RefinementPrompts.balancedPolish
+        )
     }
 }
