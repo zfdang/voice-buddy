@@ -249,8 +249,10 @@ public enum TextCleanup {
         if text.count > max(original.count * 4, original.count + 200) {
             return "Refined text length (\(text.count)) exceeded 4x original (\(original.count))"
         }
-        if original.count >= 40 && text.count < max(12, original.count / 3) {
-            return "Refined text severely truncated (\(text.count) < \(max(12, original.count / 3)))"
+        let prepared = prepareForRefinement(original)
+        let referenceLength = min(original.count, prepared.count)
+        if referenceLength >= 40 && text.count < max(12, referenceLength / 3) {
+            return "Refined text severely truncated (\(text.count) < \(max(12, referenceLength / 3)))"
         }
         let lower = text.lowercased()
         if lower.contains("<think>") || lower.contains("</think>") {
@@ -259,12 +261,18 @@ public enum TextCleanup {
         if lower.contains("as an ai") || lower.contains("i am ready to help") || lower.contains("corrected text here") {
             return "Refined text contains AI meta commentary"
         }
+        // ITN can replace every Chinese character in a spoken number. Accept
+        // that exact conversion without disabling language checks for other output.
+        if text == prepared { return nil }
         let chinese = original.unicodeScalars.filter { (0x4E00...0x9FFF).contains($0.value) }
         if chinese.count >= 4 {
             let unique = Set(chinese)
             let matching = unique.filter { text.unicodeScalars.contains($0) }.count
             if matching < min(2, unique.count) {
-                return "Language mismatch: original Chinese text was not preserved"
+                let sentenceEndings = "。！？.!?"
+                if !text.hasPrefix(prepared) || !text.dropFirst(prepared.count).allSatisfy({ sentenceEndings.contains($0) }) {
+                    return "Language mismatch: original Chinese text was not preserved"
+                }
             }
         }
         return nil

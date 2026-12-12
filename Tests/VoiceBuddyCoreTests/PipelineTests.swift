@@ -13,6 +13,20 @@ private final class PipelineEvents: @unchecked Sendable {
 }
 
 final class PipelineTests: XCTestCase {
+    func testNormalizedNumbersPassRefinementWithoutLosingOriginal() async throws {
+        for (spoken, written) in [("百分之三十", "30%"), ("一千二百三十四", "1234"),
+                                  ("三点五度", "3.5度"), ("二零二六年", "2026年")] {
+            let pipeline = Pipeline(detector: Detector(value: true), transcription: ASR(text: spoken),
+                                    refinement: Editor(text: written))
+            let output = try await pipeline.run(samples: [1], language: "zh", mode: .balanced)
+            XCTAssertEqual(output.original, spoken)
+            XCTAssertEqual(output.result, written)
+            XCTAssertTrue(TextCleanup.looksSafe(written + "。", original: spoken))
+            XCTAssertFalse(TextCleanup.looksSafe("unrelated", original: spoken))
+        }
+        XCTAssertFalse(TextCleanup.looksSafe("20%", original: "百分之三十"))
+    }
+
     func testFnHoldAndChord() {
         var fn = FnKeyGesture()
         XCTAssertEqual(fn.fnChanged(down: true, holdToTalk: true), .press)
