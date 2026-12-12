@@ -288,6 +288,16 @@ extension PipelineTests {
         XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("今天下午两点开会", mode: .balanced))
     }
     func testDynamicListIntentPromptTailoring() {
+        for input in ["今天是第一天", "第一季度收入增长百分之三十", "请安装 v1.2.3", "温度三点五度",
+                      "Give me a second.", "Please update issue 42.", "今天下午三点，开会"] {
+            let prepared = TextCleanup.prepareForRefinement(input)
+            XCTAssertFalse(RefinementPrompts.hasExplicitListIntent(in: prepared), prepared)
+        }
+        for input in ["有三点，检查日志，修复错误，更新文档", "苹果、香蕉、橙子", "1. Check logs\n2. Restart",
+                      "First, check logs. Second, restart.", "一、检查日志，二、重启服务"] {
+            let prepared = TextCleanup.prepareForRefinement(input)
+            XCTAssertTrue(RefinementPrompts.hasExplicitListIntent(in: prepared), prepared)
+        }
         XCTAssertTrue(RefinementPrompts.hasExplicitListIntent(in: "两个事情第一检查登录错误第二更新安装文档"))
         XCTAssertTrue(RefinementPrompts.hasExplicitListIntent(in: "首先检查日志，其次重启服务"))
         XCTAssertFalse(RefinementPrompts.hasExplicitListIntent(in: "呃会议是周三不对周四下午两点"))

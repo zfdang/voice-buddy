@@ -95,13 +95,24 @@ public struct RefinementPrompts {
 """
 
     private static let explicitListCueRegex = try! NSRegularExpression(
-        pattern: #"(?:第[一二三四五六七八九十\d]|(?:首先|其次|再次|最后)|(?:一方面.*另一方面)|(?:[一二三四五六七八九十\d]+[、.．])|(?:(?:[两二三四五六七八九十\d]+|几)[个件条点项](?:事|事情|问题|点|项|要求|建议|方面|步骤)))"#,
-        options: []
+        pattern: #"""
+        第[一1](?!季度|天|年|次).+?第[二2]
+        | 首先.+?(?:其次|然后|最后)
+        | 一方面.+?另一方面
+        | [两二三四五六七八九十2-9几](?:[个件条项](?:事|问题|要求|建议|方面|步骤)|点(?:要求|建议|问题|事项))
+        | (?:以下|有|分为|说)[两二三四五六七八九十2-9几]点[，,:：]
+        """#,
+        options: [.allowCommentsAndWhitespace, .dotMatchesLineSeparators]
     )
 
     private static let englishListCueRegex = try! NSRegularExpression(
-        pattern: #"(?i)\b(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|step\s*[1-9]|one\s*,.*\btwo\b)\b"#,
-        options: []
+        pattern: #"\b(?:first(?:ly)?\b.+?\bsecond(?:ly)?|step\s*1\b.+?\bstep\s*2|one\s*,.+?\btwo)\b"#,
+        options: [.caseInsensitive, .dotMatchesLineSeparators]
+    )
+
+    private static let numberedItemsRegex = try! NSRegularExpression(
+        pattern: #"(?:^|[\s，,。:：;；])(?:1|一)[、.．](?!\d).+?(?:2|二)[、.．](?!\d)"#,
+        options: [.dotMatchesLineSeparators]
     )
 
     /// Detects whether an ASR transcript explicitly signals multiple enumerated items or steps.
@@ -115,9 +126,10 @@ public struct RefinementPrompts {
         if englishListCueRegex.firstMatch(in: trimmed, options: [], range: range) != nil {
             return true
         }
-        // Multiple explicit list separators (3+ comma/enumeration items in a longer utterance).
-        let enumSeparators = trimmed.filter { $0 == "、" }.count
-        return enumSeparators >= 2 && trimmed.count >= 20
+        if numberedItemsRegex.firstMatch(in: trimmed, range: range) != nil {
+            return true
+        }
+        return trimmed.split(separator: "、").count >= 3
     }
 
     public static func prompt(for mode: Refinement) -> String? {
