@@ -9,7 +9,7 @@
 
 在打造 **Voice Buddy**（基于 Apple Silicon MLX + 千问 Qwen3 语音大模型）的过程中，开源社区和商业市场上涌现出了一批极具价值的产品与核心技术栈。它们在**交互手势、推理架构、场景适配、开发者接口、模型演进、中文体验**等不同维度为我们提供了全方位的技术经验与设计启发。
 
-本文档系统性梳理并归纳 **12 个核心参考标杆与技术项目**，分为**应用产品级标杆**与**底层推理引擎/模型级标杆**两大板块：
+本文档系统性梳理并归纳 **13 个核心参考标杆与技术项目**，分为**应用产品级标杆**与**底层推理引擎/模型级标杆**两大板块：
 
 ```mermaid
 graph TD
@@ -22,6 +22,7 @@ graph TD
         VL["VoxLocal<br/>(不抢焦点浮窗 / 故障恢复路径)"]
         HD["Handy<br/>(跨平台 VAD / 状态架构)"]
         BZ["Buzz<br/>(离线长音视频转写 / 字幕导出)"]
+        T4M["Type4Me<br/>(云端多引擎聚合 / 模式生态 / iOS 键盘)"]
     end
 
     subgraph Engines ["二、底层推理与声学模型标杆 (Engines & Models)"]
@@ -49,6 +50,9 @@ graph TD
     VL --> VoiceBuddy
     HD --> VoiceBuddy
     BZ --> P2
+    T4M --> P1
+    T4M --> P2
+    T4M --> P3
     WK --> P4
     SV --> P4
     SO --> P4
@@ -63,6 +67,7 @@ graph TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **[Voicetypr](https://github.com/ideaplexa/voicetypr)** | Rust + Tauri | 本地 Whisper / ONNX + 可选云端 | 一般（主要面向英文开发者） | **本地 CLI 命令行、Agent API 接口、音视频长文件转录、Vibe Coding 代码格式化** | Voice Buddy 采用原生 Swift/MLX，在 Apple Silicon 能效更高；千问中英混说准确度大幅领先 Whisper。 |
 | **[VoiceInk](https://github.com/Beingpax/VoiceInk)** | 原生 Swift + AppKit (macOS) | `whisper.cpp` / `FluidAudio` + 可选云端 | 易产生同音幻觉与中英漏字 | **上下文场景规则（IDE/办公/聊天）、专有词汇纠错、历史记录检索看板、双模 AI 助手** | Voice Buddy 具备更顶级的 3D 拟物动效与细腻光标流式动效，且千问 ASR 在中文语境更原生。 |
+| **[Type4Me](https://github.com/joewongjc/type4me)** | 原生 Swift 6（多模块拆分，构建期按 marker 条件编译） | 云端优先：18 家云 ASR + 可选本地 SenseVoice/Qwen3-ASR；10+ 云 LLM / Ollama / 自定义 | 优秀（本地与云端双路径，中英混说良好） | **引擎与大模型自由替换、8 种内置模式 + 自定义 Prompt、Mac 操作、语音改口、词库、用量看板、URL Scheme、Magpie 插件、iOS 语音键盘** | Voice Buddy 采用 100% 端侧推理、零 API Key、音频文字零上云；Type4Me 的「模式化 Prompt、词库自学习、历史导出、URL Scheme」属可借鉴的不上云能力，但其默认链路依赖云端。 |
 | **[MacWispr](https://github.com/vasanthsreeram/macwispr)** | 原生 Swift + MLX (macOS) | 本地 Qwen3-ASR (`speech-swift`) | 优秀（Qwen3 生态） | **Swift/MLX 内存模型加载、`mlx.metallib` 打包、Silero VAD 集成、TextInserter 逻辑** | Voice Buddy 补充了完整的端到端自动化测试、多级别文本模型切换、完备的关于与自动升级体系。 |
 | **Superwhisper & Wispr Flow** | 原生 macOS 商业闭源软件 | 本地 CoreML / 远程云端模型 | 良好（Wispr Flow 云端效果佳） | **极致丝滑的无感输入体验、自适应语气润色、商业化交互细节** | 商业软件普遍采用高昂订阅制（$10~$15/月）且依赖云端上传。Voice Buddy **MIT 开源、100% 离线、零订阅、彻底杜绝隐私外泄**。 |
 | **[VoiceKey](https://github.com/J3n5en/voicekey)** | Swift + Tauri (macOS/多端) | 接入豆包/微信输入法等云端 ASR | 极佳（专为中文输入调优） | **长按/点按手势防误触、修饰键（CapsLock/Fn）监听、中文口语停顿容错** | Voice Buddy 坚持本地离线运行，无需配置第三方 API 密钥或逆向云端接口，数据不离机。 |
@@ -98,26 +103,35 @@ graph TD
   3. **可检索的本地历史看板**：本地持久化历史听写，支持全文检索与一键重新复制，配备自动清理周期。
 - **深度技术评测**：详见 [VoiceInk 技术调研与后续演进方向](research/voiceink.md)。
 
-#### ③ [MacWispr](https://github.com/vasanthsreeram/macwispr)
+#### ③ [Type4Me](https://github.com/joewongjc/type4me)
+- **核心定位**：云端优先、多引擎聚合的 macOS/iOS 语音输入法，主打「识别引擎、大模型与 Prompt 全可替换」，MIT 开源（截至 2026-12 约 1600 Stars / 189 Forks）。
+- **重点借鉴**（仅限不破坏本地优先边界的部分）：
+  1. **模式化 Prompt 工作流**：8 种内置模式 + 自定义模板变量（`{text}` / `{selected}` / `{clipboard}`），把文本处理流程绑定到快捷键，对应本项目的 P1「场景感知模式」；
+  2. **词库自学习**：热词提升专有名词识别率、片段替换扩展缩写，配套 Agent Skill 维护词库；
+  3. **可导出历史与用量看板**：原始/处理结果双存、CSV 导出、按模型统计 Token 与费用；
+  4. **URL Scheme 与外部集成**：`type4me://toggle` 等命令对接 Stream Deck / 快捷指令 / Raycast，后台调用不抢焦点。
+- **差异化边界**：Type4Me 默认链路依赖云端 ASR/LLM（需自备 API Key），并扩展 Mac 操作、Magpie Agent 生态与 iOS 键盘；Voice Buddy 坚持 100% 端侧、零数据上云，借鉴时应只吸收交互与生态特性，不引入云端推理与高权限动作。
+
+#### ④ [MacWispr](https://github.com/vasanthsreeram/macwispr)
 - **核心定位**：首个探索在 Swift 中通过 MLX 运行 Qwen3-ASR 的开源原型。
 - **重点借鉴**：
   1. **MLX 与 Metal 着色器打包**：随 Bundle 一同分发 `mlx.metallib`，确保 Metal GPU/Neural Engine 加速平稳运行；
   2. **Silero VAD 静音切片**：过滤空白噪音，并采用短句预热防止模型首字丢音。
 - **深度技术评测**：详见 [MacWispr 技术调研与架构分析](research/macwispr.md)。
 
-#### ④ Superwhisper & Wispr Flow
+#### ⑤ Superwhisper & Wispr Flow
 - **核心定位**：商业化体验基准。
 - **重点借鉴与突围**：
   1. **极致丝滑低摩擦**：按键即说、松手即上屏，不抢焦点；
   2. **Voice Buddy 的差异化突围**：商业软件依赖高额月度订阅（$10~$15/月）且往往依赖云端上传；Voice Buddy 坚持 **MIT 开源、100% 离线、零订阅、彻底杜绝数据泄露**。
 
-#### ⑤ [VoiceKey](https://github.com/J3n5en/voicekey)
+#### ⑥ [VoiceKey](https://github.com/J3n5en/voicekey)
 - **核心定位**：专注于极致中文输入体验的开源工具。
 - **重点借鉴**：
   1. **中文口语输入与断句容错**：深入调优中文口语停顿与语气词重复，避免因短暂思考被 VAD 强行截断；
   2. **长按（Hold to talk）手势防抖**：针对常用修饰键（CapsLock、Option、Fn）提供低延迟释放检测与消抖机制。
 
-#### ⑥ [VoxLocal](https://github.com/romarayt/VoxLocal) & [Handy](https://github.com/cjpais/Handy) & [Buzz](https://github.com/chidiwilliams/buzz)
+#### ⑦ [VoxLocal](https://github.com/romarayt/VoxLocal) & [Handy](https://github.com/cjpais/Handy) & [Buzz](https://github.com/chidiwilliams/buzz)
 - **VoxLocal**：借鉴其不抢焦点浮窗交互、麦克风选择、权限缺失时的安全剪贴板回退；
 - **Handy**：借鉴其多平台音频抽象与双模按键状态机；
 - **Buzz**：借鉴其成熟的长音频分块转写与字幕导出（SRT/VTT）流程。
