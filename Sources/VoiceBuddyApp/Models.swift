@@ -670,11 +670,17 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
     }
     func refine(_ text: String, mode: Refinement) async throws -> String {
         if mode == .light { return TextCleanup.light(text) }
-        guard let instruction = RefinementPrompts.prompt(for: mode) else {
-            return text
+        let prepared = TextCleanup.prepareForRefinement(text)
+        guard !prepared.isEmpty else { return "" }
+        if TextCleanup.shouldBypassLLMRefinement(prepared, mode: mode) {
+            DiagnosticLog.shared.record("model.text.refine_bypassed mode=\(mode.rawValue) chars=\(prepared.count)")
+            return prepared
         }
-        let userMessage = RefinementPrompts.wrapUserTranscript(text)
-        let tokenBudget = max(512, min(text.count * 4 + 128, 2048))
+        guard let instruction = RefinementPrompts.prompt(for: mode, input: prepared) else {
+            return prepared
+        }
+        let userMessage = RefinementPrompts.wrapUserTranscript(prepared)
+        let tokenBudget = max(512, min(prepared.count * 4 + 128, 2048))
         let messages: [ChatMessage] = [
             .init(role: .system, content: instruction),
             .init(role: .user, content: userMessage),
