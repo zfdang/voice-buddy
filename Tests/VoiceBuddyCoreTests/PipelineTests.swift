@@ -281,6 +281,14 @@ extension PipelineTests {
 
         XCTAssertTrue(TextCleanup.shouldBypassLLMRefinement("好的", mode: .balanced))
         XCTAssertTrue(TextCleanup.shouldBypassLLMRefinement("没问题。", mode: .moderate))
+        for mode in [Refinement.balanced, .moderate] {
+            for input in ["我我我同意", "我我觉得", "嗯我同意", "可以可以吗", "然后，然后"] {
+                XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement(input, mode: mode), input)
+            }
+            for input in ["谢谢", "好好休息", "哈哈哈", "30%", "1234"] {
+                XCTAssertTrue(TextCleanup.shouldBypassLLMRefinement(input, mode: mode), input)
+            }
+        }
         XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("好的", mode: .rewrite))
         XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("呃好的", mode: .balanced))
         XCTAssertFalse(TextCleanup.shouldBypassLLMRefinement("不对", mode: .balanced))

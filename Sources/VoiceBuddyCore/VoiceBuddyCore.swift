@@ -299,7 +299,7 @@ public enum TextCleanup {
     )
 
     private static let bypassBlocklistRegex = try! NSRegularExpression(
-        pattern: #"[A-Za-z]|呃|额|啊|那个|就是说|不对|哦不|算了|改成|重说"#,
+        pattern: #"[A-Za-z]|呃|额|啊|那个|就是说|不对|哦不|算了|改成|重说|^嗯(?=\p{Han})|(\p{Han}{2,3})[，、,]?\1"#,
         options: []
     )
 
@@ -319,7 +319,9 @@ public enum TextCleanup {
         guard !trimmed.isEmpty, trimmed.count <= 6 else { return false }
         guard !trimmed.contains(where: { $0.isWhitespace }) else { return false }
         let range = NSRange(trimmed.startIndex..<trimmed.endIndex, in: trimmed)
-        return bypassBlocklistRegex.firstMatch(in: trimmed, options: [], range: range) == nil
+        guard bypassBlocklistRegex.firstMatch(in: trimmed, range: range) == nil else { return false }
+        // Use the light cleaner as a signal only. Keep the original wording for the model.
+        return RuleBasedPolisher.polish(trimmed) == trimmed
     }
 
     public static func light(_ input: String) -> String {
