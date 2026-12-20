@@ -245,12 +245,27 @@ final class CursorContextCaptureTests: XCTestCase {
         XCTAssertTrue(ASRContextComposer.extractContextualStrings(from: "   \n ").isEmpty)
     }
 
+    func testExtractContextualStringsHandlesLongChineseProperNouns() {
+        // Delimited long Chinese proper nouns (<= 32 chars) are preserved intact by the phrase pass.
+        let delimited = "中科院自动化研究所\n北京航空航天大学计算机学院, 阿里云通义实验室"
+        let delimitedTerms = ASRContextComposer.extractContextualStrings(from: delimited, maxTerms: 16)
+        XCTAssertTrue(delimitedTerms.contains("中科院自动化研究所"))
+        XCTAssertTrue(delimitedTerms.contains("北京航空航天大学计算机学院"))
+        XCTAssertTrue(delimitedTerms.contains("阿里云通义实验室"))
+
+        // Unpunctuated long Chinese text (> 32 chars) falls back to bounded CJK chunks without crashing.
+        let unpunctuated = "今天在清华大学交叉信息研究院与上海人工智能实验室讨论端侧语音识别准确率优化方案"
+        let chunkedTerms = ASRContextComposer.extractContextualStrings(from: unpunctuated, maxTerms: 16)
+        XCTAssertFalse(chunkedTerms.isEmpty)
+        XCTAssertTrue(chunkedTerms.allSatisfy { $0.count >= 2 && $0.count <= 8 })
+    }
+
     func testCaptureWithZeroPIDReturnsNilSafely() {
-        let result = CursorContextCapture.capture(pid: 0, appName: "", focusedElement: nil)
+        let result = CursorContextCapture.capture(pid: 0, appName: "")
         XCTAssertNil(result)
     }
 
-    func testAwaitWithTimeoutReturnsNilWhenTaskStalls() async {
+    func testAwaitWithTimeoutReturnsNilPromptlyWhenTaskStalls() async {
         let slowTask = Task<CursorContextSnapshot?, Never> {
             try? await Task.sleep(nanoseconds: 500_000_000)
             return CursorContextSnapshot(
@@ -264,9 +279,30 @@ final class CursorContextCaptureTests: XCTestCase {
                 source: .focusedInput
             )
         }
+        let start = CFAbsoluteTimeGetCurrent()
         let result = await CursorContextCapture.awaitWithTimeout(slowTask, timeoutSeconds: 0.04)
+        let elapsed = CFAbsoluteTimeGetCurrent() - start
         XCTAssertNil(result)
+        XCTAssertLessThan(elapsed, 0.20, "awaitWithTimeout must return promptly on timeout instead of waiting for stalled task")
         slowTask.cancel()
+    }
+
+    func testAwaitWithTimeoutReturnsSnapshotWhenTaskCompletesInTime() async {
+        let expected = CursorContextSnapshot(
+            appName: "Xcode",
+            windowTitle: "Editor",
+            textBeforeCursor: "swift",
+            selectedText: nil,
+            textAfterCursor: nil,
+            windowVisibleText: nil,
+            elapsedMs: 3,
+            source: .focusedInput
+        )
+        let fastTask = Task<CursorContextSnapshot?, Never> {
+            return expected
+        }
+        let result = await CursorContextCapture.awaitWithTimeout(fastTask, timeoutSeconds: 0.20)
+        XCTAssertEqual(result, expected)
     }
 
     func testLocalizationContainsCursorContextStrings() {

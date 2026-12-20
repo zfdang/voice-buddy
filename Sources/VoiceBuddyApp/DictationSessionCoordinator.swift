@@ -291,14 +291,12 @@ final class DictationSessionCoordinator {
             cursorContextTask?.cancel()
             let myPID = NSRunningApplication.current.processIdentifier
             if prefs.cursorContextEnabled && permissionsStore.axAuthorized && pid != 0 && pid != myPID {
-                let boxedElement = element.map(UncheckedSendableAXElement.init)
                 let capturedPID = pid
                 let capturedAppName = name
                 cursorContextTask = Task.detached(priority: .userInitiated) {
                     CursorContextCapture.capture(
                         pid: capturedPID,
-                        appName: capturedAppName,
-                        focusedElement: boxedElement
+                        appName: capturedAppName
                     )
                 }
             } else {

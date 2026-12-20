@@ -2943,36 +2943,22 @@
         }
       }
     },
-    "Read text around the cursor locally for Qwen3-ASR & Apple Speech (inactive on current model)": {
-      "extractionState": "manual",
+    "Read text around the cursor (or visible text in the active window if unavailable) locally to improve proper noun accuracy. Skips password fields; never leaves your Mac.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read text around the cursor locally for Qwen3-ASR & Apple Speech (inactive on current model)"
-          }
-        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在本地读取光标附近文字传入识别层（仅对 Qwen3-ASR 与 Apple Speech 生效）"
+            "value": "在本地读取光标附近文字（若输入框不支持，则回退读取当前窗口可见文本）以提升专有名词识别准确率。自动跳过密码框，数据绝不上云。"
           }
         }
       }
     },
-    "Read text around the cursor locally to improve proper noun accuracy (skips password fields, never leaves your Mac)": {
-      "extractionState": "manual",
+    "Read text around the cursor or active window locally for Qwen3-ASR & Apple Speech (inactive on current model)": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read text around the cursor locally to improve proper noun accuracy (skips password fields, never leaves your Mac)"
-          }
-        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在本地读取光标附近文字以提升专有名词识别准确率（自动跳过密码框，数据绝不上云）"
+            "value": "在本地读取光标附近或当前窗口文字传入识别层（仅对 Qwen3-ASR 与 Apple Speech 生效）"
           }
         }
       }

@@ -1,11 +1,6 @@
 import ApplicationServices
 import Foundation
 
-/// Safe, Sendable wrapper for passing an `AXUIElement` to a background capture task.
-struct UncheckedSendableAXElement: @unchecked Sendable {
-    let element: AXUIElement
-}
-
 /// Captures read-only text surrounding the active cursor (or visible window text as fallback)
 /// strictly in local memory for on-device ASR contextual biasing.
 struct CursorContextSnapshot: Equatable, Sendable {
@@ -225,7 +220,7 @@ enum ASRContextComposer {
         return body.isEmpty ? nil : body
     }
 
-    private static let tokenRegex = try! NSRegularExpression(
+    private static let tokenRegex: NSRegularExpression? = try? NSRegularExpression(
         pattern: #"[A-Za-z][A-Za-z0-9._+/#:@-]{1,40}|[\p{Han}]{2,8}"#,
         options: []
     )
@@ -252,15 +247,17 @@ enum ASRContextComposer {
         }
 
         // Then extract technical identifiers and short CJK tokens from free-form surrounding text.
-        let ns = normalized as NSString
-        let range = NSRange(location: 0, length: ns.length)
-        for match in tokenRegex.matches(in: normalized, options: [], range: range) {
-            let token = ns.substring(with: match.range)
-                .trimmingCharacters(in: CharacterSet(charactersIn: ".,:;!?()[]{}\"'"))
-            guard token.count >= 2, token.count <= 32 else { continue }
-            if seen.insert(token).inserted {
-                result.append(token)
-                if result.count >= maxTerms { break }
+        if let tokenRegex {
+            let ns = normalized as NSString
+            let range = NSRange(location: 0, length: ns.length)
+            for match in tokenRegex.matches(in: normalized, options: [], range: range) {
+                let token = ns.substring(with: match.range)
+                    .trimmingCharacters(in: CharacterSet(charactersIn: ".,:;!?()[]{}\"'"))
+                guard token.count >= 2, token.count <= 32 else { continue }
+                if seen.insert(token).inserted {
+                    result.append(token)
+                    if result.count >= maxTerms { break }
+                }
             }
         }
 
@@ -276,6 +273,24 @@ enum ASRContextComposer {
     }
 }
 
+/// Thread-safe one-shot continuation guard so the first racer (capture or timeout) resumes immediately.
+private final class OnceResumeBox<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<T, Never>?
+
+    init(_ continuation: CheckedContinuation<T, Never>) {
+        self.continuation = continuation
+    }
+
+    func resume(returning value: T) {
+        lock.lock()
+        let cont = continuation
+        continuation = nil
+        lock.unlock()
+        cont?.resume(returning: value)
+    }
+}
+
 /// Reads read-only cursor/window text via macOS Accessibility with strict timeout and privacy guards.
 enum CursorContextCapture {
     private static let ipcTimeoutSeconds: Float = 0.08
@@ -284,48 +299,51 @@ enum CursorContextCapture {
     private static let maxWalkNodes = 120
     private static let maxFallbackChars = 420
 
-    /// Awaits a background capture task with a hard outer timeout so a stalled AX server can never delay transcription.
+    /// Awaits a background capture task with a true non-blocking outer timeout.
+    /// If the timeout expires first, returns `nil` immediately without waiting for the stalled task.
     static func awaitWithTimeout(
         _ task: Task<CursorContextSnapshot?, Never>,
         timeoutSeconds: TimeInterval = 0.16
     ) async -> CursorContextSnapshot? {
         let clampedTimeout = max(0.01, timeoutSeconds)
-        return await withTaskGroup(of: CursorContextSnapshot?.self) { group in
-            group.addTask {
-                await task.value
-            }
-            group.addTask {
+        return await withCheckedContinuation { continuation in
+            let box = OnceResumeBox(continuation)
+            let timerTask = Task.detached(priority: .userInitiated) {
                 try? await Task.sleep(nanoseconds: UInt64(clampedTimeout * 1_000_000_000))
-                return nil
+                box.resume(returning: nil)
             }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first
+            Task.detached(priority: .userInitiated) {
+                let value = await task.value
+                timerTask.cancel()
+                box.resume(returning: value)
+            }
         }
     }
 
+    /// Captures cursor or active-window context using a fresh `AXUIElementCreateApplication(pid)`
+    /// instance so caller-owned `AXUIElement` objects never have their messaging timeout mutated.
     static func capture(
         pid: pid_t,
         appName: String,
-        focusedElement: UncheckedSendableAXElement?,
         budgetSeconds: TimeInterval = defaultBudgetSeconds
     ) -> CursorContextSnapshot? {
         guard pid != 0, AXIsProcessTrusted() else { return nil }
         let startTime = CFAbsoluteTimeGetCurrent()
         let deadline = startTime + max(0.02, budgetSeconds)
 
-        // Apply per-element AX IPC timeout BEFORE any attribute reads (including sensitivity checks).
-        if let element = focusedElement?.element {
-            _ = AXUIElementSetMessagingTimeout(element, ipcTimeoutSeconds)
+        // Fresh AX application handle isolated from main-thread targetElement.
+        let appElement = AXUIElementCreateApplication(pid)
+        _ = AXUIElementSetMessagingTimeout(appElement, ipcTimeoutSeconds)
+
+        let focusedElement = copyElementAttribute(appElement, attribute: kAXFocusedUIElementAttribute as CFString)
+        if let focusedElement {
+            _ = AXUIElementSetMessagingTimeout(focusedElement, ipcTimeoutSeconds)
         }
 
         // Hard privacy gate: never read context when secure input or a sensitive field is focused.
-        if TargetAccessibility.isSensitiveDestination(element: focusedElement?.element) {
+        if TargetAccessibility.isSensitiveDestination(element: focusedElement) {
             return nil
         }
-
-        let appElement = AXUIElementCreateApplication(pid)
-        _ = AXUIElementSetMessagingTimeout(appElement, ipcTimeoutSeconds)
 
         guard CFAbsoluteTimeGetCurrent() < deadline else { return nil }
 
@@ -340,8 +358,8 @@ enum CursorContextCapture {
             : nil
 
         // 1. Primary path: read focused input's AXValue + AXSelectedTextRange (or AXSelectedText).
-        if let element = focusedElement?.element, CFAbsoluteTimeGetCurrent() < deadline {
-            if let slice = readFocusedInput(element: element) {
+        if let focusedElement, CFAbsoluteTimeGetCurrent() < deadline {
+            if let slice = readFocusedInput(element: focusedElement) {
                 let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startTime) * 1000)
                 return CursorContextSnapshot(
                     appName: appName,
