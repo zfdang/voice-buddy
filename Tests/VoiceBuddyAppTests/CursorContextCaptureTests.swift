@@ -4,6 +4,29 @@ import XCTest
 @testable import VoiceBuddyCore
 
 final class CursorContextCaptureTests: XCTestCase {
+    private func assertNoOrphanedSurrogates(_ value: String?, file: StaticString = #filePath, line: UInt = #line) {
+        guard let value else { return }
+        let units = Array(value.utf16)
+        var i = 0
+        while i < units.count {
+            let unit = units[i]
+            if (0xD800...0xDBFF).contains(unit) {
+                XCTAssertTrue(
+                    i + 1 < units.count && (0xDC00...0xDFFF).contains(units[i + 1]),
+                    "Orphaned high surrogate at UTF-16 index \(i)",
+                    file: file,
+                    line: line
+                )
+                i += 2
+            } else if (0xDC00...0xDFFF).contains(unit) {
+                XCTFail("Orphaned low surrogate at UTF-16 index \(i)", file: file, line: line)
+                i += 1
+            } else {
+                i += 1
+            }
+        }
+    }
+
     func testPreferencesCursorContextDefaultsOffAndDecodesBackwardCompatibly() throws {
         let defaults = Preferences()
         XCTAssertFalse(defaults.cursorContextEnabled)
@@ -40,7 +63,6 @@ final class CursorContextCaptureTests: XCTestCase {
 
     func testSliceAroundCursorRespectsEmojiAndSurrogatePairs() {
         let text = "前文🚀🎉VoiceBuddy后文✨"
-        let ns = text as NSString
         // Place caret in the middle of the first emoji's surrogate pair (offset 3).
         let slice = ASRContextComposer.sliceAroundCursor(
             text: text,
@@ -50,9 +72,23 @@ final class CursorContextCaptureTests: XCTestCase {
             afterLimit: 20
         )
 
-        XCTAssertNotNil(slice.before)
-        XCTAssertNotNil(slice.after)
-        XCTAssertTrue(slice.after?.contains("VoiceBuddy") ?? false)
+        assertNoOrphanedSurrogates(slice.before)
+        assertNoOrphanedSurrogates(slice.selected)
+        assertNoOrphanedSurrogates(slice.after)
+        XCTAssertEqual(slice.before, "前文")
+        XCTAssertEqual(slice.after, "🚀🎉VoiceBuddy后文✨")
+
+        // Also test truncation landing mid-surrogate at window edges.
+        let edgeSlice = ASRContextComposer.sliceAroundCursor(
+            text: "A🚀B🎉C",
+            selectedUTF16Range: CFRange(location: 3, length: 1),
+            beforeLimit: 2,
+            selectedLimit: 1,
+            afterLimit: 2
+        )
+        assertNoOrphanedSurrogates(edgeSlice.before)
+        assertNoOrphanedSurrogates(edgeSlice.selected)
+        assertNoOrphanedSurrogates(edgeSlice.after)
     }
 
     func testSliceAroundCursorFallsBackToTailWhenRangeIsNil() {
@@ -107,10 +143,58 @@ final class CursorContextCaptureTests: XCTestCase {
             "GitHub, Swift\nCursorContextCapture.swift — voice-buddy\nWe are integrating Qwen3-ASR with TargetAccessibility on macOS."
         )
 
+        // When body exceeds maxCursorChars, title is omitted cleanly instead of half-truncated.
         let truncated = ASRContextComposer.compose(developerContext: nil, cursorSnapshot: snapshot, maxCursorChars: 30)
         XCTAssertNotNil(truncated)
         XCTAssertLessThanOrEqual(truncated!.count, 30)
         XCTAssertTrue(truncated!.hasSuffix("on macOS."))
+        XCTAssertFalse(truncated!.contains("CursorContextCapture.swift"))
+    }
+
+    func testComposeForModelSeparatesAppleSpeechFromDeveloperVocabulary() {
+        let snapshot = CursorContextSnapshot(
+            appName: "Notes",
+            windowTitle: "Meeting Notes",
+            textBeforeCursor: "Discussing Zhengfa and ",
+            selectedText: "VoiceBuddyCore",
+            textAfterCursor: nil,
+            windowVisibleText: nil,
+            elapsedMs: 5,
+            source: .focusedInput
+        )
+
+        // Apple Speech must receive cursor context without being crowded out by 120 Qwen3-ASR dev terms.
+        let appleCtx = ASRContextComposer.composeForModel(
+            speechModel: "apple-speech",
+            developerContextEnabled: true,
+            cursorSnapshot: snapshot
+        )
+        XCTAssertEqual(appleCtx, "Meeting Notes\nDiscussing Zhengfa and VoiceBuddyCore")
+        let appleTerms = ASRContextComposer.extractContextualStrings(from: appleCtx, maxTerms: 64)
+        XCTAssertTrue(appleTerms.contains("Zhengfa"))
+        XCTAssertTrue(appleTerms.contains("VoiceBuddyCore"))
+        XCTAssertFalse(appleTerms.contains("Dependabot"))
+
+        // Qwen3-ASR combines both developer vocabulary and cursor context.
+        let qwenCtx = ASRContextComposer.composeForModel(
+            speechModel: "qwen-asr-0.6b",
+            developerContextEnabled: true,
+            cursorSnapshot: snapshot
+        )
+        XCTAssertTrue(qwenCtx?.contains("GitHub") ?? false)
+        XCTAssertTrue(qwenCtx?.contains("VoiceBuddyCore") ?? false)
+
+        // Engines without text-context support receive nil.
+        XCTAssertNil(ASRContextComposer.composeForModel(
+            speechModel: "whisper-large-v3-turbo",
+            developerContextEnabled: true,
+            cursorSnapshot: snapshot
+        ))
+        XCTAssertNil(ASRContextComposer.composeForModel(
+            speechModel: "sensevoice-small",
+            developerContextEnabled: true,
+            cursorSnapshot: snapshot
+        ))
     }
 
     func testComposeHandlesWindowFallbackAndIgnoresNoneSource() {
@@ -164,6 +248,25 @@ final class CursorContextCaptureTests: XCTestCase {
     func testCaptureWithZeroPIDReturnsNilSafely() {
         let result = CursorContextCapture.capture(pid: 0, appName: "", focusedElement: nil)
         XCTAssertNil(result)
+    }
+
+    func testAwaitWithTimeoutReturnsNilWhenTaskStalls() async {
+        let slowTask = Task<CursorContextSnapshot?, Never> {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            return CursorContextSnapshot(
+                appName: "SlowApp",
+                windowTitle: "Slow",
+                textBeforeCursor: "late",
+                selectedText: nil,
+                textAfterCursor: nil,
+                windowVisibleText: nil,
+                elapsedMs: 500,
+                source: .focusedInput
+            )
+        }
+        let result = await CursorContextCapture.awaitWithTimeout(slowTask, timeoutSeconds: 0.04)
+        XCTAssertNil(result)
+        slowTask.cancel()
     }
 
     func testLocalizationContainsCursorContextStrings() {

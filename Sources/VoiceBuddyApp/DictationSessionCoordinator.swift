@@ -289,7 +289,8 @@ final class DictationSessionCoordinator {
             hud.recording = true
             DiagnosticLog.shared.record("recording.started id=\(diagnosticSession)")
             cursorContextTask?.cancel()
-            if prefs.cursorContextEnabled && permissionsStore.axAuthorized && pid != 0 {
+            let myPID = NSRunningApplication.current.processIdentifier
+            if prefs.cursorContextEnabled && permissionsStore.axAuthorized && pid != 0 && pid != myPID {
                 let boxedElement = element.map(UncheckedSendableAXElement.init)
                 let capturedPID = pid
                 let capturedAppName = name
@@ -516,7 +517,7 @@ final class DictationSessionCoordinator {
             do {
                 let cursorSnapshot: CursorContextSnapshot?
                 if settings.cursorContextEnabled, let pendingContextTask {
-                    cursorSnapshot = await pendingContextTask.value
+                    cursorSnapshot = await CursorContextCapture.awaitWithTimeout(pendingContextTask, timeoutSeconds: 0.16)
                     if let snapshot = cursorSnapshot {
                         DiagnosticLog.shared.record("context.capture id=\(logSession) source=\(snapshot.source.rawValue) chars=\(snapshot.totalCapturedChars) elapsed_ms=\(snapshot.elapsedMs)")
                     } else {
@@ -526,8 +527,9 @@ final class DictationSessionCoordinator {
                     pendingContextTask?.cancel()
                     cursorSnapshot = nil
                 }
-                let asrContext = ASRContextComposer.compose(
-                    developerContext: DeveloperASRContext.context(enabled: settings.developerContextEnabled),
+                let asrContext = ASRContextComposer.composeForModel(
+                    speechModel: settings.speechModel,
+                    developerContextEnabled: settings.developerContextEnabled,
                     cursorSnapshot: cursorSnapshot
                 )
                 let output = try await pipeline.run(

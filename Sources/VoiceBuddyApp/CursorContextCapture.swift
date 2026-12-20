@@ -44,6 +44,25 @@ enum ASRContextComposer {
         let after: String?
     }
 
+    /// Snaps a UTF-16 offset backward to the start of its composed character sequence
+    /// if the offset lands inside a surrogate pair or multi-scalar grapheme cluster.
+    private static func snapBackwardToBoundary(_ offset: Int, in nsText: NSString) -> Int {
+        let total = nsText.length
+        guard offset > 0 else { return 0 }
+        guard offset < total else { return total }
+        return nsText.rangeOfComposedCharacterSequence(at: offset).location
+    }
+
+    /// Snaps a UTF-16 offset forward to the end of its composed character sequence
+    /// if the offset lands inside a surrogate pair or multi-scalar grapheme cluster.
+    private static func snapForwardToBoundary(_ offset: Int, in nsText: NSString) -> Int {
+        let total = nsText.length
+        guard offset > 0 else { return 0 }
+        guard offset < total else { return total }
+        let seq = nsText.rangeOfComposedCharacterSequence(at: offset)
+        return seq.location == offset ? offset : min(total, seq.location + seq.length)
+    }
+
     /// Slices a full text field around a UTF-16 `CFRange` (as returned by `kAXSelectedTextRangeAttribute`)
     /// without splitting surrogate pairs or composed character sequences.
     static func sliceAroundCursor(
@@ -60,48 +79,82 @@ enum ASRContextComposer {
         }
 
         guard let rawRange = selectedUTF16Range else {
-            let start = max(0, totalLength - beforeLimit)
-            let safeRange = nsText.rangeOfComposedCharacterSequences(for: NSRange(location: start, length: totalLength - start))
-            let tail = normalizeWhitespace(nsText.substring(with: safeRange))
+            let rawStart = max(0, totalLength - beforeLimit)
+            let safeStart = snapForwardToBoundary(rawStart, in: nsText)
+            guard safeStart < totalLength else {
+                return CursorSlice(before: nil, selected: nil, after: nil)
+            }
+            let tail = normalizeWhitespace(nsText.substring(with: NSRange(location: safeStart, length: totalLength - safeStart)))
             return CursorSlice(before: tail.isEmpty ? nil : tail, selected: nil, after: nil)
         }
 
         let clampedStart = max(0, min(rawRange.location, totalLength))
         let clampedEnd = max(clampedStart, min(clampedStart + max(0, rawRange.length), totalLength))
 
+        // Align caret/selection endpoints to composed-character boundaries so we never split surrogate pairs.
+        let safeCaretStart = snapBackwardToBoundary(clampedStart, in: nsText)
+        let safeCaretEnd = clampedEnd == clampedStart
+            ? safeCaretStart
+            : snapForwardToBoundary(clampedEnd, in: nsText)
+
         var beforeText: String?
-        if clampedStart > 0 && beforeLimit > 0 {
-            let start = max(0, clampedStart - beforeLimit)
-            let rawNS = NSRange(location: start, length: clampedStart - start)
-            let safe = nsText.rangeOfComposedCharacterSequences(for: rawNS)
-            let clippedLength = max(0, min(safe.location + safe.length, clampedStart) - safe.location)
-            if clippedLength > 0 {
-                let s = normalizeWhitespace(nsText.substring(with: NSRange(location: safe.location, length: clippedLength)))
+        if safeCaretStart > 0 && beforeLimit > 0 {
+            let rawStart = max(0, safeCaretStart - beforeLimit)
+            let start = snapForwardToBoundary(rawStart, in: nsText)
+            if start < safeCaretStart {
+                let s = normalizeWhitespace(nsText.substring(with: NSRange(location: start, length: safeCaretStart - start)))
                 if !s.isEmpty { beforeText = s }
             }
         }
 
         var selectedText: String?
-        if clampedEnd > clampedStart && selectedLimit > 0 {
-            let len = min(clampedEnd - clampedStart, selectedLimit)
-            let safe = nsText.rangeOfComposedCharacterSequences(for: NSRange(location: clampedStart, length: len))
-            let s = normalizeWhitespace(nsText.substring(with: safe))
-            if !s.isEmpty { selectedText = s }
+        if safeCaretEnd > safeCaretStart && selectedLimit > 0 {
+            let rawEnd = min(safeCaretEnd, safeCaretStart + selectedLimit)
+            let end = rawEnd < safeCaretEnd ? snapBackwardToBoundary(rawEnd, in: nsText) : safeCaretEnd
+            if end > safeCaretStart {
+                let s = normalizeWhitespace(nsText.substring(with: NSRange(location: safeCaretStart, length: end - safeCaretStart)))
+                if !s.isEmpty { selectedText = s }
+            }
         }
 
         var afterText: String?
-        if clampedEnd < totalLength && afterLimit > 0 {
-            let len = min(totalLength - clampedEnd, afterLimit)
-            let safe = nsText.rangeOfComposedCharacterSequences(for: NSRange(location: clampedEnd, length: len))
-            let clippedStart = max(clampedEnd, safe.location)
-            let clippedEnd = min(totalLength, safe.location + safe.length)
-            if clippedEnd > clippedStart {
-                let s = normalizeWhitespace(nsText.substring(with: NSRange(location: clippedStart, length: clippedEnd - clippedStart)))
+        if safeCaretEnd < totalLength && afterLimit > 0 {
+            let rawEnd = min(totalLength, safeCaretEnd + afterLimit)
+            let end = rawEnd < totalLength ? snapBackwardToBoundary(rawEnd, in: nsText) : totalLength
+            if end > safeCaretEnd {
+                let s = normalizeWhitespace(nsText.substring(with: NSRange(location: safeCaretEnd, length: end - safeCaretEnd)))
                 if !s.isEmpty { afterText = s }
             }
         }
 
         return CursorSlice(before: beforeText, selected: selectedText, after: afterText)
+    }
+
+    /// Composes the ASR context according to the active speech model's capabilities:
+    /// - `qwen-asr`: combines optional developer vocabulary + optional cursor context.
+    /// - `apple-speech`: uses cursor context only (developer vocabulary is Qwen3-ASR only and would crowd out 64-term contextualStrings).
+    /// - Other engines (`whisper`, `sensevoice`): returns `nil` (no text context input).
+    static func composeForModel(
+        speechModel: String,
+        developerContextEnabled: Bool,
+        cursorSnapshot: CursorContextSnapshot?,
+        maxCursorChars: Int = 420
+    ) -> String? {
+        if speechModel.contains("qwen-asr") {
+            return compose(
+                developerContext: DeveloperASRContext.context(enabled: developerContextEnabled),
+                cursorSnapshot: cursorSnapshot,
+                maxCursorChars: maxCursorChars
+            )
+        }
+        if speechModel == "apple-speech" {
+            return compose(
+                developerContext: nil,
+                cursorSnapshot: cursorSnapshot,
+                maxCursorChars: maxCursorChars
+            )
+        }
+        return nil
     }
 
     /// Composes the final context string passed to Qwen3-ASR / Apple Speech recognition.
@@ -127,14 +180,15 @@ enum ASRContextComposer {
     }
 
     /// Formats a `CursorContextSnapshot` into compact plain text capped at `maxChars`.
+    /// Prioritizes text closest to the cursor and avoids leaving a half-truncated window title.
     static func formatCursorContext(_ snapshot: CursorContextSnapshot?, maxChars: Int = 420) -> String? {
         guard let snapshot, snapshot.source != .none, maxChars > 0 else { return nil }
 
-        var parts: [String] = []
-        if let title = snapshot.windowTitle.map(normalizeWhitespace), !title.isEmpty {
-            parts.append(String(title.prefix(80)))
-        }
+        let title = snapshot.windowTitle
+            .map(normalizeWhitespace)
+            .flatMap { $0.isEmpty ? nil : String($0.prefix(80)) }
 
+        let rawBody: String
         switch snapshot.source {
         case .focusedInput:
             var focusedSegments: [String] = []
@@ -147,25 +201,28 @@ enum ASRContextComposer {
             if let after = snapshot.textAfterCursor.map(normalizeWhitespace), !after.isEmpty {
                 focusedSegments.append(after)
             }
-            let joined = focusedSegments.joined(separator: " ")
-            if !joined.isEmpty {
-                parts.append(joined)
-            }
+            rawBody = focusedSegments.joined(separator: " ")
         case .windowFallback:
-            if let visible = snapshot.windowVisibleText.map(normalizeWhitespace), !visible.isEmpty {
-                parts.append(visible)
-            }
+            rawBody = snapshot.windowVisibleText.map(normalizeWhitespace) ?? ""
         case .none:
             return nil
         }
 
-        let combined = parts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !combined.isEmpty else { return nil }
-        if combined.count <= maxChars {
-            return combined
+        if rawBody.isEmpty {
+            guard let title else { return nil }
+            return String(title.prefix(maxChars)).trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        // Keep the tail when truncating because text closest to the cursor is most relevant.
-        return String(combined.suffix(maxChars)).trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Keep the tail of the body when truncating because text closest to the cursor is most relevant.
+        let body = rawBody.count <= maxChars
+            ? rawBody
+            : String(rawBody.suffix(maxChars)).trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Only prepend windowTitle if it fits cleanly without slicing the title mid-string.
+        if let title, title.count + 1 + body.count <= maxChars {
+            return "\(title)\n\(body)"
+        }
+        return body.isEmpty ? nil : body
     }
 
     private static let tokenRegex = try! NSRegularExpression(
@@ -183,7 +240,7 @@ enum ASRContextComposer {
         var result: [String] = []
         result.reserveCapacity(min(maxTerms, 32))
 
-        // First collect explicit comma/newline-delimited short phrases (e.g., DeveloperASRContext terms).
+        // First collect explicit comma/newline-delimited short phrases.
         for rawPiece in normalized.components(separatedBy: CharacterSet(charactersIn: ",\n;")) {
             let piece = rawPiece.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !piece.isEmpty, piece.count <= 32, !piece.contains("  ") else { continue }
@@ -227,6 +284,26 @@ enum CursorContextCapture {
     private static let maxWalkNodes = 120
     private static let maxFallbackChars = 420
 
+    /// Awaits a background capture task with a hard outer timeout so a stalled AX server can never delay transcription.
+    static func awaitWithTimeout(
+        _ task: Task<CursorContextSnapshot?, Never>,
+        timeoutSeconds: TimeInterval = 0.16
+    ) async -> CursorContextSnapshot? {
+        let clampedTimeout = max(0.01, timeoutSeconds)
+        return await withTaskGroup(of: CursorContextSnapshot?.self) { group in
+            group.addTask {
+                await task.value
+            }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(clampedTimeout * 1_000_000_000))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
     static func capture(
         pid: pid_t,
         appName: String,
@@ -237,6 +314,11 @@ enum CursorContextCapture {
         let startTime = CFAbsoluteTimeGetCurrent()
         let deadline = startTime + max(0.02, budgetSeconds)
 
+        // Apply per-element AX IPC timeout BEFORE any attribute reads (including sensitivity checks).
+        if let element = focusedElement?.element {
+            _ = AXUIElementSetMessagingTimeout(element, ipcTimeoutSeconds)
+        }
+
         // Hard privacy gate: never read context when secure input or a sensitive field is focused.
         if TargetAccessibility.isSensitiveDestination(element: focusedElement?.element) {
             return nil
@@ -245,17 +327,20 @@ enum CursorContextCapture {
         let appElement = AXUIElementCreateApplication(pid)
         _ = AXUIElementSetMessagingTimeout(appElement, ipcTimeoutSeconds)
 
+        guard CFAbsoluteTimeGetCurrent() < deadline else { return nil }
+
         let focusedWindow = copyElementAttribute(appElement, attribute: kAXFocusedWindowAttribute as CFString)
         if let focusedWindow {
             _ = AXUIElementSetMessagingTimeout(focusedWindow, ipcTimeoutSeconds)
         }
-        let windowTitle = focusedWindow.flatMap { copyStringAttribute($0, attribute: kAXTitleAttribute as CFString) }
-            .map(ASRContextComposer.normalizeWhitespace)
-            .flatMap { $0.isEmpty ? nil : $0 }
+        let windowTitle: String? = (focusedWindow != nil && CFAbsoluteTimeGetCurrent() < deadline)
+            ? copyStringAttribute(focusedWindow!, attribute: kAXTitleAttribute as CFString)
+                .map(ASRContextComposer.normalizeWhitespace)
+                .flatMap { $0.isEmpty ? nil : $0 }
+            : nil
 
         // 1. Primary path: read focused input's AXValue + AXSelectedTextRange (or AXSelectedText).
         if let element = focusedElement?.element, CFAbsoluteTimeGetCurrent() < deadline {
-            _ = AXUIElementSetMessagingTimeout(element, ipcTimeoutSeconds)
             if let slice = readFocusedInput(element: element) {
                 let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startTime) * 1000)
                 return CursorContextSnapshot(
@@ -340,12 +425,16 @@ enum CursorContextCapture {
             visited += 1
 
             _ = AXUIElementSetMessagingTimeout(node, ipcTimeoutSeconds)
-            if TargetAccessibility.isSensitiveDestination(element: node) {
-                continue
-            }
-
             let role = copyStringAttribute(node, attribute: kAXRoleAttribute as CFString) ?? ""
+            if role == "AXSecureTextField" { continue }
+            if copyBoolAttribute(node, attribute: "AXProtectedContent" as CFString) == true { continue }
+
             if role == "AXStaticText" || role == "AXTextArea" || role == "AXTextField" {
+                if CFAbsoluteTimeGetCurrent() >= deadline { break }
+                if TargetAccessibility.isSensitiveDestination(element: node) {
+                    continue
+                }
+                if CFAbsoluteTimeGetCurrent() >= deadline { break }
                 let candidate = copyStringAttribute(node, attribute: kAXValueAttribute as CFString)
                     ?? (role == "AXStaticText" ? copyStringAttribute(node, attribute: kAXTitleAttribute as CFString) : nil)
                 if let candidate {
@@ -359,7 +448,7 @@ enum CursorContextCapture {
                 }
             }
 
-            guard depth < maxWalkDepth else { continue }
+            guard depth < maxWalkDepth, CFAbsoluteTimeGetCurrent() < deadline else { continue }
             if let children = copyChildren(node) {
                 for child in children where queue.count < maxWalkNodes {
                     queue.append((child, depth + 1))
@@ -387,6 +476,15 @@ enum CursorContextCapture {
             return nil
         }
         return str
+    }
+
+    private static func copyBoolAttribute(_ element: AXUIElement, attribute: CFString) -> Bool? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
+              let flag = value as? Bool else {
+            return nil
+        }
+        return flag
     }
 
     private static func copyRangeAttribute(_ element: AXUIElement, attribute: CFString) -> CFRange? {
