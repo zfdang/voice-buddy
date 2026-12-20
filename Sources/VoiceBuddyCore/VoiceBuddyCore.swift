@@ -180,6 +180,7 @@ public struct Preferences: Codable, Equatable {
     public var textModel = "qwen35-text-0.8b-int5"
     public var refinement: Refinement = .light
     public var developerContextEnabled = true
+    public var cursorContextEnabled = false
     public var holdToTalk: Bool? = nil // nil preserves older settings and defaults to hold
     public var useFnKey = false
     public var sounds = true
@@ -209,6 +210,7 @@ public struct Preferences: Codable, Equatable {
         textModel = try container.decodeIfPresent(String.self, forKey: .textModel) ?? "qwen35-text-0.8b-int5"
         refinement = try container.decodeIfPresent(Refinement.self, forKey: .refinement) ?? .light
         developerContextEnabled = try container.decodeIfPresent(Bool.self, forKey: .developerContextEnabled) ?? true
+        cursorContextEnabled = try container.decodeIfPresent(Bool.self, forKey: .cursorContextEnabled) ?? false
         holdToTalk = try container.decodeIfPresent(Bool.self, forKey: .holdToTalk)
         useFnKey = try container.decodeIfPresent(Bool.self, forKey: .useFnKey) ?? false
         sounds = try container.decodeIfPresent(Bool.self, forKey: .sounds) ?? true

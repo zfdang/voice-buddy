@@ -24,6 +24,7 @@ final class DictationSessionCoordinator {
     private var targetPID: pid_t = 0
     private var targetAppName = ""
     private var targetElement: AXUIElement?
+    private var cursorContextTask: Task<CursorContextSnapshot?, Never>?
     private var transcriptionTask: Task<Void, Never>?
     private var transcriptionGeneration = UUID()
     private(set) var diagnosticSession = UUID()
@@ -287,6 +288,22 @@ final class DictationSessionCoordinator {
             DiagnosticLog.shared.record("recording.device id=\(diagnosticSession) name=\(microphoneName.debugDescription) selection=\(selection)")
             hud.recording = true
             DiagnosticLog.shared.record("recording.started id=\(diagnosticSession)")
+            cursorContextTask?.cancel()
+            let myPID = NSRunningApplication.current.processIdentifier
+            if prefs.cursorContextEnabled && permissionsStore.axAuthorized && pid != 0 && pid != myPID {
+                let boxedElement = element.map(UncheckedSendableAXElement.init)
+                let capturedPID = pid
+                let capturedAppName = name
+                cursorContextTask = Task.detached(priority: .userInitiated) {
+                    CursorContextCapture.capture(
+                        pid: capturedPID,
+                        appName: capturedAppName,
+                        focusedElement: boxedElement
+                    )
+                }
+            } else {
+                cursorContextTask = nil
+            }
             if prefs.pauseMediaDuringRecording {
                 mediaPlayback.pauseIfPlaying()
             }
@@ -358,6 +375,8 @@ final class DictationSessionCoordinator {
         DiagnosticLog.shared.record("session.cancel id=\(diagnosticSession)")
         liveTask?.cancel()
         liveTask = nil
+        cursorContextTask?.cancel()
+        cursorContextTask = nil
         hud.liveTranscript = ""
         hud.liveTranscriptState.clear()
         tracker.reset()
@@ -482,6 +501,8 @@ final class DictationSessionCoordinator {
         let boundPID = targetPID
         let boundAppName = targetAppName
         let boundElement = targetElement
+        let pendingContextTask = cursorContextTask
+        cursorContextTask = nil
         let settings = preferencesStore.preferences
         let pipeline = Pipeline(detector: modelCatalog.models, transcription: modelCatalog.models, refinement: modelCatalog.models) { event in
             DiagnosticLog.shared.record("pipeline.\(event.rawValue) id=\(logSession)")
@@ -494,11 +515,28 @@ final class DictationSessionCoordinator {
                 }
             }
             do {
+                let cursorSnapshot: CursorContextSnapshot?
+                if settings.cursorContextEnabled, let pendingContextTask {
+                    cursorSnapshot = await CursorContextCapture.awaitWithTimeout(pendingContextTask, timeoutSeconds: 0.16)
+                    if let snapshot = cursorSnapshot {
+                        DiagnosticLog.shared.record("context.capture id=\(logSession) source=\(snapshot.source.rawValue) chars=\(snapshot.totalCapturedChars) elapsed_ms=\(snapshot.elapsedMs)")
+                    } else {
+                        DiagnosticLog.shared.record("context.capture id=\(logSession) source=none chars=0 elapsed_ms=0")
+                    }
+                } else {
+                    pendingContextTask?.cancel()
+                    cursorSnapshot = nil
+                }
+                let asrContext = ASRContextComposer.composeForModel(
+                    speechModel: settings.speechModel,
+                    developerContextEnabled: settings.developerContextEnabled,
+                    cursorSnapshot: cursorSnapshot
+                )
                 let output = try await pipeline.run(
                     samples: audio,
                     language: settings.speechLanguage,
                     mode: settings.refinement,
-                    context: DeveloperASRContext.context(enabled: settings.developerContextEnabled)
+                    context: asrContext
                 )
                 guard transcriptionGeneration == id else {
                     DiagnosticLog.shared.record("transcription.discarded id=\(logSession) reason=session_changed")
