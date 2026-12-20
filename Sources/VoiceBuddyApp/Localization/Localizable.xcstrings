@@ -801,6 +801,23 @@
         }
       }
     },
+    "Cursor Context Capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor Context Capture"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光标上下文采集"
+          }
+        }
+      }
+    },
     "Custom shortcut": {
       "extractionState": "manual",
       "localizations": {
@@ -2110,23 +2127,6 @@
         }
       }
     },
-    "No physical microphone is available for automatic detection.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No physical microphone is available for automatic detection."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没有可用于自动检测的实体麦克风。"
-          }
-        }
-      }
-    },
     "No audio was captured. Check your microphone and try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -2157,6 +2157,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有外部目标，请打开结果页查看文字。"
+          }
+        }
+      }
+    },
+    "No physical microphone is available for automatic detection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No physical microphone is available for automatic detection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可用于自动检测的实体麦克风。"
           }
         }
       }
@@ -2922,6 +2939,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新检查"
+          }
+        }
+      }
+    },
+    "Read text around the cursor locally for Qwen3-ASR & Apple Speech (inactive on current model)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read text around the cursor locally for Qwen3-ASR & Apple Speech (inactive on current model)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在本地读取光标附近文字传入识别层（仅对 Qwen3-ASR 与 Apple Speech 生效）"
+          }
+        }
+      }
+    },
+    "Read text around the cursor locally to improve proper noun accuracy (skips password fields, never leaves your Mac)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read text around the cursor locally to improve proper noun accuracy (skips password fields, never leaves your Mac)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在本地读取光标附近文字以提升专有名词识别准确率（自动跳过密码框，数据绝不上云）"
           }
         }
       }

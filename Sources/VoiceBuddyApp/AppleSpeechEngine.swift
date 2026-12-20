@@ -140,7 +140,12 @@ final class AppleSpeechEngine: @unchecked Sendable {
         self.timeoutSeconds = timeoutSeconds
     }
 
-    func transcribe(samples: [Float], sampleRate: Int = 16_000, language: String) async throws -> String {
+    func transcribe(
+        samples: [Float],
+        sampleRate: Int = 16_000,
+        language: String,
+        contextualStrings: [String] = []
+    ) async throws -> String {
         guard !samples.isEmpty else { return "" }
         try Task.checkCancellation()
 
@@ -175,6 +180,9 @@ final class AppleSpeechEngine: @unchecked Sendable {
         // 4. Request configuration
         let request = SFSpeechURLRecognitionRequest(url: tempURL)
         request.requiresOnDeviceRecognition = true
+        if !contextualStrings.isEmpty {
+            request.contextualStrings = contextualStrings
+        }
 
         let session = AppleSpeechRecognitionSession()
         return try await withTaskCancellationHandler {

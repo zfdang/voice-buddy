@@ -330,6 +330,21 @@ struct SpeechModelsView: View {
 
                     Divider()
 
+                    let cursorContextActiveOnModel = preferencesStore.preferences.speechModel.contains("qwen-asr")
+                        || preferencesStore.preferences.speechModel == "apple-speech"
+                    SettingRow(
+                        title: t("Cursor Context Capture"),
+                        subtitle: cursorContextActiveOnModel
+                            ? t("Read text around the cursor locally to improve proper noun accuracy (skips password fields, never leaves your Mac)")
+                            : t("Read text around the cursor locally for Qwen3-ASR & Apple Speech (inactive on current model)")
+                    ) {
+                        Toggle("", isOn: $preferencesStore.preferences.cursorContextEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+
+                    Divider()
+
                     SettingRow(
                         title: t("Spoken Language"),
                         subtitle: t("Select primary spoken language or auto-detect")
