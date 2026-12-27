@@ -2943,12 +2943,12 @@
         }
       }
     },
-    "Read text around the cursor (or visible text in the active window if unavailable) locally to improve proper noun accuracy. Skips password fields; never leaves your Mac.": {
+    "Use nearby text to improve name recognition on your Mac. In supported non-editable views, this may include visible labels in the current window. Password fields are skipped.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在本地读取光标附近文字（若输入框不支持，则回退读取当前窗口可见文本）以提升专有名词识别准确率。自动跳过密码框，数据绝不上云。"
+            "value": "在本机读取光标附近的文字，帮助识别专有名词。在支持的非编辑区域，也可能读取当前窗口的可见标签文字。自动跳过密码框。"
           }
         }
       }
@@ -2958,7 +2958,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在本地读取光标附近或当前窗口文字传入识别层（仅对 Qwen3-ASR 与 Apple Speech 生效）"
+            "value": "仅 Qwen3-ASR 和 Apple Speech 支持读取本地上下文，当前模型不会采集。"
           }
         }
       }

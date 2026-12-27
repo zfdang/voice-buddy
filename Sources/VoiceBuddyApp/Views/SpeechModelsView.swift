@@ -336,7 +336,7 @@ struct SpeechModelsView: View {
                     SettingRow(
                         title: t("Cursor Context Capture"),
                         subtitle: cursorContextActiveOnModel
-                            ? t("Read text around the cursor (or visible text in the active window if unavailable) locally to improve proper noun accuracy. Skips password fields; never leaves your Mac.")
+                            ? t("Use nearby text to improve name recognition on your Mac. In supported non-editable views, this may include visible labels in the current window. Password fields are skipped.")
                             : t("Read text around the cursor or active window locally for Qwen3-ASR & Apple Speech (inactive on current model)")
                     ) {
                         Toggle("", isOn: $preferencesStore.preferences.cursorContextEnabled)
