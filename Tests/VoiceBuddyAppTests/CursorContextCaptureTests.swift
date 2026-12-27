@@ -289,6 +289,29 @@ final class CursorContextCaptureTests: XCTestCase {
         XCTAssertTrue(CursorContextCapture.mayUseWindow(role: "AXWebArea"))
     }
 
+    func testLargeSelectionReadsOnlyBothEdges() throws {
+        var reads: [CFRange] = []
+        let result = try CursorContextCapture.boundedSlice(
+            count: 1_000_000, selection: CFRange(location: 500, length: 900_000)
+        ) { range in
+            reads.append(range)
+            return String(repeating: reads.count == 1 ? "a" : "b", count: range.length)
+        }
+        XCTAssertEqual(reads.map(\.length), [412, 132])
+        XCTAssertEqual(result?.before?.count, 260)
+        XCTAssertEqual(result?.selected?.count, 120)
+        XCTAssertEqual(result?.after, String(repeating: "b", count: 100))
+    }
+
+    func testEmptyAndMalformedRangesDoNotReadText() throws {
+        for count in [0, 100] {
+            let result = try CursorContextCapture.boundedSlice(
+                count: count, selection: CFRange(location: 1, length: Int.max)
+            ) { _ in XCTFail("Unexpected text access"); return "" }
+            XCTAssertNil(result)
+        }
+    }
+
     func testIPCUsesRemainingBudget() throws {
         XCTAssertThrowsError(try CursorContextCapture.ipcTimeout(remaining: 0))
         XCTAssertEqual(try CursorContextCapture.ipcTimeout(remaining: 0.02), 0.02)

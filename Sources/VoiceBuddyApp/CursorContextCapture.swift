@@ -85,7 +85,7 @@ enum ASRContextComposer {
         }
 
         let clampedStart = max(0, min(rawRange.location, totalLength))
-        let clampedEnd = max(clampedStart, min(clampedStart + max(0, rawRange.length), totalLength))
+        let clampedEnd = clampedStart + min(max(0, rawRange.length), totalLength - clampedStart)
 
         // Align caret/selection endpoints to composed-character boundaries so we never split surrogate pairs.
         let safeCaretStart = snapBackwardToBoundary(clampedStart, in: nsText)
@@ -392,11 +392,16 @@ enum CursorContextCapture {
             guard let role = try safeRole(read: { try attribute(focus, $0) }) else { return nil }
             let slice: ASRContextComposer.CursorSlice?
             var visible: String?
-            if let value = try attribute(focus, kAXValueAttribute) {
-                guard let text = value as? String else { return nil }
-                slice = ASRContextComposer.sliceAroundCursor(text: text, selectedUTF16Range: try selection(focus))
+            if let count = try characterCount(focus) {
+                guard count > 0 else { return nil }
+                let range = try selection(focus)
+                if count <= 512, let text = try attribute(focus, kAXValueAttribute) as? String {
+                    slice = ASRContextComposer.sliceAroundCursor(text: text, selectedUTF16Range: range)
+                } else {
+                    slice = try boundedSlice(count: count, selection: range) { try string(focus, range: $0) }
+                }
             } else {
-                guard mayUseWindow(role: role) else { return nil }
+                guard mayUseWindow(role: role), try lacksValue(focus) else { return nil }
                 slice = nil
                 visible = try windowText(element(focus, kAXWindowAttribute))
             }
@@ -409,6 +414,36 @@ enum CursorContextCapture {
                 windowVisibleText: visible, elapsedMs: Int(elapsed * 1000),
                 source: slice == nil ? .windowFallback : .focusedInput
             )
+        }
+
+        func characterCount(_ node: AXUIElement) throws -> Int? {
+            guard let value = try attribute(node, kAXNumberOfCharactersAttribute) else { return nil }
+            guard let count = value as? Int, count >= 0 else { throw ReadFailure.unavailable }
+            return count
+        }
+
+        // Inspect capabilities without transferring an unbounded AXValue.
+        func lacksValue(_ node: AXUIElement) throws -> Bool {
+            try prepare(node)
+            var names: CFArray?
+            guard AXUIElementCopyAttributeNames(node, &names) == .success,
+                  let keys = names as? [String] else { return false }
+            _ = try check()
+            return !keys.contains(kAXValueAttribute)
+        }
+
+        func string(_ node: AXUIElement, range: CFRange) throws -> String {
+            var requested = range
+            guard let parameter = AXValueCreate(.cfRange, &requested) else { throw ReadFailure.unavailable }
+            try prepare(node)
+            var result: CFTypeRef?
+            let status = AXUIElementCopyParameterizedAttributeValue(
+                node, kAXStringForRangeParameterizedAttribute as CFString, parameter, &result
+            )
+            _ = try check()
+            guard status == .success, let text = result as? String, text.utf16.count <= range.length
+            else { throw ReadFailure.unavailable }
+            return text
         }
 
         func selection(_ focus: AXUIElement) throws -> CFRange? {
@@ -430,7 +465,13 @@ enum CursorContextCapture {
                 index += 1
                 guard let role = try safeRole(read: { try attribute(node, $0) }) else { continue }
                 if role == kAXStaticTextRole {
-                    guard let text = try attribute(node, kAXValueAttribute) as? String else { continue }
+                    guard let count = try characterCount(node), count > 0 else { continue }
+                    let text: String
+                    if count <= remaining, let value = try attribute(node, kAXValueAttribute) as? String {
+                        text = value
+                    } else {
+                        text = try string(node, range: CFRange(location: 0, length: min(count, remaining)))
+                    }
                     let part = ASRContextComposer.normalizeWhitespace(String(text.prefix(remaining)))
                     if !part.isEmpty, !collected.contains(part) {
                         collected.append(part)
@@ -452,6 +493,31 @@ enum CursorContextCapture {
             }
             return collected.isEmpty ? nil : collected.joined(separator: " ")
         }
+    }
+
+    // Keep the two ends of a large selection separate. Padding lets the slicer
+    // align the output to composed characters at the edges of the requested range.
+    static func boundedSlice(
+        count: Int, selection: CFRange?, read: (CFRange) throws -> String
+    ) throws -> ASRContextComposer.CursorSlice? {
+        guard count > 0 else { return nil }
+        let start = selection?.location ?? count
+        let length = selection?.length ?? 0
+        guard start >= 0, start <= count, length >= 0, length <= count - start else { return nil }
+        let end = start + length
+        let lower = max(0, start - 276)
+        let upper = end + min(116, count - end)
+        let firstEnd = length > 136 ? start + 136 : upper
+        let first = try read(CFRange(location: lower, length: firstEnd - lower))
+        let slice = ASRContextComposer.sliceAroundCursor(
+            text: first, selectedUTF16Range: CFRange(location: start - lower, length: min(136, length))
+        )
+        guard firstEnd < end else { return slice }
+        let tail = try read(CFRange(location: end - 16, length: upper - end + 16))
+        let after = ASRContextComposer.sliceAroundCursor(
+            text: tail, selectedUTF16Range: CFRange(location: 16, length: 0)
+        ).after
+        return .init(before: slice.before, selected: slice.selected, after: after)
     }
 
     // Never expand a failed or empty editable field into a scan of its siblings.
