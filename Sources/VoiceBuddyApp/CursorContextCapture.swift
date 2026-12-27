@@ -1,5 +1,6 @@
 import ApplicationServices
 import Foundation
+import Carbon
 
 /// Captures read-only text surrounding the active cursor (or visible window text as fallback)
 /// strictly in local memory for on-device ASR contextual biasing.
@@ -318,203 +319,143 @@ enum CursorContextCapture {
         appName: String,
         budgetSeconds: TimeInterval = defaultBudgetSeconds
     ) -> CursorContextSnapshot? {
-        guard pid != 0, AXIsProcessTrusted() else { return nil }
-        let startTime = CFAbsoluteTimeGetCurrent()
-        let deadline = startTime + max(0.02, budgetSeconds)
+        let reader = Reader(start: ProcessInfo.processInfo.systemUptime, budget: budgetSeconds)
+        guard pid > 0, AXIsProcessTrusted() else { return nil }
+        return try? reader.snapshot(app: AXUIElementCreateApplication(pid), appName: appName)
+    }
 
-        // Fresh AX application handle isolated from main-thread targetElement.
-        let appElement = AXUIElementCreateApplication(pid)
-        _ = AXUIElementSetMessagingTimeout(appElement, ipcTimeoutSeconds)
+    enum ReadFailure: Error { case unavailable }
 
-        let focusedElement = copyElementAttribute(appElement, attribute: kAXFocusedUIElementAttribute as CFString)
-        if let focusedElement {
-            _ = AXUIElementSetMessagingTimeout(focusedElement, ipcTimeoutSeconds)
+    static func ipcTimeout(remaining: TimeInterval) throws -> Float {
+        guard !Task.isCancelled, remaining >= 0.001 else { throw ReadFailure.unavailable }
+        return min(ipcTimeoutSeconds, Float(remaining))
+    }
+
+    // Missing optional metadata is normal. Transport failures and malformed values must
+    // propagate, so an unresponsive app cannot accidentally authorize a broader read.
+    static func safeRole(read: (String) throws -> CFTypeRef?) throws -> String? {
+        func string(_ key: String) throws -> String? {
+            guard let value = try read(key) else { return nil }
+            guard let text = value as? String else { throw ReadFailure.unavailable }
+            return text
+        }
+        guard let role = try string(kAXRoleAttribute), !role.isEmpty, role != "AXSecureTextField",
+              try string(kAXSubroleAttribute) != "AXSecureTextField" else { return nil }
+        for key in ["AXProtectedContent", kAXHiddenAttribute] {
+            if let value = try read(key) {
+                guard let flag = value as? Bool, !flag else { return nil }
+            }
+        }
+        for key in [kAXPlaceholderValueAttribute, kAXTitleAttribute, kAXDescriptionAttribute,
+                    kAXHelpAttribute, kAXIdentifierAttribute] {
+            if let text = try string(key), TargetAccessibility.containsSensitiveKeyword(text) { return nil }
+        }
+        return role
+    }
+
+    private struct Reader {
+        let start: TimeInterval
+        let budget: TimeInterval
+        var elapsed: TimeInterval { ProcessInfo.processInfo.systemUptime - start }
+
+        func check() throws -> Float {
+            guard !IsSecureEventInputEnabled() else { throw ReadFailure.unavailable }
+            return try ipcTimeout(remaining: budget - elapsed)
         }
 
-        // Hard privacy gate: never read context when secure input or a sensitive field is focused.
-        if TargetAccessibility.isSensitiveDestination(element: focusedElement) {
-            return nil
-        }
-
-        guard CFAbsoluteTimeGetCurrent() < deadline else { return nil }
-
-        let focusedWindow = copyElementAttribute(appElement, attribute: kAXFocusedWindowAttribute as CFString)
-        if let focusedWindow {
-            _ = AXUIElementSetMessagingTimeout(focusedWindow, ipcTimeoutSeconds)
-        }
-        let windowTitle: String? = (focusedWindow != nil && CFAbsoluteTimeGetCurrent() < deadline)
-            ? copyStringAttribute(focusedWindow!, attribute: kAXTitleAttribute as CFString)
-                .map(ASRContextComposer.normalizeWhitespace)
-                .flatMap { $0.isEmpty ? nil : $0 }
-            : nil
-
-        // 1. Primary path: read focused input's AXValue + AXSelectedTextRange (or AXSelectedText).
-        if let focusedElement, CFAbsoluteTimeGetCurrent() < deadline {
-            if let slice = readFocusedInput(element: focusedElement) {
-                let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startTime) * 1000)
-                return CursorContextSnapshot(
-                    appName: appName,
-                    windowTitle: windowTitle,
-                    textBeforeCursor: slice.before,
-                    selectedText: slice.selected,
-                    textAfterCursor: slice.after,
-                    windowVisibleText: nil,
-                    elapsedMs: elapsedMs,
-                    source: .focusedInput
-                )
+        func prepare(_ element: AXUIElement) throws {
+            guard AXUIElementSetMessagingTimeout(element, try check()) == .success else {
+                throw ReadFailure.unavailable
             }
         }
 
-        // 2. Fallback path: shallow bounded window walk (terminals, some Electron/WebView apps).
-        if let focusedWindow, CFAbsoluteTimeGetCurrent() < deadline {
-            if let visibleText = readWindowVisibleText(window: focusedWindow, deadline: deadline) {
-                let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startTime) * 1000)
-                return CursorContextSnapshot(
-                    appName: appName,
-                    windowTitle: windowTitle,
-                    textBeforeCursor: nil,
-                    selectedText: nil,
-                    textAfterCursor: nil,
-                    windowVisibleText: visibleText,
-                    elapsedMs: elapsedMs,
-                    source: .windowFallback
-                )
+        func attribute(_ element: AXUIElement, _ name: String) throws -> CFTypeRef? {
+            try prepare(element)
+            var value: CFTypeRef?
+            let status = AXUIElementCopyAttributeValue(element, name as CFString, &value)
+            _ = try check()
+            switch status {
+            case .success: return value
+            case .attributeUnsupported, .noValue: return nil
+            default: throw ReadFailure.unavailable
             }
         }
 
-        if let windowTitle {
-            let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startTime) * 1000)
+        func element(_ parent: AXUIElement, _ name: String) throws -> AXUIElement {
+            guard let value = try attribute(parent, name), CFGetTypeID(value) == AXUIElementGetTypeID()
+            else { throw ReadFailure.unavailable }
+            return value as! AXUIElement
+        }
+
+        func snapshot(app: AXUIElement, appName: String) throws -> CursorContextSnapshot? {
+            let focus = try element(app, kAXFocusedUIElementAttribute)
+            guard let role = try safeRole(read: { try attribute(focus, $0) }) else { return nil }
+            let slice: ASRContextComposer.CursorSlice?
+            var visible: String?
+            if let value = try attribute(focus, kAXValueAttribute) {
+                guard let text = value as? String else { return nil }
+                slice = ASRContextComposer.sliceAroundCursor(text: text, selectedUTF16Range: try selection(focus))
+            } else {
+                guard mayUseWindow(role: role) else { return nil }
+                slice = nil
+                visible = try windowText(element(focus, kAXWindowAttribute))
+            }
+            guard slice?.before != nil || slice?.selected != nil || slice?.after != nil || visible != nil,
+                  CFEqual(focus, try element(app, kAXFocusedUIElementAttribute)) else { return nil }
+            _ = try check()
             return CursorContextSnapshot(
-                appName: appName,
-                windowTitle: windowTitle,
-                textBeforeCursor: nil,
-                selectedText: nil,
-                textAfterCursor: nil,
-                windowVisibleText: nil,
-                elapsedMs: elapsedMs,
-                source: .windowFallback
+                appName: appName, windowTitle: nil, textBeforeCursor: slice?.before,
+                selectedText: slice?.selected, textAfterCursor: slice?.after,
+                windowVisibleText: visible, elapsedMs: Int(elapsed * 1000),
+                source: slice == nil ? .windowFallback : .focusedInput
             )
         }
 
-        return nil
-    }
-
-    private static func readFocusedInput(element: AXUIElement) -> ASRContextComposer.CursorSlice? {
-        if let fullText = copyStringAttribute(element, attribute: kAXValueAttribute as CFString),
-           !fullText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let selectedRange = copyRangeAttribute(element, attribute: kAXSelectedTextRangeAttribute as CFString)
-            let slice = ASRContextComposer.sliceAroundCursor(text: fullText, selectedUTF16Range: selectedRange)
-            if slice.before != nil || slice.selected != nil || slice.after != nil {
-                return slice
-            }
+        func selection(_ focus: AXUIElement) throws -> CFRange? {
+            guard let value = try attribute(focus, kAXSelectedTextRangeAttribute) else { return nil }
+            var range = CFRange()
+            guard CFGetTypeID(value) == AXValueGetTypeID(),
+                  AXValueGetValue(value as! AXValue, .cfRange, &range),
+                  range.location >= 0, range.length >= 0 else { throw ReadFailure.unavailable }
+            return range
         }
 
-        if let selected = copyStringAttribute(element, attribute: kAXSelectedTextAttribute as CFString) {
-            let normalized = ASRContextComposer.normalizeWhitespace(selected)
-            if !normalized.isEmpty {
-                return ASRContextComposer.CursorSlice(before: nil, selected: String(normalized.prefix(120)), after: nil)
-            }
-        }
-
-        return nil
-    }
-
-    private static func readWindowVisibleText(window: AXUIElement, deadline: CFAbsoluteTime) -> String? {
-        var queue: [(element: AXUIElement, depth: Int)] = [(window, 0)]
-        var index = 0
-        var visited = 0
-        var collected: [String] = []
-        var seen = Set<String>()
-        var totalChars = 0
-
-        while index < queue.count && visited < maxWalkNodes && totalChars < maxFallbackChars {
-            if CFAbsoluteTimeGetCurrent() >= deadline { break }
-            let (node, depth) = queue[index]
-            index += 1
-            visited += 1
-
-            _ = AXUIElementSetMessagingTimeout(node, ipcTimeoutSeconds)
-            let role = copyStringAttribute(node, attribute: kAXRoleAttribute as CFString) ?? ""
-            if role == "AXSecureTextField" { continue }
-            if copyBoolAttribute(node, attribute: "AXProtectedContent" as CFString) == true { continue }
-
-            if role == "AXStaticText" || role == "AXTextArea" || role == "AXTextField" {
-                if CFAbsoluteTimeGetCurrent() >= deadline { break }
-                if TargetAccessibility.isSensitiveDestination(element: node) {
-                    continue
-                }
-                if CFAbsoluteTimeGetCurrent() >= deadline { break }
-                let candidate = copyStringAttribute(node, attribute: kAXValueAttribute as CFString)
-                    ?? (role == "AXStaticText" ? copyStringAttribute(node, attribute: kAXTitleAttribute as CFString) : nil)
-                if let candidate {
-                    let normalized = ASRContextComposer.normalizeWhitespace(candidate)
-                    if !normalized.isEmpty && seen.insert(normalized).inserted {
-                        let remaining = maxFallbackChars - totalChars
-                        let clipped = String(normalized.prefix(remaining))
-                        collected.append(clipped)
-                        totalChars += clipped.count + 1
+        func windowText(_ window: AXUIElement) throws -> String? {
+            var queue = [(window, 0)]
+            var index = 0
+            var collected: [String] = []
+            var remaining = maxFallbackChars
+            while index < queue.count, remaining > 0 {
+                let (node, depth) = queue[index]
+                index += 1
+                guard let role = try safeRole(read: { try attribute(node, $0) }) else { continue }
+                if role == kAXStaticTextRole {
+                    guard let text = try attribute(node, kAXValueAttribute) as? String else { continue }
+                    let part = ASRContextComposer.normalizeWhitespace(String(text.prefix(remaining)))
+                    if !part.isEmpty, !collected.contains(part) {
+                        collected.append(part)
+                        remaining -= part.count + 1
+                    }
+                } else if depth < maxWalkDepth, queue.count < maxWalkNodes,
+                          role == kAXWindowRole || mayUseWindow(role: role) {
+                    try prepare(node)
+                    var children: CFArray?
+                    let status = AXUIElementCopyAttributeValues(
+                        node, kAXVisibleChildrenAttribute as CFString, 0, maxWalkNodes - queue.count, &children
+                    )
+                    _ = try check()
+                    guard status == .success, let nodes = children as? [AXUIElement] else { continue }
+                    for child in nodes.prefix(maxWalkNodes - queue.count) {
+                        queue.append((child, depth + 1))
                     }
                 }
             }
-
-            guard depth < maxWalkDepth, CFAbsoluteTimeGetCurrent() < deadline else { continue }
-            if let children = copyChildren(node) {
-                for child in children where queue.count < maxWalkNodes {
-                    queue.append((child, depth + 1))
-                }
-            }
+            return collected.isEmpty ? nil : collected.joined(separator: " ")
         }
-
-        let joined = collected.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-        return joined.isEmpty ? nil : joined
     }
 
-    private static func copyElementAttribute(_ element: AXUIElement, attribute: CFString) -> AXUIElement? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-              let value, CFGetTypeID(value) == AXUIElementGetTypeID() else {
-            return nil
-        }
-        return (value as! AXUIElement)
-    }
-
-    private static func copyStringAttribute(_ element: AXUIElement, attribute: CFString) -> String? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-              let str = value as? String else {
-            return nil
-        }
-        return str
-    }
-
-    private static func copyBoolAttribute(_ element: AXUIElement, attribute: CFString) -> Bool? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-              let flag = value as? Bool else {
-            return nil
-        }
-        return flag
-    }
-
-    private static func copyRangeAttribute(_ element: AXUIElement, attribute: CFString) -> CFRange? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-              let value, CFGetTypeID(value) == AXValueGetTypeID() else {
-            return nil
-        }
-        var range = CFRange()
-        guard AXValueGetValue(value as! AXValue, .cfRange, &range) else {
-            return nil
-        }
-        return range
-    }
-
-    private static func copyChildren(_ element: AXUIElement) -> [AXUIElement]? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &value) == .success,
-              let array = value as? [AXUIElement] else {
-            return nil
-        }
-        return array
+    // Never expand a failed or empty editable field into a scan of its siblings.
+    static func mayUseWindow(role: String) -> Bool {
+        [kAXGroupRole, kAXScrollAreaRole, "AXWebArea", "AXDocument"].contains(role)
     }
 }

@@ -9,6 +9,11 @@ public enum TargetAccessibility {
         "密码", "口令", "密钥", "令牌", "信用卡", "银行卡", "支付密码", "安全码"
     ]
 
+    static func containsSensitiveKeyword(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return sensitiveKeywords.contains { lower.contains($0) }
+    }
+
     /// Wakes up Chromium / Electron accessibility tree if supported.
     public static func wakeManualAccessibility(processIdentifier: pid_t) {
         guard processIdentifier != 0 else { return }
@@ -121,8 +126,7 @@ public enum TargetAccessibility {
             var val: CFTypeRef?
             if AXUIElementCopyAttributeValue(element, attr, &val) == .success,
                let text = val as? String {
-                let lower = text.lowercased()
-                if sensitiveKeywords.contains(where: { lower.contains($0) }) {
+                if containsSensitiveKeyword(text) {
                     return true
                 }
             }

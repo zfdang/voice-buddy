@@ -1,4 +1,5 @@
 import CoreFoundation
+import ApplicationServices
 import XCTest
 @testable import VoiceBuddyApp
 @testable import VoiceBuddyCore
@@ -267,6 +268,31 @@ final class CursorContextCaptureTests: XCTestCase {
         let chunkedTerms = ASRContextComposer.extractContextualStrings(from: unpunctuated, maxTerms: 16)
         XCTAssertFalse(chunkedTerms.isEmpty)
         XCTAssertTrue(chunkedTerms.allSatisfy { $0.count >= 2 && $0.count <= 8 })
+    }
+
+    func testPrivacyGateRejectsUnknownHiddenAndProtectedFields() throws {
+        XCTAssertNil(try CursorContextCapture.safeRole { _ in nil })
+        for (key, value) in ["AXSubrole": "AXSecureTextField", "AXProtectedContent": true,
+                             "AXHidden": true, "AXPlaceholderValue": "密码"] as [String: Any] {
+            let fields: [String: Any] = ["AXRole": "AXTextField", key: value]
+            XCTAssertNil(try CursorContextCapture.safeRole { fields[$0] as CFTypeRef? })
+        }
+        XCTAssertThrowsError(try CursorContextCapture.safeRole { key in
+            if key == "AXRole" { return "AXTextField" as CFString }
+            throw CursorContextCapture.ReadFailure.unavailable
+        })
+        XCTAssertEqual(try CursorContextCapture.safeRole {
+            $0 == "AXRole" ? "AXTextField" as CFString : nil
+        }, "AXTextField")
+        XCTAssertFalse(CursorContextCapture.mayUseWindow(role: "AXTextField"))
+        XCTAssertFalse(CursorContextCapture.mayUseWindow(role: "AXTextArea"))
+        XCTAssertTrue(CursorContextCapture.mayUseWindow(role: "AXWebArea"))
+    }
+
+    func testIPCUsesRemainingBudget() throws {
+        XCTAssertThrowsError(try CursorContextCapture.ipcTimeout(remaining: 0))
+        XCTAssertEqual(try CursorContextCapture.ipcTimeout(remaining: 0.02), 0.02)
+        XCTAssertEqual(try CursorContextCapture.ipcTimeout(remaining: 1), 0.08)
     }
 
     func testCaptureWithZeroPIDReturnsNilSafely() {
