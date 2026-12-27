@@ -284,7 +284,19 @@ final class CursorContextCaptureTests: XCTestCase {
         let elapsed = CFAbsoluteTimeGetCurrent() - start
         XCTAssertNil(result)
         XCTAssertLessThan(elapsed, 0.20, "awaitWithTimeout must return promptly on timeout instead of waiting for stalled task")
-        slowTask.cancel()
+        XCTAssertTrue(slowTask.isCancelled)
+    }
+
+    func testCancelledWaitCancelsCapture() async {
+        let capture = Task<CursorContextSnapshot?, Never> {
+            try? await Task.sleep(for: .seconds(5))
+            return nil
+        }
+        let waiter = Task { await CursorContextCapture.awaitWithTimeout(capture, timeoutSeconds: 5) }
+        waiter.cancel()
+        let result = await waiter.value
+        XCTAssertNil(result)
+        XCTAssertTrue(capture.isCancelled)
     }
 
     func testAwaitWithTimeoutReturnsSnapshotWhenTaskCompletesInTime() async {
@@ -301,8 +313,11 @@ final class CursorContextCaptureTests: XCTestCase {
         let fastTask = Task<CursorContextSnapshot?, Never> {
             return expected
         }
-        let result = await CursorContextCapture.awaitWithTimeout(fastTask, timeoutSeconds: 0.20)
-        XCTAssertEqual(result, expected)
+        _ = await fastTask.value
+        for _ in 0..<500 {
+            let result = await CursorContextCapture.awaitWithTimeout(fastTask, timeoutSeconds: 1)
+            XCTAssertEqual(result, expected)
+        }
     }
 
     func testLocalizationContainsCursorContextStrings() {

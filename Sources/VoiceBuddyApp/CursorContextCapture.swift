@@ -273,24 +273,6 @@ enum ASRContextComposer {
     }
 }
 
-/// Thread-safe one-shot continuation guard so the first racer (capture or timeout) resumes immediately.
-private final class OnceResumeBox<T: Sendable>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<T, Never>?
-
-    init(_ continuation: CheckedContinuation<T, Never>) {
-        self.continuation = continuation
-    }
-
-    func resume(returning value: T) {
-        lock.lock()
-        let cont = continuation
-        continuation = nil
-        lock.unlock()
-        cont?.resume(returning: value)
-    }
-}
-
 /// Reads read-only cursor/window text via macOS Accessibility with strict timeout and privacy guards.
 enum CursorContextCapture {
     private static let ipcTimeoutSeconds: Float = 0.08
@@ -305,19 +287,28 @@ enum CursorContextCapture {
         _ task: Task<CursorContextSnapshot?, Never>,
         timeoutSeconds: TimeInterval = 0.16
     ) async -> CursorContextSnapshot? {
-        let clampedTimeout = max(0.01, timeoutSeconds)
-        return await withCheckedContinuation { continuation in
-            let box = OnceResumeBox(continuation)
-            let timerTask = Task.detached(priority: .userInitiated) {
-                try? await Task.sleep(nanoseconds: UInt64(clampedTimeout * 1_000_000_000))
-                box.resume(returning: nil)
-            }
-            Task.detached(priority: .userInitiated) {
-                let value = await task.value
-                timerTask.cancel()
-                box.resume(returning: value)
-            }
+        // Finishing the stream wakes a cancelled or timed-out waiter even if AX is blocked.
+        let (stream, continuation) = AsyncStream<CursorContextSnapshot>.makeStream()
+        let timer = Task {
+            do {
+                try await Task.sleep(for: .seconds(max(0.01, timeoutSeconds)))
+            } catch { return }
+            continuation.finish()
         }
+        Task {
+            if let snapshot = await task.value {
+                continuation.yield(snapshot)
+            }
+            continuation.finish()
+        }
+        defer {
+            timer.cancel()
+            task.cancel()
+            continuation.finish()
+        }
+        var iterator = stream.makeAsyncIterator()
+        let snapshot = await iterator.next()
+        return Task.isCancelled ? nil : snapshot
     }
 
     /// Captures cursor or active-window context using a fresh `AXUIElementCreateApplication(pid)`
