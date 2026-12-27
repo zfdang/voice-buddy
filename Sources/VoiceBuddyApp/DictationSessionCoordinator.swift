@@ -290,7 +290,8 @@ final class DictationSessionCoordinator {
             DiagnosticLog.shared.record("recording.started id=\(diagnosticSession)")
             cursorContextTask?.cancel()
             let myPID = NSRunningApplication.current.processIdentifier
-            if prefs.cursorContextEnabled && permissionsStore.axAuthorized && pid != 0 && pid != myPID {
+            if prefs.cursorContextEnabled, ASRContextComposer.supportsCursorContext(prefs.speechModel),
+               permissionsStore.axAuthorized, pid != 0, pid != myPID {
                 let capturedPID = pid
                 let capturedAppName = name
                 cursorContextTask = Task.detached(priority: .userInitiated) {
@@ -514,7 +515,8 @@ final class DictationSessionCoordinator {
             }
             do {
                 let cursorSnapshot: CursorContextSnapshot?
-                if settings.cursorContextEnabled, let pendingContextTask {
+                if settings.cursorContextEnabled, ASRContextComposer.supportsCursorContext(settings.speechModel),
+                   let pendingContextTask {
                     cursorSnapshot = await CursorContextCapture.awaitWithTimeout(pendingContextTask, timeoutSeconds: 0.16)
                     if let snapshot = cursorSnapshot {
                         DiagnosticLog.shared.record("context.capture id=\(logSession) source=\(snapshot.source.rawValue) chars=\(snapshot.totalCapturedChars) elapsed_ms=\(snapshot.elapsedMs)")

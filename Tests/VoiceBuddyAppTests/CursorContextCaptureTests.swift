@@ -151,6 +151,15 @@ final class CursorContextCaptureTests: XCTestCase {
         XCTAssertFalse(truncated!.contains("CursorContextCapture.swift"))
     }
 
+    func testOnlySupportedModelsCanStartCursorCapture() {
+        for model in ["qwen-asr-0.6b", "qwen-asr-1.7b", "apple-speech"] {
+            XCTAssertTrue(ASRContextComposer.supportsCursorContext(model))
+        }
+        for model in ["whisper-large-v3-turbo", "sensevoice-small", "unknown-qwen-asr"] {
+            XCTAssertFalse(ASRContextComposer.supportsCursorContext(model))
+        }
+    }
+
     func testComposeForModelSeparatesAppleSpeechFromDeveloperVocabulary() {
         let snapshot = CursorContextSnapshot(
             appName: "Notes",

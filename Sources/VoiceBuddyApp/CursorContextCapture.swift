@@ -125,6 +125,13 @@ enum ASRContextComposer {
         return CursorSlice(before: beforeText, selected: selectedText, after: afterText)
     }
 
+    static func supportsCursorContext(_ speechModel: String) -> Bool {
+        switch speechModel {
+        case "qwen-asr-0.6b", "qwen-asr-1.7b", "apple-speech": return true
+        default: return false
+        }
+    }
+
     /// Composes the ASR context according to the active speech model's capabilities:
     /// - `qwen-asr`: combines optional developer vocabulary + optional cursor context.
     /// - `apple-speech`: uses cursor context only (developer vocabulary is Qwen3-ASR only and would crowd out 64-term contextualStrings).
@@ -135,21 +142,14 @@ enum ASRContextComposer {
         cursorSnapshot: CursorContextSnapshot?,
         maxCursorChars: Int = 420
     ) -> String? {
-        if speechModel.contains("qwen-asr") {
-            return compose(
-                developerContext: DeveloperASRContext.context(enabled: developerContextEnabled),
-                cursorSnapshot: cursorSnapshot,
-                maxCursorChars: maxCursorChars
-            )
-        }
-        if speechModel == "apple-speech" {
-            return compose(
-                developerContext: nil,
-                cursorSnapshot: cursorSnapshot,
-                maxCursorChars: maxCursorChars
-            )
-        }
-        return nil
+        guard supportsCursorContext(speechModel) else { return nil }
+        return compose(
+            developerContext: DeveloperASRContext.context(
+                enabled: developerContextEnabled && speechModel != "apple-speech"
+            ),
+            cursorSnapshot: cursorSnapshot,
+            maxCursorChars: maxCursorChars
+        )
     }
 
     /// Composes the final context string passed to Qwen3-ASR / Apple Speech recognition.

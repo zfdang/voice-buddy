@@ -330,8 +330,9 @@ struct SpeechModelsView: View {
 
                     Divider()
 
-                    let cursorContextActiveOnModel = preferencesStore.preferences.speechModel.contains("qwen-asr")
-                        || preferencesStore.preferences.speechModel == "apple-speech"
+                    let cursorContextActiveOnModel = ASRContextComposer.supportsCursorContext(
+                        preferencesStore.preferences.speechModel
+                    )
                     SettingRow(
                         title: t("Cursor Context Capture"),
                         subtitle: cursorContextActiveOnModel
