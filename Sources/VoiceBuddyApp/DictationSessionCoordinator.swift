@@ -486,6 +486,8 @@ final class DictationSessionCoordinator {
         DiagnosticLog.shared.record("recording.capture id=\(logSession) callbacks=\(stats.callbacks) input_frames=\(stats.inputFrames) output_frames=\(stats.outputFrames) allocation_failures=\(stats.allocationFailures) conversion_failures=\(stats.conversionFailures) empty_outputs=\(stats.emptyOutputBuffers) last_conversion_error=\(stats.lastConversionErrorCode.map(String.init) ?? "none")")
         if preferencesStore.preferences.sounds { NSSound(named: "Pop")?.play() }
         guard !audio.isEmpty else {
+            cursorContextTask?.cancel()
+            cursorContextTask = nil
             setBusy(false)
             hud.liveTranscriptState.clear()
             hud.status = preferencesStore.t("No audio was captured. Check your microphone and try again.")
@@ -527,6 +529,7 @@ final class DictationSessionCoordinator {
                     pendingContextTask?.cancel()
                     cursorSnapshot = nil
                 }
+                guard !Task.isCancelled, transcriptionGeneration == id else { return }
                 let asrContext = ASRContextComposer.composeForModel(
                     speechModel: settings.speechModel,
                     developerContextEnabled: settings.developerContextEnabled,
