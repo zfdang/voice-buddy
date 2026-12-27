@@ -330,6 +330,22 @@ struct SpeechModelsView: View {
 
                     Divider()
 
+                    let cursorContextActiveOnModel = ASRContextComposer.supportsCursorContext(
+                        preferencesStore.preferences.speechModel
+                    )
+                    SettingRow(
+                        title: t("Cursor Context Capture"),
+                        subtitle: cursorContextActiveOnModel
+                            ? t("Use nearby text to improve name recognition on your Mac. In supported non-editable views, this may include visible labels in the current window. Password fields are skipped.")
+                            : t("Read text around the cursor or active window locally for Qwen3-ASR & Apple Speech (inactive on current model)")
+                    ) {
+                        Toggle("", isOn: $preferencesStore.preferences.cursorContextEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+
+                    Divider()
+
                     SettingRow(
                         title: t("Spoken Language"),
                         subtitle: t("Select primary spoken language or auto-detect")

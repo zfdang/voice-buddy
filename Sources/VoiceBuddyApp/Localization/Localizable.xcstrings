@@ -801,6 +801,23 @@
         }
       }
     },
+    "Cursor Context Capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor Context Capture"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光标上下文采集"
+          }
+        }
+      }
+    },
     "Custom shortcut": {
       "extractionState": "manual",
       "localizations": {
@@ -2110,23 +2127,6 @@
         }
       }
     },
-    "No physical microphone is available for automatic detection.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No physical microphone is available for automatic detection."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没有可用于自动检测的实体麦克风。"
-          }
-        }
-      }
-    },
     "No audio was captured. Check your microphone and try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -2157,6 +2157,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有外部目标，请打开结果页查看文字。"
+          }
+        }
+      }
+    },
+    "No physical microphone is available for automatic detection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No physical microphone is available for automatic detection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可用于自动检测的实体麦克风。"
           }
         }
       }
@@ -2922,6 +2939,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新检查"
+          }
+        }
+      }
+    },
+    "Use nearby text to improve name recognition on your Mac. In supported non-editable views, this may include visible labels in the current window. Password fields are skipped.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在本机读取光标附近的文字，帮助识别专有名词。在支持的非编辑区域，也可能读取当前窗口的可见标签文字。自动跳过密码框。"
+          }
+        }
+      }
+    },
+    "Read text around the cursor or active window locally for Qwen3-ASR & Apple Speech (inactive on current model)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅 Qwen3-ASR 和 Apple Speech 支持读取本地上下文，当前模型不会采集。"
           }
         }
       }

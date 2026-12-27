@@ -630,7 +630,13 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
     func transcribe(samples: [Float], language: String, context: String?) async throws -> String {
         if selectedID == "apple-speech" {
             guard let appleSpeech else { throw VoiceBuddyError.modelUnavailable("Apple Speech") }
-            return try await appleSpeech.transcribe(samples: samples, sampleRate: 16000, language: language)
+            let contextualStrings = ASRContextComposer.extractContextualStrings(from: context)
+            return try await appleSpeech.transcribe(
+                samples: samples,
+                sampleRate: 16000,
+                language: language,
+                contextualStrings: contextualStrings
+            )
         }
         if selectedID.contains("sensevoice") {
             guard let senseVoice else { throw VoiceBuddyError.modelUnavailable("SenseVoice") }
