@@ -136,7 +136,7 @@ enum ASRContextComposer {
     /// Composes the ASR context according to the active speech model's capabilities:
     /// - `qwen-asr`: combines optional developer vocabulary + optional cursor context.
     /// - `apple-speech`: uses cursor context only (developer vocabulary is Qwen3-ASR only and would crowd out 64-term contextualStrings).
-    /// - Other engines (`whisper`, `sensevoice`): returns `nil` (no text context input).
+    /// - Other engines (`whisper`, `sensevoice`, `cohere`): returns `nil` (no text context input).
     static func composeForModel(
         speechModel: String,
         developerContextEnabled: Bool,

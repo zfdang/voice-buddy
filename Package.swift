@@ -7,9 +7,9 @@ let package = Package(
     platforms: [.macOS("15.0")],
     products: [.executable(name: "VoiceBuddy", targets: ["VoiceBuddyApp"])],
     dependencies: [
-        // Includes project-specific chat-template fixes beyond the latest v0.0.29 tag.
+        // Includes project-specific chat-template fixes beyond v0.0.31 (with Cohere Transcribe 2 support).
         // Review the fork changes before replacing this revision with a release tag.
-        .package(url: "https://github.com/zfdang/speech-swift.git", revision: "d4b9b9a67863bafcf60e37e06e6ffcb324a53407"),
+        .package(url: "https://github.com/zfdang/speech-swift.git", revision: "87717cfba742685136b1c1c6d6accc4fa63db906"),
         .package(url: "https://github.com/sindresorhus/LaunchAtLogin.git", from: "5.0.2"),
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts.git", from: "3.1.0"),
         .package(url: "https://github.com/sparkle-project/Sparkle.git", from: "2.10.1"),
@@ -27,6 +27,7 @@ let package = Package(
             dependencies: [
                 "VoiceBuddyCore",
                 .product(name: "AudioCommon", package: "speech-swift"),
+                .product(name: "CohereTranscribeASR", package: "speech-swift"),
                 .product(name: "Qwen3ASR", package: "speech-swift"),
                 .product(name: "WhisperASR", package: "speech-swift"),
                 .product(name: "SpeechVAD", package: "speech-swift"),

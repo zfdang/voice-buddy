@@ -4221,19 +4221,19 @@
         }
       }
     },
-    "Voice Buddy supports 4 distinct model architectures tailored to your hardware and workflows: Qwen3-ASR (MLX flagship for Chinese & Chinglish), Whisper Large-v3 Turbo (CoreML 90+ languages), SenseVoice Small (FunASR sub-100ms instant response), and Apple Speech (0 MB built-in instant ready).": {
+    "Voice Buddy supports 5 distinct model architectures tailored to your hardware and workflows: Qwen3-ASR (MLX flagship for Chinese & Chinglish), Cohere Transcribe 2 (MLX 14 languages with auto-detect & clean mode), Whisper Large-v3 Turbo (CoreML 90+ languages), SenseVoice Small (FunASR sub-100ms instant response), and Apple Speech (0 MB built-in instant ready).": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voice Buddy supports 4 distinct model architectures tailored to your hardware and workflows: Qwen3-ASR (MLX flagship for Chinese & Chinglish), Whisper Large-v3 Turbo (CoreML 90+ languages), SenseVoice Small (FunASR sub-100ms instant response), and Apple Speech (0 MB built-in instant ready)."
+            "value": "Voice Buddy supports 5 distinct model architectures tailored to your hardware and workflows: Qwen3-ASR (MLX flagship for Chinese & Chinglish), Cohere Transcribe 2 (MLX 14 languages with auto-detect & clean mode), Whisper Large-v3 Turbo (CoreML 90+ languages), SenseVoice Small (FunASR sub-100ms instant response), and Apple Speech (0 MB built-in instant ready)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voice Buddy 支持 4 类特色声学引擎满足不同硬件与场景需求：Qwen3-ASR（MLX 旗舰中英混说）、Whisper Large-v3 Turbo（CoreML 全球 90+ 语言）、SenseVoice Small（阿里 FunASR 毫秒级极速响应）、Apple Speech（macOS 系统内置 0 下载即用）。"
+            "value": "Voice Buddy 支持 5 类特色声学引擎满足不同硬件与场景需求：Qwen3-ASR（MLX 旗舰中英混说）、Cohere Transcribe 2（MLX 14 语种自动识别与原生去口癖）、Whisper Large-v3 Turbo（CoreML 全球 90+ 语言）、SenseVoice Small（阿里 FunASR 毫秒级极速响应）、Apple Speech（macOS 系统内置 0 下载即用）。"
           }
         }
       }

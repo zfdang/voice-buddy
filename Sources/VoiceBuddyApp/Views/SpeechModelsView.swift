@@ -371,7 +371,7 @@ struct SpeechModelsView: View {
                         Text("•")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t("Multi-Engine On-Device Transcription")).font(.subheadline.bold())
-                            Text(t("Voice Buddy supports 4 distinct model architectures tailored to your hardware and workflows: Qwen3-ASR (MLX flagship for Chinese & Chinglish), Whisper Large-v3 Turbo (CoreML 90+ languages), SenseVoice Small (FunASR sub-100ms instant response), and Apple Speech (0 MB built-in instant ready)."))
+                            Text(t("Voice Buddy supports 5 distinct model architectures tailored to your hardware and workflows: Qwen3-ASR (MLX flagship for Chinese & Chinglish), Cohere Transcribe 2 (MLX 14 languages with auto-detect & clean mode), Whisper Large-v3 Turbo (CoreML 90+ languages), SenseVoice Small (FunASR sub-100ms instant response), and Apple Speech (0 MB built-in instant ready)."))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
