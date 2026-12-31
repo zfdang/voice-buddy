@@ -157,6 +157,18 @@ final class ModelIdentifierTests: XCTestCase {
             let isCachedAfter = await models.isSpeechModelCached(id: modelId)
             XCTAssertTrue(isCachedAfter)
 
+            // Sharded bundle with missing shard must not count as cached.
+            let shardIndex = #"{"weight_map":{"enc":"model-00001-of-00002.safetensors","dec":"model-00002-of-00002.safetensors"}}"#
+            try Data(shardIndex.utf8).write(to: modelDir.appendingPathComponent("model.safetensors.index.json"))
+            try Data([0x01]).write(to: modelDir.appendingPathComponent("model-00001-of-00002.safetensors"))
+            let isMissingShardCached = await models.isSpeechModelCached(id: modelId)
+            XCTAssertFalse(isMissingShardCached)
+
+            // Completing all shards satisfies cache validation.
+            try Data([0x01]).write(to: modelDir.appendingPathComponent("model-00002-of-00002.safetensors"))
+            let isAllShardsCached = await models.isSpeechModelCached(id: modelId)
+            XCTAssertTrue(isAllShardsCached)
+
             try await models.removeSpeech(id: modelId)
             XCTAssertFalse(FileManager.default.fileExists(atPath: modelDir.path))
             let isCachedAfterRemove = await models.isSpeechModelCached(id: modelId)

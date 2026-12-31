@@ -1,5 +1,5 @@
 {
-  "originHash" : "9e26fab277048a96cc47356643127c63bac0864b42d0fad7de8b02c589e7677e",
+  "originHash" : "bf6a8ab1d624ad9238c98e2619d92637f6728c3364d2c68218cb27592fde7c5b",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -105,7 +105,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/zfdang/speech-swift.git",
       "state" : {
-        "revision" : "d4b9b9a67863bafcf60e37e06e6ffcb324a53407"
+        "revision" : "87717cfba742685136b1c1c6d6accc4fa63db906"
       }
     },
     {

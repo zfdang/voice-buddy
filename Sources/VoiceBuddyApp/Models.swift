@@ -250,22 +250,35 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
     private func hasCohereV2Bundle(in dir: URL) -> Bool {
         let required = ["config.json", "processor_config.json", "tokenizer.json", "tokenizer_config.json"]
         let fm = FileManager.default
-        for file in required {
-            let path = dir.appendingPathComponent(file).path
+        func isNonEmptyFile(_ relativePath: String) -> Bool {
+            let path = dir.appendingPathComponent(relativePath).path
             guard fm.fileExists(atPath: path),
                   let attrs = try? fm.attributesOfItem(atPath: path),
                   let size = attrs[.size] as? NSNumber,
                   size.int64Value > 0 else {
                 return false
             }
+            return true
+        }
+        for file in required {
+            guard isNonEmptyFile(file) else { return false }
+        }
+        let indexURL = dir.appendingPathComponent("model.safetensors.index.json")
+        if fm.fileExists(atPath: indexURL.path) {
+            guard let data = try? Data(contentsOf: indexURL),
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let weightMap = json["weight_map"] as? [String: String],
+                  !weightMap.isEmpty else {
+                return false
+            }
+            let shards = Set(weightMap.values)
+            return shards.allSatisfy { shard in
+                shard.hasPrefix("model") && shard.hasSuffix(".safetensors") && isNonEmptyFile(shard)
+            }
         }
         guard let files = try? fm.contentsOfDirectory(atPath: dir.path) else { return false }
         return files.contains { file in
-            guard file.hasPrefix("model") && file.hasSuffix(".safetensors") else { return false }
-            let path = dir.appendingPathComponent(file).path
-            guard let attrs = try? fm.attributesOfItem(atPath: path),
-                  let size = attrs[.size] as? NSNumber else { return false }
-            return size.int64Value > 0
+            file.hasPrefix("model") && file.hasSuffix(".safetensors") && isNonEmptyFile(file)
         }
     }
 
@@ -348,9 +361,11 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         } else if id.contains("cohere") {
             if cohere == nil || selectedID != id {
                 asr = nil
+                cohere = nil
                 whisper = nil
                 senseVoice = nil
                 appleSpeech = nil
+                selectedID = ""
                 let hfModelId = cohereHFModelId(id)
                 let dir = speechDirectory(id)
                 try await HuggingFaceDownloader.downloadWeights(
@@ -360,6 +375,7 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
                     offlineMode: isCached,
                     progressHandler: { value in progress(value * 0.85, "Downloading \(hfModelId)…") }
                 )
+                try Task.checkCancellation()
                 progress(0.85, "Loading Cohere Transcribe 2…")
                 cohere = try await CohereTranscribeV2Model.fromDirectory(dir)
                 progress(0.9, "Cohere Transcribe 2 ready")
