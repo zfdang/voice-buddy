@@ -3,7 +3,7 @@ import XCTest
 
 final class ModelIdentifierTests: XCTestCase {
     func testAllSpeechModelSpecsExistAndHaveRichMetadata() {
-        let expectedIds = ["qwen-asr-0.6b", "qwen-asr-1.7b", "whisper-large-v3-turbo", "sensevoice-small", "apple-speech"]
+        let expectedIds = ["qwen-asr-0.6b", "qwen-asr-1.7b", "cohere-transcribe-2-nano", "cohere-transcribe-2-2b", "whisper-large-v3-turbo", "sensevoice-small", "apple-speech"]
         XCTAssertEqual(SpeechModelSpec.allModels.count, expectedIds.count)
         for id in expectedIds {
             guard let spec = SpeechModelSpec.allModels.first(where: { $0.id == id }) else {
@@ -129,6 +129,39 @@ final class ModelIdentifierTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: whisperDir.path))
         let isCachedAfterRemove = await models.isSpeechModelCached(id: "whisper-large-v3-turbo")
         XCTAssertFalse(isCachedAfterRemove)
+    }
+
+    func testCohereTranscribeV2CacheDetectionAndRemoval() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let models = LocalModels(root: root)
+
+        let vadDir = root.appendingPathComponent("silero-vad")
+        try FileManager.default.createDirectory(at: vadDir, withIntermediateDirectories: true)
+        try Data([0x01]).write(to: vadDir.appendingPathComponent("model.safetensors"))
+
+        for modelId in ["cohere-transcribe-2-nano", "cohere-transcribe-2-2b"] {
+            let isCachedBefore = await models.isSpeechModelCached(id: modelId)
+            XCTAssertFalse(isCachedBefore)
+
+            let modelDir = root.appendingPathComponent(modelId)
+            try FileManager.default.createDirectory(at: modelDir, withIntermediateDirectories: true)
+            // Partial bundle (only safetensors, missing processor_config.json / tokenizer files) must not count as cached.
+            try Data([0x01]).write(to: modelDir.appendingPathComponent("model.safetensors"))
+            let isPartiallyCached = await models.isSpeechModelCached(id: modelId)
+            XCTAssertFalse(isPartiallyCached)
+
+            for file in ["config.json", "processor_config.json", "tokenizer.json", "tokenizer_config.json"] {
+                try Data("{}".utf8).write(to: modelDir.appendingPathComponent(file))
+            }
+            let isCachedAfter = await models.isSpeechModelCached(id: modelId)
+            XCTAssertTrue(isCachedAfter)
+
+            try await models.removeSpeech(id: modelId)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: modelDir.path))
+            let isCachedAfterRemove = await models.isSpeechModelCached(id: modelId)
+            XCTAssertFalse(isCachedAfterRemove)
+        }
     }
 
     func testDownloadSpeechInstantForAppleSpeech() async throws {

@@ -156,7 +156,7 @@ final class CursorContextCaptureTests: XCTestCase {
         for model in ["qwen-asr-0.6b", "qwen-asr-1.7b", "apple-speech"] {
             XCTAssertTrue(ASRContextComposer.supportsCursorContext(model))
         }
-        for model in ["whisper-large-v3-turbo", "sensevoice-small", "unknown-qwen-asr"] {
+        for model in ["cohere-transcribe-2-nano", "cohere-transcribe-2-2b", "whisper-large-v3-turbo", "sensevoice-small", "unknown-qwen-asr"] {
             XCTAssertFalse(ASRContextComposer.supportsCursorContext(model))
         }
     }
@@ -202,6 +202,16 @@ final class CursorContextCaptureTests: XCTestCase {
         ))
         XCTAssertNil(ASRContextComposer.composeForModel(
             speechModel: "sensevoice-small",
+            developerContextEnabled: true,
+            cursorSnapshot: snapshot
+        ))
+        XCTAssertNil(ASRContextComposer.composeForModel(
+            speechModel: "cohere-transcribe-2-nano",
+            developerContextEnabled: true,
+            cursorSnapshot: snapshot
+        ))
+        XCTAssertNil(ASRContextComposer.composeForModel(
+            speechModel: "cohere-transcribe-2-2b",
             developerContextEnabled: true,
             cursorSnapshot: snapshot
         ))

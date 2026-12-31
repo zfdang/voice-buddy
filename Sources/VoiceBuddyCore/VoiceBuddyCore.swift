@@ -198,6 +198,8 @@ public struct Preferences: Codable, Equatable {
         let rawSpeech = try container.decodeIfPresent(String.self, forKey: .speechModel) ?? "qwen-asr-0.6b"
         if rawSpeech.contains("apple") {
             speechModel = "apple-speech"
+        } else if rawSpeech.contains("cohere") {
+            speechModel = rawSpeech.contains("2b") ? "cohere-transcribe-2-2b" : "cohere-transcribe-2-nano"
         } else if rawSpeech.contains("sensevoice") {
             speechModel = "sensevoice-small"
         } else if rawSpeech.contains("whisper") {

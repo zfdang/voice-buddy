@@ -230,6 +230,14 @@ extension PipelineTests {
         let jsonApple = #"{"speechModel": "apple-speech"}"#.data(using: .utf8)!
         let prefsApple = try JSONDecoder().decode(Preferences.self, from: jsonApple)
         XCTAssertEqual(prefsApple.speechModel, "apple-speech")
+
+        let jsonCohereNano = #"{"speechModel": "cohere-transcribe-2-nano"}"#.data(using: .utf8)!
+        let prefsCohereNano = try JSONDecoder().decode(Preferences.self, from: jsonCohereNano)
+        XCTAssertEqual(prefsCohereNano.speechModel, "cohere-transcribe-2-nano")
+
+        let jsonCohere2B = #"{"speechModel": "cohere-transcribe-2-2b"}"#.data(using: .utf8)!
+        let prefsCohere2B = try JSONDecoder().decode(Preferences.self, from: jsonCohere2B)
+        XCTAssertEqual(prefsCohere2B.speechModel, "cohere-transcribe-2-2b")
     }
     func testGestureReset() {
         var gesture = HotkeyGesture()

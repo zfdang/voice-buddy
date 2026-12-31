@@ -1,3 +1,5 @@
+import AudioCommon
+import CohereTranscribeASR
 import Foundation
 import Qwen3ASR
 import SpeechVAD
@@ -56,6 +58,40 @@ public struct SpeechModelSpec: Identifiable, Hashable, Sendable {
             bestForEn: "Formal speeches, code dictation, academic and technical terms",
             description: "高精旗舰 · 适合长句、专业学术与编程术语，多语种更严谨细腻",
             descriptionEn: "Flagship precision · Highly accurate for long sentences, technical terms, and multilingual speech"
+        ),
+        SpeechModelSpec(
+            id: "cohere-transcribe-2-nano",
+            name: "Cohere Transcribe 2 Nano",
+            size: "~510 MB",
+            quantization: "MLX 8-bit",
+            latency: "100~250ms",
+            speedRating: 5,
+            languagesZh: "14 语种自动识别（中、英、日、韩及主流欧语）",
+            languagesEn: "14 Languages Auto-Detect (ZH, EN, JA, KO & European)",
+            accuracyScore: "98 分 · 轻量多语与原生去口癖",
+            accuracyScoreEn: "98 / 100 · Lightweight Multilingual & Clean Mode",
+            memoryUsage: "约 1.2 GB 统一内存",
+            bestForZh: "英文/欧语、中英混说、自动语种识别，且内置原生去口癖干净输出",
+            bestForEn: "English/European, code-switching, auto language detection & built-in clean mode",
+            description: "轻量多语 · 450M 参数支持 14 语种自动识别与原生去口癖，速度快、体积小",
+            descriptionEn: "Lightweight multilingual · 450M params, 14 languages auto-detect & built-in clean transcript mode"
+        ),
+        SpeechModelSpec(
+            id: "cohere-transcribe-2-2b",
+            name: "Cohere Transcribe 2 (2B)",
+            size: "~2.2 GB",
+            quantization: "MLX 8-bit",
+            latency: "300~700ms",
+            speedRating: 3,
+            languagesZh: "14 语种自动识别（中、英、日、韩及主流欧语）",
+            languagesEn: "14 Languages Auto-Detect (ZH, EN, JA, KO & European)",
+            accuracyScore: "99 分 · 多语种与远场抗噪旗舰",
+            accuracyScoreEn: "99 / 100 · Flagship Multilingual & Far-Field ASR",
+            memoryUsage: "约 2.6 GB 统一内存",
+            bestForZh: "高精英文/欧语/多语混说、远场或嘈杂环境听写与原生干净输出",
+            bestForEn: "High-accuracy English/European/mixed speech, far-field audio & clean output",
+            description: "多语旗舰 · 2B 参数开源高精度榜首，支持 14 语种自动识别与原生去口癖",
+            descriptionEn: "Multilingual flagship · 2B params top open-weight ASR, 14 languages auto-detect & clean mode"
         ),
         SpeechModelSpec(
             id: "whisper-large-v3-turbo",
@@ -156,7 +192,10 @@ public struct TextModelSpec: Identifiable, Hashable, Sendable {
 }
 
 actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
+    private static let cohereV2AdditionalFiles = ["tokenizer.json", "tokenizer_config.json", "processor_config.json"]
+
     private var asr: Qwen3ASRModel?
+    private var cohere: CohereTranscribeV2Model?
     private var whisper: WhisperASRModel?
     private var senseVoice: SenseVoiceASRModel?
     private var appleSpeech: AppleSpeechEngine?
@@ -170,7 +209,15 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         self.root = root
     }
     private func directory(_ name: String) -> URL { root.appendingPathComponent(name, isDirectory: true) }
+    private func cohereHFModelId(_ id: String) -> String {
+        id.contains("2b")
+            ? "aufklarer/Cohere-Transcribe-2-2B-MLX-8bit"
+            : "aufklarer/Cohere-Transcribe-2-Nano-MLX-8bit"
+    }
     private func speechDirectory(_ id: String) -> URL {
+        if id.contains("cohere") {
+            return directory(id.contains("2b") ? "cohere-transcribe-2-2b" : "cohere-transcribe-2-nano")
+        }
         if id.contains("sensevoice") {
             return directory("sensevoice-small")
         }
@@ -188,6 +235,9 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         let dir = speechDirectory(id)
         let vadDir = directory("silero-vad")
         let vadCached = hasSafetensors(in: vadDir)
+        if id.contains("cohere") {
+            return hasCohereV2Bundle(in: dir) && vadCached
+        }
         if id.contains("sensevoice") {
             return SenseVoiceASRModel.hasCompleteBundle(in: dir) && vadCached
         }
@@ -195,6 +245,28 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
             return hasWhisperBundle(in: dir) && vadCached
         }
         return hasSafetensors(in: dir) && vadCached
+    }
+
+    private func hasCohereV2Bundle(in dir: URL) -> Bool {
+        let required = ["config.json", "processor_config.json", "tokenizer.json", "tokenizer_config.json"]
+        let fm = FileManager.default
+        for file in required {
+            let path = dir.appendingPathComponent(file).path
+            guard fm.fileExists(atPath: path),
+                  let attrs = try? fm.attributesOfItem(atPath: path),
+                  let size = attrs[.size] as? NSNumber,
+                  size.int64Value > 0 else {
+                return false
+            }
+        }
+        guard let files = try? fm.contentsOfDirectory(atPath: dir.path) else { return false }
+        return files.contains { file in
+            guard file.hasPrefix("model") && file.hasSuffix(".safetensors") else { return false }
+            let path = dir.appendingPathComponent(file).path
+            guard let attrs = try? fm.attributesOfItem(atPath: path),
+                  let size = attrs[.size] as? NSNumber else { return false }
+            return size.int64Value > 0
+        }
     }
 
     private func hasWhisperBundle(in dir: URL) -> Bool {
@@ -266,15 +338,37 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         if id == "apple-speech" {
             if appleSpeech == nil || selectedID != id {
                 asr = nil
+                cohere = nil
                 whisper = nil
                 senseVoice = nil
                 appleSpeech = AppleSpeechEngine()
                 selectedID = id
             }
             progress(0.9, "Apple Speech ready")
+        } else if id.contains("cohere") {
+            if cohere == nil || selectedID != id {
+                asr = nil
+                whisper = nil
+                senseVoice = nil
+                appleSpeech = nil
+                let hfModelId = cohereHFModelId(id)
+                let dir = speechDirectory(id)
+                try await HuggingFaceDownloader.downloadWeights(
+                    modelId: hfModelId,
+                    to: dir,
+                    additionalFiles: Self.cohereV2AdditionalFiles,
+                    offlineMode: isCached,
+                    progressHandler: { value in progress(value * 0.85, "Downloading \(hfModelId)…") }
+                )
+                progress(0.85, "Loading Cohere Transcribe 2…")
+                cohere = try await CohereTranscribeV2Model.fromDirectory(dir)
+                progress(0.9, "Cohere Transcribe 2 ready")
+                selectedID = id
+            }
         } else if id.contains("sensevoice") {
             if senseVoice == nil || selectedID != id {
                 asr = nil
+                cohere = nil
                 whisper = nil
                 appleSpeech = nil
                 senseVoice = try await SenseVoiceASRModel.fromPretrained(
@@ -287,6 +381,7 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         } else if id.contains("whisper") {
             if whisper == nil || selectedID != id {
                 asr = nil
+                cohere = nil
                 senseVoice = nil
                 appleSpeech = nil
                 whisper = try await WhisperASRModel.fromPretrained(
@@ -299,6 +394,7 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         } else {
             let hfModelId = id.contains("1.7") ? "mlx-community/Qwen3-ASR-1.7B-8bit" : "mlx-community/Qwen3-ASR-0.6B-8bit"
             if asr == nil || selectedID != id {
+                cohere = nil
                 whisper = nil
                 senseVoice = nil
                 appleSpeech = nil
@@ -343,7 +439,16 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
             return
         }
         let isCached = isSpeechModelCached(id: id)
-        if id.contains("sensevoice") {
+        if id.contains("cohere") {
+            let hfModelId = cohereHFModelId(id)
+            try await HuggingFaceDownloader.downloadWeights(
+                modelId: hfModelId,
+                to: speechDirectory(id),
+                additionalFiles: Self.cohereV2AdditionalFiles,
+                offlineMode: isCached,
+                progressHandler: { value in progress(value * 0.9, "Downloading \(hfModelId)…") }
+            )
+        } else if id.contains("sensevoice") {
             _ = try await SenseVoiceASRModel.fromPretrained(
                 cacheDir: speechDirectory(id),
                 offlineMode: isCached,
@@ -479,6 +584,7 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
         }
         if selectedID == id {
             asr = nil
+            cohere = nil
             whisper = nil
             senseVoice = nil
             appleSpeech = nil
@@ -637,6 +743,11 @@ actor LocalModels: TranscriptionEngine, SpeechDetector, TextRefinementEngine {
                 language: language,
                 contextualStrings: contextualStrings
             )
+        }
+        if selectedID.contains("cohere") {
+            guard let cohere else { throw VoiceBuddyError.modelUnavailable("Cohere Transcribe 2") }
+            let cohereLang = language == "auto" ? nil : language
+            return cohere.transcribe(audio: samples, sampleRate: 16000, language: cohereLang, mode: .clean)
         }
         if selectedID.contains("sensevoice") {
             guard let senseVoice else { throw VoiceBuddyError.modelUnavailable("SenseVoice") }
