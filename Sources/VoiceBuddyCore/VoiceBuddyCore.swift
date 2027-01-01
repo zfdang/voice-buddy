@@ -172,6 +172,18 @@ public struct RefinementPrompts {
     }
 }
 
+public struct OverlayPreferences: Codable, Equatable {
+    public enum Position: String, Codable { case left, center, right }
+    public enum Appearance: String, Codable { case system, light, dark }
+
+    public var position: Position = .center
+    public var appearance: Appearance = .system
+    public var fontSize = 16
+    public var bottomInset = 12
+
+    public init() {}
+}
+
 public struct Preferences: Codable, Equatable {
     public var interfaceLanguage = "system"
     public var speechLanguage = "auto"
@@ -180,6 +192,7 @@ public struct Preferences: Codable, Equatable {
     public var textModel = "qwen35-text-0.8b-int5"
     public var refinement: Refinement = .light
     public var developerContextEnabled = true
+    public var overlay = OverlayPreferences()
     public var cursorContextEnabled = false
     public var holdToTalk: Bool? = nil // nil preserves older settings and defaults to hold
     public var useFnKey = false
@@ -213,6 +226,7 @@ public struct Preferences: Codable, Equatable {
         textModel = try container.decodeIfPresent(String.self, forKey: .textModel) ?? "qwen35-text-0.8b-int5"
         refinement = try container.decodeIfPresent(Refinement.self, forKey: .refinement) ?? .light
         developerContextEnabled = try container.decodeIfPresent(Bool.self, forKey: .developerContextEnabled) ?? true
+        overlay = (try? container.decode(OverlayPreferences.self, forKey: .overlay)) ?? OverlayPreferences()
         cursorContextEnabled = try container.decodeIfPresent(Bool.self, forKey: .cursorContextEnabled) ?? false
         holdToTalk = try container.decodeIfPresent(Bool.self, forKey: .holdToTalk)
         useFnKey = try container.decodeIfPresent(Bool.self, forKey: .useFnKey) ?? false

@@ -158,7 +158,7 @@ h1 .underline {
 
 /* Lock aspect ratio & replace heavy alpha drop-shadow filter with stable GPU shadow to prevent refresh flicker */
 .hero-hud-shot {
-  aspect-ratio: 500 / 227;
+  aspect-ratio: 394 / 108;
 }
 .hero-hud-shot img {
   box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.22);

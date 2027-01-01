@@ -115,11 +115,6 @@ final class AppState: ObservableObject {
         set { hud.liveTranscript = newValue }
     }
 
-    var liveTranscriptState: LiveTranscriptState {
-        get { hud.liveTranscriptState }
-        set { hud.liveTranscriptState = newValue }
-    }
-
     var models: LocalModels { modelCatalog.models }
     var asrReady: Bool {
         get { modelCatalog.asrReady }

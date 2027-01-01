@@ -18,7 +18,6 @@ final class DictationSessionCoordinator {
     }
     private let recorder = Recorder()
     private let overlay = Overlay()
-    private let tracker = TranscriptStreamTracker()
 
     private(set) var insertFailure = ""
     private var targetPID: pid_t = 0
@@ -325,11 +324,6 @@ final class DictationSessionCoordinator {
 
     private func startLiveStreaming() {
         liveTask?.cancel()
-        tracker.reset()
-        tracker.onUpdate = { [weak self] state in
-            self?.hud.liveTranscriptState = state
-        }
-        hud.liveTranscriptState.clear()
         hud.liveTranscript = ""
         let lang = preferencesStore.preferences.speechLanguage
         let logSession = diagnosticSession
@@ -352,7 +346,6 @@ final class DictationSessionCoordinator {
                         await MainActor.run {
                             if self.hud.recording {
                                 self.hud.liveTranscript = trimmed
-                                self.hud.liveTranscriptState = self.tracker.update(rawText: trimmed)
                             }
                         }
                     }
@@ -377,8 +370,6 @@ final class DictationSessionCoordinator {
         cursorContextTask?.cancel()
         cursorContextTask = nil
         hud.liveTranscript = ""
-        hud.liveTranscriptState.clear()
-        tracker.reset()
         clearEscMonitor()
         transcriptionGeneration = UUID()
         gesture.reset()
@@ -489,7 +480,7 @@ final class DictationSessionCoordinator {
             cursorContextTask?.cancel()
             cursorContextTask = nil
             setBusy(false)
-            hud.liveTranscriptState.clear()
+            hud.liveTranscript = ""
             hud.status = preferencesStore.t("No audio was captured. Check your microphone and try again.")
             DiagnosticLog.shared.record("recording.empty id=\(logSession)")
             overlay.showStatus(hud: hud, preferencesStore: preferencesStore)
@@ -554,7 +545,7 @@ final class DictationSessionCoordinator {
                     overlay.flyAndDismiss(to: targetPt) { [weak self] in
                         guard let self else { return }
                         guard self.transcriptionGeneration == id, !self.hud.recording else { return }
-                        self.hud.liveTranscriptState.clear()
+                        self.hud.liveTranscript = ""
                         if self.insertIfSafe(output.result, targetPID: boundPID, targetAppName: boundAppName, targetElement: boundElement, sessionID: id) {
                             self.hud.status = self.preferencesStore.t("Preparing to paste…")
                         } else {
@@ -567,7 +558,7 @@ final class DictationSessionCoordinator {
                     DiagnosticLog.shared.record("result.copy_only id=\(logSession)")
                     guard transcriptionGeneration == id, !hud.recording else { return }
                     overlay.hide()
-                    hud.liveTranscriptState.clear()
+                    hud.liveTranscript = ""
                     copyResult()
                     hud.status = preferencesStore.t("Content copied to clipboard. Press ⌘V to paste.")
                     overlay.showStatus(hud: hud, preferencesStore: preferencesStore)
@@ -577,7 +568,7 @@ final class DictationSessionCoordinator {
                 DiagnosticLog.shared.record("transcription.failed id=\(logSession) error_type=\(String(describing: type(of: error))) code=\((error as NSError).code) error=\(errDesc)")
                 guard transcriptionGeneration == id else { return }
                 if !hud.recording {
-                    hud.liveTranscriptState.clear()
+                    hud.liveTranscript = ""
                 }
                 setBusy(false)
                 if let failure = error as? RefinementFailure {
@@ -590,7 +581,7 @@ final class DictationSessionCoordinator {
                         overlay.flyAndDismiss(to: targetPt) { [weak self] in
                             guard let self else { return }
                             guard self.transcriptionGeneration == id, !self.hud.recording else { return }
-                            self.hud.liveTranscriptState.clear()
+                            self.hud.liveTranscript = ""
                             if self.insertIfSafe(failure.original, targetPID: boundPID, targetAppName: boundAppName, targetElement: boundElement, sessionID: id) {
                                 self.hud.status = self.preferencesStore.t("Refinement unavailable; inserted original text.")
                             } else {
