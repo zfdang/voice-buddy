@@ -14,7 +14,7 @@ final class AppState: ObservableObject {
     let permissionsStore = PermissionsStore()
     private(set) var modelCatalog: ModelCatalogStore!
     private(set) var dictation: DictationSessionCoordinator!
-    let updater = UpdaterViewModel()
+    let updater: UpdaterViewModel
 
     @Published var selectedTab: AppTab = .general
     @Published var result = ""
@@ -37,6 +37,7 @@ final class AppState: ObservableObject {
     ) {
         let prefsStore = PreferencesStore(defaults: defaults, defaultsKey: defaultsKey)
         self.preferencesStore = prefsStore
+        self.updater = UpdaterViewModel(defaults: defaults)
 
         self.modelCatalog = ModelCatalogStore(
             models: models,

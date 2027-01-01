@@ -35,6 +35,7 @@ final class VoiceBuddyAppDelegate: NSObject, NSApplicationDelegate, NSWindowDele
         configureApplicationMenu()
         installApplicationKeyboardShortcuts()
         appState.setupMenuBar()
+        appState.updater.scheduleNotifications()
         setupWorkspaceObservers()
     }
 

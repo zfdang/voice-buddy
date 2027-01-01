@@ -81,7 +81,7 @@ jobs:
         run: python3 scripts/restore-git-mtimes.py --marker-file .build/.cached-git-sha
 
       - name: Run release script unit tests
-        run: python3 -m unittest -v scripts/test_generate_release_notes.py
+        run: python3 -m unittest -v scripts/test_generate_release_notes.py scripts/test_generate_update_history.py
 
       - name: Run unit tests
         run: swift test -j "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"

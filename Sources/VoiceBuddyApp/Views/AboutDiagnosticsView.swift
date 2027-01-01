@@ -3,8 +3,10 @@ import SwiftUI
 
 struct AboutDiagnosticsView: View {
     var preferencesStore: PreferencesStore
-    let onCheckForUpdates: () -> Void
+    @ObservedObject var updater: UpdaterViewModel
+    let isBusy: Bool
 
+    @Environment(\.appearsActive) private var appearsActive
     @State private var diagnosticsError = false
 
     private func t(_ key: String) -> String { preferencesStore.t(key) }
@@ -15,6 +17,17 @@ struct AboutDiagnosticsView: View {
 
     private var appBuild: String {
         Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+    }
+
+    private var updateStatus: String {
+        let label = preferencesStore.label
+        switch updater.status {
+        case .idle: return label("Not checked yet", "尚未检查更新")
+        case .checking: return label("Checking for updates…", "正在检查更新…")
+        case .current: return label("You're up to date", "已是最新版本")
+        case .unavailable: return label("Unable to check. Try again later.", "暂时无法检查更新，请稍后重试。")
+        case .available(let version): return "v\(appVersion) → v\(version)"
+        }
     }
 
     var body: some View {
@@ -46,19 +59,34 @@ struct AboutDiagnosticsView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 Text(t("Software Update")).font(.headline)
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(t("Keep Voice Buddy up to date"))
-                            .font(.subheadline.bold())
-                        Text(t("Check for new versions, enhancements, and fixes."))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    Toggle(preferencesStore.label("Notify me about new versions", "有新版本时提醒我"),
+                           isOn: $updater.receiveNotifications)
+                        .toggleStyle(.switch)
+                    Text(preferencesStore.label(
+                        "Check at launch and daily. Downloads and installation require your confirmation.",
+                        "开启后，启动时及每隔 24 小时检查一次。下载和安装都需要你手动确认。"
+                    ))
+                    .font(.caption).foregroundStyle(.secondary)
+                    Divider()
+                    HStack {
+                        Text(updateStatus).font(.subheadline.bold())
+                        Spacer()
+                        Button(t("Check for Updates…")) { updater.checkForUpdates() }
+                            .disabled(updater.status == .checking)
                     }
-                    Spacer()
-                    Button(t("Check for Updates…")) {
-                        onCheckForUpdates()
+                    if case .available(let version) = updater.status {
+                        Button(preferencesStore.label("Update to v", "更新至 v") + version + "…") {
+                            updater.requestInstallation()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!updater.canCheckForUpdates || isBusy)
+                        ReleaseHistoryView(installed: appVersion, target: version, preferencesStore: preferencesStore)
+                            .id(version)
+                            .onChange(of: appearsActive, initial: true) { _, active in
+                                if active { updater.markSeen(version) }
+                            }
                     }
-                    .buttonStyle(.borderedProminent)
                 }
                 .padding(14)
                 .background(Color(NSColor.controlBackgroundColor))

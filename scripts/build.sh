@@ -272,7 +272,11 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" <<PLIST
     <key>SUFeedURL</key>
     <string>https://myvoicebuddy.com/appcast.xml</string>
     <key>SUEnableAutomaticChecks</key>
-    <true/>
+    <false/>
+    <key>SUAllowsAutomaticUpdates</key>
+    <false/>
+    <key>SUAutomaticallyUpdate</key>
+    <false/>
     <key>SUPublicEDKey</key>
     <string>${SPARKLE_PUBLIC_EDKEY:-DFo0eXPztCxiR8+rSEIV/Odz4I9eT8p1UcjFSUaAqoo=}</string>
 </dict>

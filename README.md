@@ -154,12 +154,14 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 ---
 
-## 🔄 自动更新 (Sparkle)
+## 🔄 版本提醒与手动更新
 
-Voice Buddy 集成了 Sparkle 框架以支持无缝静默更新检测：
-- 官方统一升级订阅源：`https://myvoicebuddy.com/appcast.xml`
-- 更新安装包通过官网镜像（`https://myvoicebuddy.com/downloads/`）直链下载，稳定快速完成校验与更新。
-- 可在「关于」面板中随时手动点击「检查更新」。
+Voice Buddy 默认在启动时及运行期间每隔 24 小时检查一次新版本。菜单栏图标旁的小圆点表示有新版本，后台不会下载或安装更新包。
+
+- 打开「设置 → 关于」查看当前版本到可用版本之间的每次正式发布，按时间倒序阅读功能变化和修复说明。点击版本号可打开对应的 GitHub 发布页。
+- 点击「更新至…」并在 Sparkle 窗口中确认后才会下载安装包。校验签名后，选择「安装并重新启动」完成更新。
+- 关闭「有新版本时提醒我」即可停止定期检查，仍可随时点击「检查更新」。
+- [更新源](https://myvoicebuddy.com/appcast.xml) 提供版本和安装包签名。[版本记录](https://myvoicebuddy.com/updates.json) 仅用于展示，加载失败时仍可查看 GitHub 改动并手动更新。
 
 ---
 
