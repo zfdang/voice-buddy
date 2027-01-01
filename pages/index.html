@@ -128,7 +128,7 @@
             <span>MLX · Metal GPU · ANE</span>
           </div>
           <div class="ai-pipeline-steps">
-            <span class="ai-node">🎙️ 端侧声学模型 <small class="text-neutral-400 font-mono">(Qwen3-ASR / Whisper / SenseVoice)</small></span>
+            <span class="ai-node">🎙️ 端侧声学模型 <small class="text-neutral-400 font-mono">(5 类引擎 · 7 个选项)</small></span>
             <span class="ai-arrow">→</span>
             <span class="ai-node ai-node-highlight">🧠 本地 Qwen 大模型润色 <small class="font-mono">(5 档智能规整)</small></span>
             <span class="ai-arrow">→</span>
@@ -236,7 +236,7 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔥</div>
         <h3 class="text-xl font-bold">零录音留存</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          本地模型（Qwen3-ASR / Whisper / SenseVoice）音频流全程仅在内存中推理，处理完毕立即释放；仅使用系统原生 Apple Speech 时会短暂写入系统临时 WAV 并在识别后即刻删除，绝不保留历史录音。
+          本地模型（Qwen3-ASR / Cohere Transcribe 2 / Whisper / SenseVoice）音频流全程仅在内存中推理，处理完毕立即释放；仅使用系统原生 Apple Speech 时会短暂写入系统临时 WAV 并在识别后即刻删除，绝不保留历史录音。
         </p>
       </div>
 
@@ -299,7 +299,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-neutral-200 text-neutral-700">原始语音识别</span>
-              <span class="text-xs font-mono text-neutral-500">Qwen3-ASR / Whisper Turbo / SenseVoice</span>
+              <span class="text-xs font-mono text-neutral-500">示例 · 识别结果因引擎而异</span>
             </div>
             <blockquote id="rawTranscriptBox" class="text-base sm:text-lg text-neutral-600 leading-relaxed italic">
               “呃李经理那个关于下周排期计划我们下午两点开个短会过一下然后测试同学记得把用例准备好就这样”
@@ -385,16 +385,16 @@
           <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">03 / 本地端侧模型</div>
           <h2 class="text-3xl sm:text-4xl font-black tracking-tight">多模型自由切换，适配多样算力与语言场景。</h2>
           <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-            针对不同 Mac 配置与语种偏好，内置 5 大主流端侧声学模型。
+            主分支提供 5 类引擎、7 个识别选项。两款 Cohere 模型均在 v1.10.0 之后加入。
           </p>
         </div>
 
         <!-- 分类筛选按钮 -->
         <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold" role="group" aria-label="模型分类筛选">
-          <button type="button" data-mfilter="all" aria-pressed="true" class="model-filter px-3.5 py-2 rounded-xl bg-ink text-white transition">全部引擎 (5)</button>
+          <button type="button" data-mfilter="all" aria-pressed="true" class="model-filter px-3.5 py-2 rounded-xl bg-ink text-white transition">全部选项 (7)</button>
           <button type="button" data-mfilter="fast" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">⚡ 8GB/16GB 极速首选</button>
           <button type="button" data-mfilter="code" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">💻 程序员中英混说 (0.6B / 1.7B)</button>
-          <button type="button" data-mfilter="multi" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">🌍 90+ 跨国多语种</button>
+          <button type="button" data-mfilter="multi" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">🌍 多语种听写</button>
         </div>
       </div>
 
@@ -473,7 +473,41 @@
           </ul>
         </div>
 
-        <!-- 5. Apple Speech -->
+        <!-- 5. Cohere Transcribe 2 Nano -->
+        <div data-mtags="all fast multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold">Cohere Transcribe 2 Nano</h3>
+              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · ~510 MB · 约 1.2 GB 统一内存</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 100~250ms</span>
+          </div>
+          <p class="text-sm font-semibold text-neutral-800">日常多语听写和中英混说，优先考虑下载体积和响应速度时可选 Nano。</p>
+          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
+            <li>450M 参数，下载量约为 2B 版的四分之一</li>
+            <li>自动识别 14 种语言，包括中、英、日、韩及多种欧洲语言</li>
+            <li>识别时使用 Clean 模式，即使原文直出也可能去掉口癖</li>
+          </ul>
+        </div>
+
+        <!-- 6. Cohere Transcribe 2 (2B) -->
+        <div data-mtags="all multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold">Cohere Transcribe 2 (2B)</h3>
+              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · ~2.2 GB · 约 2.6 GB 统一内存</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 300~700ms</span>
+          </div>
+          <p class="text-sm font-semibold text-neutral-800">在嘈杂环境中听写，或离麦克风较远时，可优先试用 2B。</p>
+          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
+            <li>适合英语、欧洲语言和多语混说</li>
+            <li>自动识别 14 种语言，包括中、英、日、韩及多种欧洲语言</li>
+            <li>识别时使用 Clean 模式，即使原文直出也可能去掉口癖</li>
+          </ul>
+        </div>
+
+        <!-- 7. Apple Speech -->
         <div data-mtags="all fast" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -490,6 +524,8 @@
           </ul>
         </div>
       </div>
+
+      <p class="text-sm text-neutral-600 leading-relaxed">在 v1.10.0 之后的主分支中，Qwen3-ASR 和 Apple Speech 还可使用「光标上下文采集」。此功能默认关闭。开启后，应用会在本机读取光标附近的文字或部分窗口中的可见标签，帮助识别专有名词。密码框会被跳过。</p>
 
       <div class="p-5 rounded-2xl bg-cream border border-black/10 text-xs sm:text-sm text-neutral-700 flex items-center gap-3">
         <span class="text-xl">🧠</span>
