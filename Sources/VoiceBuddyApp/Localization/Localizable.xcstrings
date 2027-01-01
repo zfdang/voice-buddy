@@ -1005,6 +1005,23 @@
         }
       }
     },
+    "Dictating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictating"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在听写"
+          }
+        }
+      }
+    },
     "Dictation Shortcut": {
       "extractionState": "manual",
       "localizations": {

@@ -179,7 +179,7 @@ private struct OverlayView: View {
             hud: hud,
             fontSize: CGFloat(preferencesStore.preferences.overlay.fontSize),
             mascot: AppState.appMascotColorIcon,
-            listening: preferencesStore.label("Dictating", "正在听写"),
+            listening: preferencesStore.t("Dictating"),
             placeholder: preferencesStore.t("Listening…")
         )
         .scaleEffect(animModel.flyScale)
