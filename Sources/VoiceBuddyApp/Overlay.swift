@@ -206,7 +206,6 @@ struct DictationCard: View {
     let listening: String
     let placeholder: String
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var accent: Color {
         scheme == .dark ? Color(red: 0.49, green: 0.90, blue: 0.75)
@@ -268,7 +267,6 @@ struct DictationCard: View {
         .fixedSize(horizontal: false, vertical: true)
         .background(scheme == .dark ? Color(white: 0.13).opacity(0.97) : Color.white.opacity(0.97), in: shape)
         .overlay(shape.strokeBorder(.primary.opacity(0.10), lineWidth: 1))
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: hud.liveTranscript)
     }
 }
 
