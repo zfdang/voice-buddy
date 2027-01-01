@@ -41,6 +41,8 @@ flowchart TD
 - **发布与部署自动化**：
   - 手动触发 `release.yml`（通过 Actions 页面输入 tag 或推送 `v*` tag），运行编译打包、Apple 代码签名、公证及 Sparkle 密钥验签，并将最新 `appcast.xml` 提交回 `main`。
   - 发布完成后自动触发 `deploy-pages.yml`（通过 `scripts/prepare-pages-update-feeds.sh` 与 `scripts/verify-pages-update-feeds.py`），将最新产物、`appcast.xml` 与 `latest.json` 同步到 GitHub Pages 产物并部署到 `myvoicebuddy.com`。
+  - 部署时，`scripts/generate-update-history.py` 从 GitHub 全部正式发布生成 `updates.json`，供「关于」页显示跨版本记录。此文件不参与版本选择或验签，生成失败时仍可发布安装包。
+  - 在 `scripts/update-highlights.json` 中以 PR 编号（如 `"#80"`）配置一对英文、中文说明，或以版本号（如 `"v1.11.0"`）配置多对说明覆盖整个版本。未配置时显示发布说明中的原文条目。
 
 ---
 
@@ -54,4 +56,4 @@ flowchart TD
    - 所有的新增功能、Bug 修复、工作流调整或文档更改，**必须**首先在独立的特性分支（如 `feat/...`、`fix/...`、`docs/...`、`chore/...`）上进行。
    - 必须通过 GitHub Pull Request 提交变更，由仓库所有者（用户）审查确认后再行合入主分支。
 3. **保护 Sparkle 升级描述源 (`appcast.xml`) 完整性**：
-   - `appcast.xml` 是用户客户端检查并自动升级的唯一凭证，任何版本更新必须确保 `sparkle:version`、`length` 和 EdDSA 签名的准确性。
+   - `appcast.xml` 是用户客户端检查版本并手动升级的唯一凭证，任何版本更新必须确保 `sparkle:version`、`length` 和 EdDSA 签名的准确性。

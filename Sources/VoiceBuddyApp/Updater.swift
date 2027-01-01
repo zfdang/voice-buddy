@@ -3,7 +3,28 @@ import Sparkle
 
 @MainActor
 final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @preconcurrency SPUStandardUserDriverDelegate {
-    @Published var canCheckForUpdates = false
+    enum Status: Equatable {
+        case idle, checking, current, unavailable
+        case available(String)
+    }
+
+    @Published private(set) var status: Status = .idle
+    @Published private(set) var canCheckForUpdates = false
+    @Published private(set) var unseenVersion: String?
+    @Published var receiveNotifications: Bool {
+        didSet {
+            defaults.set(receiveNotifications, forKey: Self.notificationKey)
+            unseenVersion = nil
+            scheduleNotifications()
+        }
+    }
+
+    private static let notificationKey = "VoiceBuddy.updateNotifications"
+    private static let seenKey = "VoiceBuddy.lastSeenUpdate"
+    private let defaults: UserDefaults
+    private var notificationTask: Task<Void, Never>?
+    private var started = false
+    private var backgroundProbe = false
     private var updaterController: SPUStandardUpdaterController?
     private var updateScreenFrame: NSRect?
     private var showingModalAlert = false
@@ -12,10 +33,12 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
 
     var updaterInstance: SPUUpdater? { updaterController?.updater }
 
-    override init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        receiveNotifications = defaults.object(forKey: Self.notificationKey) as? Bool ?? true
         super.init()
         let controller = SPUStandardUpdaterController(
-            startingUpdater: true,
+            startingUpdater: false,
             updaterDelegate: self,
             userDriverDelegate: self
         )
@@ -32,6 +55,7 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
     }
 
     deinit {
+        notificationTask?.cancel()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -74,7 +98,82 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
         }
     }
 
-    func checkForUpdates() {
+    func scheduleNotifications() {
+        notificationTask?.cancel()
+        guard receiveNotifications else { return }
+        notificationTask = Task { [weak self] in
+            while !Task.isCancelled {
+                self?.checkForUpdates(background: true)
+                do { try await Task.sleep(for: .seconds(86_400)) } catch { return }
+            }
+        }
+    }
+
+    func markSeen(_ version: String) {
+        guard status == .available(version) else { return }
+        defaults.set(version, forKey: Self.seenKey)
+        unseenVersion = nil
+    }
+
+    func checkForUpdates(background: Bool = false) {
+        guard let updater = updaterInstance, !updater.sessionInProgress else { return }
+        guard !background || receiveNotifications else { return }
+        if !started {
+            // Override saved opt-ins from older builds before Sparkle starts its scheduler.
+            updater.automaticallyChecksForUpdates = false
+            updater.automaticallyDownloadsUpdates = false
+            do { try updater.start() } catch {
+                status = .unavailable
+                return
+            }
+            started = true
+        }
+        backgroundProbe = background
+        if !background || status == .idle {
+            unseenVersion = nil
+            status = .checking
+        }
+        updater.checkForUpdateInformation()
+    }
+
+    func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
+        // Only non-interactive probes and explicit user requests are permitted.
+        if updateCheck == .updatesInBackground { throw CancellationError() }
+    }
+
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
+        found(version: item.displayVersionString)
+    }
+
+    func found(version: String) {
+        guard !backgroundProbe || receiveNotifications else {
+            status = .idle
+            return
+        }
+        status = .available(version)
+        unseenVersion = receiveNotifications && defaults.string(forKey: Self.seenKey) != version ? version : nil
+    }
+
+    func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: Error) {
+        let error = error as NSError
+        unseenVersion = nil
+        if let raw = (error.userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)?.int32Value,
+           let reason = SPUNoUpdateFoundReason(rawValue: raw) {
+            status = (reason == .onLatestVersion || reason == .onNewerThanLatestVersion) ? .current : .unavailable
+        } else {
+            status = error.domain == SUSparkleErrorDomain && error.code == SUError.noUpdateError.rawValue
+                ? .current : .unavailable
+        }
+    }
+
+    func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+        backgroundProbe = false
+        if status == .checking { status = .unavailable }
+    }
+
+    // Only the About pane's explicit update button enters Sparkle's confirmation UI.
+    func requestInstallation() {
+        guard case .available = status, started, canCheckForUpdates else { return }
         let screen = NSApp.keyWindow?.screen
             ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
             ?? NSScreen.main

@@ -1,0 +1,29 @@
+{
+  "#81": ["The redesigned website shows live dictation in action.", "新版官网加入了实时听写演示。"],
+  "#80": ["The dictation window grows to three lines and scrolls as you speak. Adjust its position, appearance and font size in Settings. Standalone Fn is retired. Use your saved shortcut or ⌃⇧V.", "听写浮窗最多显示三行，之后向上滚动，可调整位置、外观和字号。单独按 Fn 不再启动听写，请改用已设的全局快捷键或默认的 ⌃⇧V。"],
+  "#79": ["Updated the speech recognition options and guidance for choosing an engine.", "更新语音识别选项和引擎选择指南。"],
+  "v1.11.0": [
+    ["Qwen3-ASR and Apple Speech can use nearby text to recognize names and terms. This is optional and skips password fields.", "可选用光标附近的文字帮助 Qwen3-ASR 和 Apple 语音识别辨认人名和术语。默认关闭，跳过密码框。"],
+    ["Cohere Transcribe 2 adds Nano and 2B options for local transcription in 14 languages.", "新增 Cohere Transcribe 2 的 Nano 和 2B 两种规格，可在本机转写 14 种语言。"]
+  ],
+  "v1.10.0": [["Numbers are normalized before text refinement. Revised prompts help preserve corrections made while speaking.", "润色前先规范数字格式，并改进提示词，让润色结果更好地保留说话时的自我纠正。"]],
+  "v1.9.0": [["The default dictation shortcut is now Control–Shift–V.", "默认听写快捷键改为 ⌃⇧V。"]],
+  "v1.8.2": [["Improved automatic microphone selection when audio devices change.", "音频设备变化时，自动选择麦克风更稳定。"]],
+  "v1.8.1": [["Fixed a crash when launching outside Applications.", "修复从「应用程序」以外的位置启动时可能崩溃的问题。"]],
+  "v1.8.0": [["Voice Buddy can select the active microphone based on its input signal.", "可根据输入信号自动选择正在使用的麦克风。"]],
+  "v1.7.0": [["Improved SenseVoice processing, speech detection and cancellation in Apple Speech. Release notes are grouped by category.", "改进 SenseVoice 处理、语音活动检测及 Apple 语音识别的取消操作。发布说明按类别整理。"]],
+  "v1.6.0": [["Settings are grouped in the sidebar for easier navigation.", "设置侧边栏按功能分组，方便查找。"]],
+  "v1.5.1": [["Fixed a stall when choosing Install and Relaunch from the menu bar app.", "修复点击「安装并重新启动」后应用可能无法退出的问题。"]],
+  "v1.5.0": [["Added developer vocabulary context for Qwen3-ASR.", "为 Qwen3-ASR 增加开发者术语上下文。"]],
+  "v1.4.2": [["Clarified build and release workflow names.", "统一构建与发布流程的命名。"]],
+  "v1.4.1": [["Added incremental build caching.", "增加增量构建缓存。"]],
+  "v1.4.0": [["Fixed hardened runtime signing and simplified website downloads.", "修复强化运行时签名问题，简化官网下载流程。"]],
+  "v1.3.0": [["Improved signing of prebuilt updates and consolidated the public repository.", "改进预构建更新包的签名流程，整合公开仓库。"]],
+  "v1.0.0": [["Kept recording across audio device changes and improved background player detection.", "切换音频设备时保持录音，改进后台播放器检测。"]],
+  "v0.1.6": [["Added local diagnostics, empty recording alerts and Fn support. Improved window placement on multiple displays.", "新增本地诊断、空录音提示和 Fn 支持，改进多显示器下的窗口位置。"]],
+  "v0.1.5": [["Added readiness checks and automatic loading. Improved text insertion in Chromium and Electron apps.", "新增就绪检查和自动加载，改进 Chromium 和 Electron 应用中的文字输入。"]],
+  "v0.1.3": [["Improved release packaging and verification.", "改进发布打包与检查流程。"]],
+  "v0.1.2": [["Fixed a keychain prompt that blocked release builds.", "解决钥匙串提示阻塞发布构建的问题。"]],
+  "v0.1.1": [["Added the Sparkle release workflow.", "接入 Sparkle 更新发布流程。"]],
+  "v0.1.0": [["Initial macOS dictation release with menu bar controls and text insertion.", "首个 macOS 听写版本，支持菜单栏操作和文字输入。"]]
+}

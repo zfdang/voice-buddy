@@ -19,6 +19,16 @@ private struct RecordingBannerView: View {
     }
 }
 
+private struct UpdateBadge: View {
+    @ObservedObject var updater: UpdaterViewModel
+
+    var body: some View {
+        if updater.unseenVersion != nil {
+            Circle().fill(Color.accentColor).frame(width: 8, height: 8).offset(x: 8, y: -2)
+        }
+    }
+}
+
 struct MainView: View {
     @EnvironmentObject var state: AppState
 
@@ -73,7 +83,8 @@ struct MainView: View {
                     case .about:
                         AboutDiagnosticsView(
                             preferencesStore: state.preferencesStore,
-                            onCheckForUpdates: { state.checkForUpdates() }
+                            updater: state.updater,
+                            isBusy: state.busy || state.hud.recording
                         )
                     }
                     Spacer()
@@ -139,6 +150,9 @@ struct MainView: View {
             VStack(spacing: 6) {
                 Image(systemName: tabSystemImage(tab))
                     .font(.system(size: 21, weight: .semibold))
+                    .overlay(alignment: .topTrailing) {
+                        if tab == .about { UpdateBadge(updater: state.updater) }
+                    }
                 Text(tabTitle(tab))
                     .font(.system(size: 13, weight: .semibold))
                     .multilineTextAlignment(.center)

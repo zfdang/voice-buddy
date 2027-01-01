@@ -1,8 +1,10 @@
 import AppKit
+import Combine
 
 @MainActor
 final class MenuBarController: NSObject, NSMenuDelegate {
     private nonisolated(unsafe) var statusItem: NSStatusItem?
+    private var updateBadge: AnyCancellable?
     private var statusMenu: NSMenu?
     private weak var appState: AppState?
 
@@ -37,7 +39,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             icon.isTemplate = true
             button.image = icon
             button.imagePosition = .imageOnly
-            button.toolTip = "Voice Buddy"
+            updateBadge = appState?.updater.$unseenVersion.sink { [weak button] version in
+                button?.imagePosition = version == nil ? .imageOnly : .imageLeading
+                button?.title = version == nil ? "" : "•"
+                button?.toolTip = version.map { "Voice Buddy · v" + $0 } ?? "Voice Buddy"
+            }
             button.target = self
             button.action = #selector(handleStatusItemClick(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -57,8 +63,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     private func showStatusMenu() {
-        guard let statusItem, let statusMenu else { return }
         rebuildMenu()
+        guard let statusItem, let statusMenu else { return }
         statusItem.menu = statusMenu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
@@ -75,7 +81,6 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         icon.isTemplate = true
         statusItem?.button?.image = icon
         statusItem?.button?.image?.isTemplate = true
-        statusItem?.button?.imagePosition = .imageOnly
     }
 
     func rebuildMenu() {
@@ -115,7 +120,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(aboutItem)
 
         let updateItem = NSMenuItem(
-            title: appState.t("Check for Updates…"),
+            title: appState.updater.unseenVersion.map {
+                appState.preferencesStore.label("Update available", "有新版本") + " · v" + $0
+            } ?? appState.t("Check for Updates…"),
             action: #selector(menuCheckUpdates),
             keyEquivalent: ""
         )
@@ -152,6 +159,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     @objc private func menuCheckUpdates() {
+        menuOpenAbout()
         appState?.checkForUpdates()
     }
 
