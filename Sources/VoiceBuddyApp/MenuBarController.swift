@@ -159,8 +159,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     @objc private func menuCheckUpdates() {
+        let hasUnseenUpdate = appState?.updater.unseenVersion != nil
         menuOpenAbout()
-        appState?.checkForUpdates()
+        if !hasUnseenUpdate {
+            appState?.checkForUpdates()
+        }
     }
 
     @objc private func menuQuit() {

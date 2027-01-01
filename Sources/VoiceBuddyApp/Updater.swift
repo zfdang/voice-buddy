@@ -13,6 +13,7 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
     @Published private(set) var unseenVersion: String?
     @Published var receiveNotifications: Bool {
         didSet {
+            guard oldValue != receiveNotifications else { return }
             defaults.set(receiveNotifications, forKey: Self.notificationKey)
             unseenVersion = nil
             scheduleNotifications()
@@ -123,7 +124,10 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
             updater.automaticallyChecksForUpdates = false
             updater.automaticallyDownloadsUpdates = false
             do { try updater.start() } catch {
-                status = .unavailable
+                DiagnosticLog.shared.record("updater.start_failed background=\(background) error=\(error.localizedDescription)")
+                if !background || status == .idle {
+                    status = .unavailable
+                }
                 return
             }
             started = true
@@ -147,33 +151,52 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
 
     func found(version: String) {
         guard !backgroundProbe || receiveNotifications else {
-            status = .idle
+            if status == .checking { status = .idle }
             return
         }
         status = .available(version)
         unseenVersion = receiveNotifications && defaults.string(forKey: Self.seenKey) != version ? version : nil
+        DiagnosticLog.shared.record("updater.available version=\(version) background=\(backgroundProbe) unseen=\(unseenVersion != nil)")
     }
 
     func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: Error) {
         let error = error as NSError
-        unseenVersion = nil
+        let isUpToDate: Bool
         if let raw = (error.userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)?.int32Value,
            let reason = SPUNoUpdateFoundReason(rawValue: raw) {
-            status = (reason == .onLatestVersion || reason == .onNewerThanLatestVersion) ? .current : .unavailable
+            isUpToDate = reason == .onLatestVersion || reason == .onNewerThanLatestVersion
         } else {
-            status = error.domain == SUSparkleErrorDomain && error.code == SUError.noUpdateError.rawValue
-                ? .current : .unavailable
+            isUpToDate = error.domain == SUSparkleErrorDomain && error.code == SUError.noUpdateError.rawValue
         }
+        DiagnosticLog.shared.record("updater.no_update background=\(backgroundProbe) upToDate=\(isUpToDate) domain=\(error.domain) code=\(error.code)")
+        if backgroundProbe && !receiveNotifications {
+            if status == .checking { status = .idle }
+            return
+        }
+        if backgroundProbe && !isUpToDate, case .available = status {
+            // Keep an already-discovered update visible across transient background network errors.
+            return
+        }
+        unseenVersion = nil
+        status = isUpToDate ? .current : .unavailable
     }
 
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+        let wasBackground = backgroundProbe
         backgroundProbe = false
-        if status == .checking { status = .unavailable }
+        if let error {
+            let nsError = error as NSError
+            DiagnosticLog.shared.record("updater.cycle_finished background=\(wasBackground) domain=\(nsError.domain) code=\(nsError.code)")
+        }
+        if status == .checking {
+            status = (wasBackground && !receiveNotifications) ? .idle : .unavailable
+        }
     }
 
     // Only the About pane's explicit update button enters Sparkle's confirmation UI.
     func requestInstallation() {
-        guard case .available = status, started, canCheckForUpdates else { return }
+        guard case .available(let version) = status, started, canCheckForUpdates else { return }
+        DiagnosticLog.shared.record("updater.install_requested version=\(version)")
         let screen = NSApp.keyWindow?.screen
             ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
             ?? NSScreen.main
@@ -195,4 +218,10 @@ final class UpdaterViewModel: NSObject, ObservableObject, SPUUpdaterDelegate, @p
         updateScreenFrame = nil
         showingModalAlert = false
     }
+
+    #if DEBUG
+    func setBackgroundProbeForTesting(_ value: Bool) {
+        backgroundProbe = value
+    }
+    #endif
 }

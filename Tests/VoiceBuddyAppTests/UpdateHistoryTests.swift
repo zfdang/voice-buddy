@@ -48,4 +48,40 @@ final class UpdateHistoryTests: XCTestCase {
         XCTAssertEqual(disabled.status, .available("1.11.0"))
         XCTAssertNil(disabled.unseenVersion)
     }
+
+    @MainActor
+    func testBackgroundProbeErrorPreservesKnownUpdate() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = UpdaterViewModel(defaults: defaults)
+        let updater = try XCTUnwrap(model.updaterInstance)
+
+        model.found(version: "2.0.0")
+        XCTAssertEqual(model.status, .available("2.0.0"))
+        XCTAssertEqual(model.unseenVersion, "2.0.0")
+
+        // Idempotent assignment should not clear an existing unseen badge.
+        model.receiveNotifications = true
+        XCTAssertEqual(model.unseenVersion, "2.0.0")
+
+        // Transient background network error preserves already-known update and unseen badge.
+        let networkError = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)
+        model.setBackgroundProbeForTesting(true)
+        model.updaterDidNotFindUpdate(updater, error: networkError)
+        XCTAssertEqual(model.status, .available("2.0.0"))
+        XCTAssertEqual(model.unseenVersion, "2.0.0")
+
+        // Manual check failure updates status to .unavailable and clears unseen badge.
+        model.setBackgroundProbeForTesting(false)
+        model.updaterDidNotFindUpdate(updater, error: networkError)
+        XCTAssertEqual(model.status, .unavailable)
+        XCTAssertNil(model.unseenVersion)
+
+        // Turning off notifications during an in-flight background probe prevents stale status mutation.
+        model.receiveNotifications = false
+        model.setBackgroundProbeForTesting(true)
+        model.updaterDidNotFindUpdate(updater, error: NSError(domain: SUSparkleErrorDomain, code: Int(SUError.noUpdateError.rawValue)))
+        XCTAssertEqual(model.status, .unavailable)
+    }
 }

@@ -34,7 +34,10 @@ struct ReleaseHistoryView: View {
                             .appending(path: "releases/tag/v\(release.version)"))
                         Text(verbatim: release.date).font(.caption).foregroundStyle(.secondary)
                     }
-                    let notes = label(release.en.joined(separator: "\n"), release.zh.joined(separator: "\n"))
+                    let formatNotes: ([String]) -> String = { items in
+                        items.count > 1 ? items.map { "• " + $0 }.joined(separator: "\n") : items.joined()
+                    }
+                    let notes = label(formatNotes(release.en), formatNotes(release.zh))
                     Text(verbatim: notes.isEmpty ? label("See release details above.", "点击版本号查看发布详情。") : notes)
                         .fixedSize(horizontal: false, vertical: true)
                         .lineSpacing(3)

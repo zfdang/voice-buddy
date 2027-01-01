@@ -1,4 +1,5 @@
 """Convert published GitHub releases to plain-text notes for the About pane."""
+import html
 import json
 import re
 import sys
@@ -11,14 +12,18 @@ def notes(body, highlights):
             break
         if not line.startswith(("- ", "* ")):
             continue
-        text = re.sub(r" by @\S+ in https://.*$", "", line[2:]).strip()
+        raw = line[2:].strip()
+        gh_pr = re.search(r" by @\S+ in https://github\.com/[^/\s]+/[^/\s]+/pull/(\d+)$", raw)
+        text = re.sub(r" by @\S+ in https://.*$", "", raw).strip()
         if text.startswith(("**Commit**", "**Build**", "**Download**")):
             continue
         pr = re.search(r"\((#\d+)\)$", text)
-        if pr and pr[1] in highlights:
-            yield highlights[pr[1]]
+        pr_key = pr[1] if pr else (f"#{gh_pr[1]}" if gh_pr else None)
+        if pr_key and pr_key in highlights:
+            yield highlights[pr_key]
         elif text:
             text = re.sub(r"^\*\*[^*]+\*\*:\s*", "", text)
+            text = re.sub(r"\\([\[\]])", r"\1", html.unescape(text))
             yield [text, text]
 
 

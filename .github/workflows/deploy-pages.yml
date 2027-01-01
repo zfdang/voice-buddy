@@ -62,6 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set -euo pipefail
           gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' \
             --jq '.[] | select(.draft == false and .prerelease == false) | [.tag_name,.published_at,.body] | @json' \
             | python3 scripts/generate-update-history.py > "$RUNNER_TEMP/updates.json"
