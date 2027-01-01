@@ -58,9 +58,9 @@
 
       <nav class="nav-links" aria-label="主导航">
         <a href="#how-it-works" class="nav-link">工作原理</a>
-        <a href="#pipeline-demo" class="nav-link">ASR &rarr; LLM</a>
         <a href="#privacy" class="nav-link">隐私安全</a>
         <a href="#models" class="nav-link">端侧模型</a>
+        <a href="#text-llm" class="nav-link">文本 LLM</a>
         <a href="#open-source" class="nav-link">开源与生态</a>
       </nav>
 
@@ -88,9 +88,9 @@
   <div id="mobileMenu" class="mobile-menu" hidden>
     <div class="mobile-menu-links">
       <a href="#how-it-works" class="mobile-nav-link">工作原理</a>
-      <a href="#pipeline-demo" class="mobile-nav-link">ASR &rarr; LLM</a>
       <a href="#privacy" class="mobile-nav-link">隐私安全</a>
       <a href="#models" class="mobile-nav-link">端侧模型</a>
+      <a href="#text-llm" class="mobile-nav-link">文本 LLM</a>
       <a href="#open-source" class="mobile-nav-link">开源与生态</a>
       <a href="#download" class="mobile-nav-link">立即下载</a>
     </div>
@@ -333,76 +333,11 @@
       </div>
     </section>
 
-    <!-- 01 / 双阶段 ASR -> LLM 交互体验 -->
-    <section id="pipeline-demo" class="section">
+    <!-- 01 / 隐私保障与 macOS 工程工艺 -->
+    <section id="privacy" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="eyebrow">01 / STAGE 1 ASR &rarr; STAGE 2 LLM 实景演示</span>
-          <h2 class="section-title">随口自然说，在本地把原始转录变为清爽文稿。</h2>
-          <p class="section-desc">
-            对比阶段 1 声学直出与阶段 2 的五档处理效果 &mdash; 从零模型占用的确定性规则清洗（开箱默认），到端侧 Qwen 大模型深度改写与结构化总结。
-          </p>
-        </div>
-
-        <div class="demo-controls">
-          <div class="segmented-group" role="tablist" aria-label="文字整理力度">
-            <button type="button" role="tab" id="tab-raw" aria-controls="polishedTextBox" aria-selected="false" data-level="raw" class="seg-btn level-btn">原文直出</button>
-            <button type="button" role="tab" id="tab-light" aria-controls="polishedTextBox" aria-selected="false" data-level="light" class="seg-btn level-btn">1 档 &middot; 默认（0 MB 规则）</button>
-            <button type="button" role="tab" id="tab-moderate" aria-controls="polishedTextBox" aria-selected="true" data-level="moderate" class="seg-btn level-btn is-active">2 档 &middot; 适度（Qwen LLM）</button>
-            <button type="button" role="tab" id="tab-deep" aria-controls="polishedTextBox" aria-selected="false" data-level="deep" class="seg-btn level-btn">3 档 &middot; 深度润色</button>
-            <button type="button" role="tab" id="tab-rewrite" aria-controls="polishedTextBox" aria-selected="false" data-level="rewrite" class="seg-btn level-btn">4 档 &middot; 结构总结</button>
-          </div>
-
-          <div class="segmented-group" role="group" aria-label="演示场景">
-            <button type="button" data-scenario="coding" aria-pressed="true" class="seg-btn scenario-btn is-active">编程开发</button>
-            <button type="button" data-scenario="sync" aria-pressed="false" class="seg-btn scenario-btn">团队同步</button>
-          </div>
-        </div>
-
-        <div class="diff-grid">
-          <div class="diff-card diff-card--raw">
-            <div>
-              <div class="diff-card-head">
-                <span id="rawCardTitle" class="diff-card-title">阶段 1 &middot; 原始声学转录</span>
-                <div class="diff-meta-row">
-                  <span id="rawLatencyPill" class="diff-pill">~240ms</span>
-                  <span id="rawEnginePill" class="diff-pill">Qwen 3 ASR 0.6B &middot; 本地 MLX</span>
-                </div>
-              </div>
-              <blockquote id="rawTranscriptBox" class="diff-quote diff-quote--raw">
-                “呃我们先把当前分支 git rebase 到 main 上然后那个确保 swift ui 的剪贴板写入带 concealed type 标记免得 maccy 把听写历史存下来就这样”
-              </blockquote>
-            </div>
-            <div id="rawCardFoot" class="diff-foot">
-              声学模型直出 &middot; 含“呃/那个/然后”口癖与标点缺失
-            </div>
-          </div>
-
-          <div id="refinedCard" class="diff-card diff-card--refined is-llm">
-            <div>
-              <div class="diff-card-head">
-                <span id="refinedCardTitle" class="diff-card-title">阶段 2 &middot; 本地 Qwen LLM 润色（2 档）</span>
-                <div class="diff-meta-row">
-                  <span id="refinedEnginePill" class="diff-pill diff-pill--engine">Qwen 3.5 0.8B &middot; 端侧推理</span>
-                </div>
-              </div>
-              <blockquote id="polishedTextBox" class="diff-quote diff-quote--refined">
-                “我们先将当前分支 git rebase 到 main，并确保 SwiftUI 的剪贴板写入带有 ConcealedType 标记，避免 Maccy 记录听写内容。”
-              </blockquote>
-            </div>
-            <div id="refinedCardFoot" class="diff-foot">
-              &check; 端侧 Qwen LLM &middot; 保留原意的同时补全标点、规范技术术语大小写 &middot; 可在结果中心随时切换档位重试
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 / 隐私保障与 macOS 工程工艺 -->
-    <section id="privacy" class="section section-surface">
-      <div class="container">
-        <div class="section-header">
-          <span class="eyebrow">02 / 隐私保障与 macOS 工程细节</span>
+          <span class="eyebrow">01 / 隐私保障与 macOS 工程细节</span>
           <h2 class="section-title">可审计的隐私边界，细致到剪贴板标记。</h2>
           <p class="section-desc">
             每一处隐私保护都由原生 Swift 6 代码硬性约束，并完整公开在 MIT 仓库中 &mdash; 无需口头信任，随时自查。
@@ -489,14 +424,14 @@
       </div>
     </section>
 
-    <!-- 03 / 本地端侧模型 -->
-    <section id="models" class="section">
+    <!-- 02 / 本地端侧模型 -->
+    <section id="models" class="section section-surface">
       <div class="container">
         <div class="section-header">
-          <span class="eyebrow">03 / 本地端侧模型</span>
+          <span class="eyebrow">02 / 本地端侧模型</span>
           <h2 class="section-title">3 秒选定你的本地语音识别引擎。</h2>
           <p class="section-desc">
-            在设置内一次性下载模型，此后永久离线运行。提供 5 类引擎家族、共 7 个识别选项，均可自由搭配阶段 2 本地规则或 Qwen LLM。
+            在设置内一次性下载模型，此后永久离线运行。提供 5 类引擎家族、共 7 个识别选项，均可自由搭配下方的本地规则或文本 LLM。
           </p>
         </div>
 
@@ -590,12 +525,80 @@
 
         <div class="models-note">
           <p>
-            <strong>阶段 2 本地 Qwen LLM 矩阵（2&ndash;4 档按需选配）：</strong>
-            Qwen 3.5 0.8B INT5 (494 MB) &middot; Qwen 3.5 0.8B INT8 (763 MB) &middot; Qwen 3 1.7B 4-bit (923 MB) &middot; Qwen 3 4B 4-bit (2.26 GB)。1 档采用纯本地确定性规则，LLM 内存占用为 0 MB。
-          </p>
-          <p>
             <strong>光标上下文采集（v1.11+）：</strong>
             默认关闭，仅适用于 Qwen3-ASR 与 Apple Speech。开启后会在本机读取光标附近文本或窗口可见标签以提升人名等专有名词识别率，自动跳过密码输入框。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / 本地文本 LLM 润色 -->
+    <section id="text-llm" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">03 / 本地文本 LLM 润色</span>
+          <h2 class="section-title">随口自然说，在本地把原始转录变为清爽文稿。</h2>
+          <p class="section-desc">
+            对比阶段 1 声学直出与阶段 2 的五档处理效果 &mdash; 从零模型占用的确定性规则清洗（开箱默认），到端侧 Qwen 大模型深度改写与结构化总结。
+          </p>
+        </div>
+
+        <div class="demo-controls">
+          <div class="segmented-group" role="tablist" aria-label="文字整理力度">
+            <button type="button" role="tab" id="tab-raw" aria-controls="polishedTextBox" aria-selected="false" data-level="raw" class="seg-btn level-btn">原文直出</button>
+            <button type="button" role="tab" id="tab-light" aria-controls="polishedTextBox" aria-selected="false" data-level="light" class="seg-btn level-btn">1 档 &middot; 默认（0 MB 规则）</button>
+            <button type="button" role="tab" id="tab-moderate" aria-controls="polishedTextBox" aria-selected="true" data-level="moderate" class="seg-btn level-btn is-active">2 档 &middot; 适度（Qwen LLM）</button>
+            <button type="button" role="tab" id="tab-deep" aria-controls="polishedTextBox" aria-selected="false" data-level="deep" class="seg-btn level-btn">3 档 &middot; 深度润色</button>
+            <button type="button" role="tab" id="tab-rewrite" aria-controls="polishedTextBox" aria-selected="false" data-level="rewrite" class="seg-btn level-btn">4 档 &middot; 结构总结</button>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="演示场景">
+            <button type="button" data-scenario="coding" aria-pressed="true" class="seg-btn scenario-btn is-active">编程开发</button>
+            <button type="button" data-scenario="sync" aria-pressed="false" class="seg-btn scenario-btn">团队同步</button>
+          </div>
+        </div>
+
+        <div class="diff-grid">
+          <div class="diff-card diff-card--raw">
+            <div>
+              <div class="diff-card-head">
+                <span id="rawCardTitle" class="diff-card-title">阶段 1 &middot; 原始声学转录</span>
+                <div class="diff-meta-row">
+                  <span id="rawLatencyPill" class="diff-pill">~240ms</span>
+                  <span id="rawEnginePill" class="diff-pill">Qwen 3 ASR 0.6B &middot; 本地 MLX</span>
+                </div>
+              </div>
+              <blockquote id="rawTranscriptBox" class="diff-quote diff-quote--raw">
+                “呃我们先把当前分支 git rebase 到 main 上然后那个确保 swift ui 的剪贴板写入带 concealed type 标记免得 maccy 把听写历史存下来就这样”
+              </blockquote>
+            </div>
+            <div id="rawCardFoot" class="diff-foot">
+              声学模型直出 &middot; 含“呃/那个/然后”口癖与标点缺失
+            </div>
+          </div>
+
+          <div id="refinedCard" class="diff-card diff-card--refined is-llm">
+            <div>
+              <div class="diff-card-head">
+                <span id="refinedCardTitle" class="diff-card-title">阶段 2 &middot; 本地 Qwen LLM 润色（2 档）</span>
+                <div class="diff-meta-row">
+                  <span id="refinedEnginePill" class="diff-pill diff-pill--engine">Qwen 3.5 0.8B &middot; 端侧推理</span>
+                </div>
+              </div>
+              <blockquote id="polishedTextBox" class="diff-quote diff-quote--refined">
+                “我们先将当前分支 git rebase 到 main，并确保 SwiftUI 的剪贴板写入带有 ConcealedType 标记，避免 Maccy 记录听写内容。”
+              </blockquote>
+            </div>
+            <div id="refinedCardFoot" class="diff-foot">
+              &check; 端侧 Qwen LLM &middot; 保留原意的同时补全标点、规范技术术语大小写 &middot; 可在结果中心随时切换档位重试
+            </div>
+          </div>
+        </div>
+
+        <div class="models-note">
+          <p>
+            <strong>阶段 2 本地 Qwen LLM 矩阵（2&ndash;4 档按需选配）：</strong>
+            Qwen 3.5 0.8B INT5 (494 MB) &middot; Qwen 3.5 0.8B INT8 (763 MB) &middot; Qwen 3 1.7B 4-bit (923 MB) &middot; Qwen 3 4B 4-bit (2.26 GB)。1 档采用纯本地确定性规则，LLM 内存占用为 0 MB。
           </p>
         </div>
       </div>

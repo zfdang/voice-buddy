@@ -58,9 +58,9 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#how-it-works" class="nav-link">How It Works</a>
-        <a href="#pipeline-demo" class="nav-link">ASR &rarr; LLM</a>
         <a href="#privacy" class="nav-link">Privacy</a>
         <a href="#models" class="nav-link">Models</a>
+        <a href="#text-llm" class="nav-link">Text LLM</a>
         <a href="#open-source" class="nav-link">Open Source</a>
       </nav>
 
@@ -88,9 +88,9 @@
   <div id="mobileMenu" class="mobile-menu" hidden>
     <div class="mobile-menu-links">
       <a href="#how-it-works" class="mobile-nav-link">How It Works</a>
-      <a href="#pipeline-demo" class="mobile-nav-link">ASR &rarr; LLM</a>
       <a href="#privacy" class="mobile-nav-link">Privacy</a>
       <a href="#models" class="mobile-nav-link">Models</a>
+      <a href="#text-llm" class="mobile-nav-link">Text LLM</a>
       <a href="#open-source" class="mobile-nav-link">Open Source</a>
       <a href="#download" class="mobile-nav-link">Download</a>
     </div>
@@ -333,76 +333,11 @@
       </div>
     </section>
 
-    <!-- 01 / Stage 1 ASR -> Stage 2 LLM Interactive Demo -->
-    <section id="pipeline-demo" class="section">
+    <!-- 01 / Privacy Guarantees & macOS Craft -->
+    <section id="privacy" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="eyebrow">01 / STAGE 1 ASR &rarr; STAGE 2 LLM IN ACTION</span>
-          <h2 class="section-title">Speak naturally. Watch raw ASR become clean text locally.</h2>
-          <p class="section-desc">
-            Compare Stage 1 acoustic output against Stage 2 refinement side-by-side in the Results Center &mdash; from zero-RAM deterministic rules (the out-of-the-box default) to on-device Qwen LLM rewrites.
-          </p>
-        </div>
-
-        <div class="demo-controls">
-          <div class="segmented-group" role="tablist" aria-label="Text refinement levels">
-            <button type="button" role="tab" id="tab-raw" aria-controls="polishedTextBox" aria-selected="false" data-level="raw" class="seg-btn level-btn">Original Raw</button>
-            <button type="button" role="tab" id="tab-light" aria-controls="polishedTextBox" aria-selected="false" data-level="light" class="seg-btn level-btn">Lvl 1 &middot; Default (0 MB Rules)</button>
-            <button type="button" role="tab" id="tab-moderate" aria-controls="polishedTextBox" aria-selected="true" data-level="moderate" class="seg-btn level-btn is-active">Lvl 2 &middot; Moderate (Qwen LLM)</button>
-            <button type="button" role="tab" id="tab-deep" aria-controls="polishedTextBox" aria-selected="false" data-level="deep" class="seg-btn level-btn">Lvl 3 &middot; Deep</button>
-            <button type="button" role="tab" id="tab-rewrite" aria-controls="polishedTextBox" aria-selected="false" data-level="rewrite" class="seg-btn level-btn">Lvl 4 &middot; Summary</button>
-          </div>
-
-          <div class="segmented-group" role="group" aria-label="Demo scenario">
-            <button type="button" data-scenario="coding" aria-pressed="true" class="seg-btn scenario-btn is-active">Vibe Coding</button>
-            <button type="button" data-scenario="sync" aria-pressed="false" class="seg-btn scenario-btn">Team Sync</button>
-          </div>
-        </div>
-
-        <div class="diff-grid">
-          <div class="diff-card diff-card--raw">
-            <div>
-              <div class="diff-card-head">
-                <span id="rawCardTitle" class="diff-card-title">Stage 1 &middot; Raw Acoustic Output</span>
-                <div class="diff-meta-row">
-                  <span id="rawLatencyPill" class="diff-pill">~240ms</span>
-                  <span id="rawEnginePill" class="diff-pill">Qwen 3 ASR 0.6B &middot; Local MLX</span>
-                </div>
-              </div>
-              <blockquote id="rawTranscriptBox" class="diff-quote diff-quote--raw">
-                &ldquo;uh hey let's do a git rebase onto main first and um make sure the swift ui pasteboard uses concealed type so maccy doesn't save it yeah that's it&rdquo;
-              </blockquote>
-            </div>
-            <div id="rawCardFoot" class="diff-foot">
-              Direct acoustic transcript &middot; Includes verbal fillers &amp; missing punctuation
-            </div>
-          </div>
-
-          <div id="refinedCard" class="diff-card diff-card--refined is-llm">
-            <div>
-              <div class="diff-card-head">
-                <span id="refinedCardTitle" class="diff-card-title">Stage 2 &middot; Local Qwen LLM Polish (Level 2)</span>
-                <div class="diff-meta-row">
-                  <span id="refinedEnginePill" class="diff-pill diff-pill--engine">Qwen 3.5 0.8B &middot; On-Device</span>
-                </div>
-              </div>
-              <blockquote id="polishedTextBox" class="diff-quote diff-quote--refined">
-                &ldquo;Let's rebase onto main first, and ensure the SwiftUI pasteboard uses ConcealedType so Maccy doesn't record the snippet.&rdquo;
-              </blockquote>
-            </div>
-            <div id="refinedCardFoot" class="diff-foot">
-              &check; On-device Qwen LLM &middot; Preserves intent while tightening grammar and technical casing &middot; Re-test any level in Results Center
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 / Privacy Guarantees & macOS Craft -->
-    <section id="privacy" class="section section-surface">
-      <div class="container">
-        <div class="section-header">
-          <span class="eyebrow">02 / PRIVACY GUARANTEES &amp; MACOS CRAFT</span>
+          <span class="eyebrow">01 / PRIVACY GUARANTEES &amp; MACOS CRAFT</span>
           <h2 class="section-title">Auditable privacy, engineered down to the pasteboard.</h2>
           <p class="section-desc">
             Every privacy boundary is enforced in native Swift 6 and openly auditable in the MIT repository &mdash; no trust-me claims required.
@@ -489,14 +424,14 @@
       </div>
     </section>
 
-    <!-- 03 / On-Device Models -->
-    <section id="models" class="section">
+    <!-- 02 / On-Device Models -->
+    <section id="models" class="section section-surface">
       <div class="container">
         <div class="section-header">
-          <span class="eyebrow">03 / ON-DEVICE MODELS</span>
+          <span class="eyebrow">02 / ON-DEVICE MODELS</span>
           <h2 class="section-title">Choose your local ASR engine in 3 seconds.</h2>
           <p class="section-desc">
-            Download models once inside Settings and run completely offline forever. Seven acoustic options across five engine families &mdash; pair any of them with Stage 2 local rules or Qwen LLMs.
+            Download models once inside Settings and run completely offline forever. Seven acoustic options across five engine families &mdash; pair any of them with Stage 2 local rules or Text LLMs below.
           </p>
         </div>
 
@@ -590,12 +525,80 @@
 
         <div class="models-note">
           <p>
-            <strong>Stage 2 Local Qwen LLM Companion (Optional for Levels 2&ndash;4):</strong>
-            Qwen 3.5 0.8B INT5 (494 MB) &middot; Qwen 3.5 0.8B INT8 (763 MB) &middot; Qwen 3 1.7B 4-bit (923 MB) &middot; Qwen 3 4B 4-bit (2.26 GB). Level 1 uses pure local rules with 0 MB LLM memory.
-          </p>
-          <p>
             <strong>Cursor Context Capture (v1.11+):</strong>
             Optional and off by default for Qwen3-ASR and Apple Speech. When enabled, reads nearby text or visible window labels locally to improve proper-noun recognition. Always skips password fields.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / On-Device Text LLM -->
+    <section id="text-llm" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">03 / ON-DEVICE TEXT LLM</span>
+          <h2 class="section-title">Speak naturally. Watch raw ASR become clean text locally.</h2>
+          <p class="section-desc">
+            Compare Stage 1 acoustic output against Stage 2 refinement side-by-side in the Results Center &mdash; from zero-RAM deterministic rules (the out-of-the-box default) to on-device Qwen LLM rewrites.
+          </p>
+        </div>
+
+        <div class="demo-controls">
+          <div class="segmented-group" role="tablist" aria-label="Text refinement levels">
+            <button type="button" role="tab" id="tab-raw" aria-controls="polishedTextBox" aria-selected="false" data-level="raw" class="seg-btn level-btn">Original Raw</button>
+            <button type="button" role="tab" id="tab-light" aria-controls="polishedTextBox" aria-selected="false" data-level="light" class="seg-btn level-btn">Lvl 1 &middot; Default (0 MB Rules)</button>
+            <button type="button" role="tab" id="tab-moderate" aria-controls="polishedTextBox" aria-selected="true" data-level="moderate" class="seg-btn level-btn is-active">Lvl 2 &middot; Moderate (Qwen LLM)</button>
+            <button type="button" role="tab" id="tab-deep" aria-controls="polishedTextBox" aria-selected="false" data-level="deep" class="seg-btn level-btn">Lvl 3 &middot; Deep</button>
+            <button type="button" role="tab" id="tab-rewrite" aria-controls="polishedTextBox" aria-selected="false" data-level="rewrite" class="seg-btn level-btn">Lvl 4 &middot; Summary</button>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="Demo scenario">
+            <button type="button" data-scenario="coding" aria-pressed="true" class="seg-btn scenario-btn is-active">Vibe Coding</button>
+            <button type="button" data-scenario="sync" aria-pressed="false" class="seg-btn scenario-btn">Team Sync</button>
+          </div>
+        </div>
+
+        <div class="diff-grid">
+          <div class="diff-card diff-card--raw">
+            <div>
+              <div class="diff-card-head">
+                <span id="rawCardTitle" class="diff-card-title">Stage 1 &middot; Raw Acoustic Output</span>
+                <div class="diff-meta-row">
+                  <span id="rawLatencyPill" class="diff-pill">~240ms</span>
+                  <span id="rawEnginePill" class="diff-pill">Qwen 3 ASR 0.6B &middot; Local MLX</span>
+                </div>
+              </div>
+              <blockquote id="rawTranscriptBox" class="diff-quote diff-quote--raw">
+                &ldquo;uh hey let's do a git rebase onto main first and um make sure the swift ui pasteboard uses concealed type so maccy doesn't save it yeah that's it&rdquo;
+              </blockquote>
+            </div>
+            <div id="rawCardFoot" class="diff-foot">
+              Direct acoustic transcript &middot; Includes verbal fillers &amp; missing punctuation
+            </div>
+          </div>
+
+          <div id="refinedCard" class="diff-card diff-card--refined is-llm">
+            <div>
+              <div class="diff-card-head">
+                <span id="refinedCardTitle" class="diff-card-title">Stage 2 &middot; Local Qwen LLM Polish (Level 2)</span>
+                <div class="diff-meta-row">
+                  <span id="refinedEnginePill" class="diff-pill diff-pill--engine">Qwen 3.5 0.8B &middot; On-Device</span>
+                </div>
+              </div>
+              <blockquote id="polishedTextBox" class="diff-quote diff-quote--refined">
+                &ldquo;Let's rebase onto main first, and ensure the SwiftUI pasteboard uses ConcealedType so Maccy doesn't record the snippet.&rdquo;
+              </blockquote>
+            </div>
+            <div id="refinedCardFoot" class="diff-foot">
+              &check; On-device Qwen LLM &middot; Preserves intent while tightening grammar and technical casing &middot; Re-test any level in Results Center
+            </div>
+          </div>
+        </div>
+
+        <div class="models-note">
+          <p>
+            <strong>Stage 2 Local Qwen LLM Companion (Optional for Levels 2&ndash;4):</strong>
+            Qwen 3.5 0.8B INT5 (494 MB) &middot; Qwen 3.5 0.8B INT8 (763 MB) &middot; Qwen 3 1.7B 4-bit (923 MB) &middot; Qwen 3 4B 4-bit (2.26 GB). Level 1 uses pure local deterministic rules with 0 MB LLM memory.
           </p>
         </div>
       </div>
