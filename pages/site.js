@@ -9,6 +9,9 @@
       e.preventDefault();
       var targetLang = el.getAttribute('data-lang-target');
       var href = el.getAttribute('href') || './';
+      if (href === './' && window.location.protocol === 'file:') {
+        href = 'index.html';
+      }
       if (targetLang) {
         try {
           localStorage.setItem('vb_lang', targetLang);

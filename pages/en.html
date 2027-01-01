@@ -29,20 +29,6 @@
 
   <meta name="color-scheme" content="light" />
   <link rel="stylesheet" href="style.css?v=20270101" />
-
-  <!-- Instant Language Preference Route (Prevents Flash) -->
-  <script>
-    (function() {
-      try {
-        var pref = localStorage.getItem('vb_lang');
-        var navLang = (navigator.language || '').toLowerCase();
-        var shouldBeZh = pref === 'zh' || (!pref && navLang.startsWith('zh'));
-        if (shouldBeZh) {
-          window.location.replace('./' + (window.location.hash || ''));
-        }
-      } catch(e) {}
-    })();
-  </script>
 </head>
 <body id="top">
 
