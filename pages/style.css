@@ -613,12 +613,41 @@ html[lang="zh-CN"] .cta-title {
   height: 6px;
 }
 
+.showcase-stage--static {
+  padding: 32px 22px 28px;
+}
+
+.showcase-picture {
+  display: block;
+  width: 100%;
+}
+
 .showcase-gif {
   width: 100%;
   height: auto;
   aspect-ratio: 1168 / 372;
   display: block;
   border-radius: 10px;
+}
+
+.showcase-static {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  display: block;
+  margin: 14px auto;
+  border-radius: 16px;
+  box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-gif {
+    aspect-ratio: auto;
+    max-width: 480px;
+    margin: 14px auto;
+    border-radius: 16px;
+    box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.16);
+  }
 }
 
 .showcase-footer {

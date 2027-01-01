@@ -157,22 +157,30 @@
       }, 2000);
     }
 
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {}
+      document.body.removeChild(ta);
+      if (ok) showCopiedFeedback();
+    }
+
     copyBtn.addEventListener('click', function () {
       var text = cmdEl.getAttribute('data-copy-text') || cmdEl.textContent || '';
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(showCopiedFeedback).catch(function () {});
+        navigator.clipboard.writeText(text).then(showCopiedFeedback).catch(function () {
+          fallbackCopy(text);
+        });
       } else {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showCopiedFeedback();
-        } catch (err) {}
-        document.body.removeChild(ta);
+        fallbackCopy(text);
       }
     });
   }

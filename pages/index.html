@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="assets/voice_buddy_color_512.png" />
 
   <meta name="color-scheme" content="light" />
-  <link rel="stylesheet" href="style.css?v=20270101-3" />
+  <link rel="stylesheet" href="style.css?v=20270101-4" />
 
   <!-- Instant Language Preference Route (Prevents Flash) -->
   <script>
@@ -36,7 +36,7 @@
       try {
         var pref = localStorage.getItem('vb_lang');
         var navLang = (navigator.language || '').toLowerCase();
-        var shouldBeEn = pref === 'en' || (!pref && navLang.startsWith('en') && !navLang.startsWith('zh'));
+        var shouldBeEn = pref === 'en' || (!pref && navLang.startsWith('en'));
         if (shouldBeEn) {
           window.location.replace('en.html' + (window.location.hash || ''));
         }
@@ -154,7 +154,10 @@
               <span class="status-dot" aria-hidden="true"></span>
               <span>实时流式转写 &middot; 紧凑浮窗自动滚动</span>
             </span>
-            <img src="assets/dictation_live.gif" width="1168" height="372" alt="Voice Buddy 实时连续语音听写浮窗演示" class="showcase-gif" loading="eager" fetchpriority="high" decoding="sync" />
+            <picture class="showcase-picture">
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/dictation.png" />
+              <img src="assets/dictation_live.gif" width="1168" height="372" alt="Voice Buddy 实时连续语音听写浮窗演示" class="showcase-gif" loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
           </div>
 
           <div class="showcase-footer">
@@ -770,6 +773,6 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
       }
     };
   </script>
-  <script src="site.js?v=20270101" defer></script>
+  <script src="site.js?v=20270101-2" defer></script>
 </body>
 </html>
