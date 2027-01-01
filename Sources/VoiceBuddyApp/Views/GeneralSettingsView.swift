@@ -314,7 +314,7 @@ private struct OverlaySettings: View {
                 HStack {
                     Slider(value: Binding(
                         get: { Double(preferencesStore.preferences.overlay.bottomInset) },
-                        set: { preferencesStore.preferences.overlay.bottomInset = Int($0) }
+                        set: { preferencesStore.preferences.overlay.bottomInset = Int($0.rounded()) }
                     ), in: 0...80, step: 1)
                     .accessibilityLabel(label("Bottom spacing", "底部间距"))
                     Text("\(preferencesStore.preferences.overlay.bottomInset) pt")
