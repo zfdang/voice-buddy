@@ -336,8 +336,11 @@ private struct OverlaySettings: View {
                 .disabled(hud.recording || isBusy)
             }
         }
-        .onChange(of: hud.recording) { _, recording in
-            if recording { preview.hide() }
+        .onChange(of: preferencesStore.preferences.overlay) { _, preferences in
+            preview.refreshPreview(preferences)
+        }
+        .onChange(of: hud.recording || isBusy) { _, unavailable in
+            if unavailable { preview.hide() }
         }
         .onDisappear { preview.hide() }
     }

@@ -39,6 +39,32 @@ final class OverlayTests: XCTestCase {
     }
 
     @MainActor
+    func testPreviewRefreshesInPlaceAndStaysHiddenAfterDismissal() throws {
+        let preview = Overlay()
+        defer { preview.hide() }
+        let store = PreferencesStore(defaultsKey: "overlay-test-\(UUID())")
+        preview.showStatus(hud: LiveHUDState(), preferencesStore: store)
+        let panel = try XCTUnwrap(preview.panel)
+        let screen = try XCTUnwrap(panel.screen)
+        var preferences = OverlayPreferences()
+        preferences.position = .right
+        preferences.bottomInset = 44
+        preferences.appearance = .dark
+        preview.refreshPreview(preferences)
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertEqual(panel.frame.origin, OverlayLayout.origin(in: screen.visibleFrame, preferences: preferences))
+        XCTAssertEqual(panel.appearance?.name, .darkAqua)
+
+        preview.refreshPreview(OverlayPreferences())
+        XCTAssertNil(panel.appearance)
+        XCTAssertEqual(panel.frame.origin, OverlayLayout.origin(in: screen.visibleFrame, preferences: OverlayPreferences()))
+        preview.hide()
+        preview.refreshPreview(preferences)
+        XCTAssertFalse(panel.isVisible)
+        XCTAssertNil(panel.appearance)
+    }
+
+    @MainActor
     func testCardKeepsCompactSizeAcrossStates() {
         let hud = LiveHUDState()
         for size: CGFloat in [14, 16, 18] {

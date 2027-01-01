@@ -38,7 +38,7 @@ final class OverlayAnimationModel: ObservableObject {
 
 @MainActor
 final class Overlay {
-    private var panel: NSPanel?
+    private(set) var panel: NSPanel?
     var isIgnoringMouseEvents: Bool { panel?.ignoresMouseEvents ?? false }
     private let animModel = OverlayAnimationModel()
     private var presentationID = UUID()
@@ -88,18 +88,26 @@ final class Overlay {
             panel.contentView = hostingView
             self.panel = panel
         }
-        switch preferencesStore.preferences.overlay.appearance {
-        case .system: panel?.appearance = nil
-        case .light: panel?.appearance = NSAppearance(named: .aqua)
-        case .dark: panel?.appearance = NSAppearance(named: .darkAqua)
-        }
-        reposition(preferencesStore.preferences.overlay)
+        apply(preferencesStore.preferences.overlay)
         animModel.reset()
         panel?.alphaValue = 1.0
         panel?.orderFrontRegardless()
     }
 
-    private func reposition(_ preferences: OverlayPreferences) {
+    func refreshPreview(_ preferences: OverlayPreferences) {
+        guard panel?.isVisible == true else { return }
+        // A floating panel can change which display AppKit reports as main.
+        targetScreen = panel?.screen
+        apply(preferences)
+        scheduleDismissal()
+    }
+
+    private func apply(_ preferences: OverlayPreferences) {
+        switch preferences.appearance {
+        case .system: panel?.appearance = nil
+        case .light: panel?.appearance = NSAppearance(named: .aqua)
+        case .dark: panel?.appearance = NSAppearance(named: .darkAqua)
+        }
         if let panel, let screen = targetScreen.flatMap({ target in NSScreen.screens.first { $0 == target } }) ?? NSScreen.main {
             let frame = screen.visibleFrame
             panel.setFrameOrigin(OverlayLayout.origin(in: frame, preferences: preferences))
@@ -108,6 +116,12 @@ final class Overlay {
 
     func showStatus(hud: LiveHUDState, preferencesStore: PreferencesStore) {
         show(hud: hud, preferencesStore: preferencesStore)
+        scheduleDismissal()
+    }
+
+    private func scheduleDismissal() {
+        // Keep the preview visible for two seconds after the last adjustment.
+        presentationID = UUID()
         let id = presentationID
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             guard let self, self.presentationID == id else { return }
