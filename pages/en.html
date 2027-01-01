@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="assets/voice_buddy_color_512.png" />
 
   <meta name="color-scheme" content="light" />
-  <link rel="stylesheet" href="style.css?v=20270101" />
+  <link rel="stylesheet" href="style.css?v=20270101-2" />
 </head>
 <body id="top">
 
@@ -121,68 +121,37 @@
           </ul>
         </div>
 
-        <!-- Dark macOS Concept Demo Card -->
-        <div class="hero-demo-frame" aria-label="On-device dictation pipeline preview">
-          <div class="demo-titlebar">
-            <div class="demo-titlebar-left">
+        <!-- Live Dictation Overlay Showcase -->
+        <div class="hero-showcase" aria-label="Voice Buddy live dictation overlay demo">
+          <div class="showcase-bar">
+            <div class="showcase-bar-left">
               <span class="window-dots" aria-hidden="true">
                 <span class="window-dot dot-red"></span>
                 <span class="window-dot dot-amber"></span>
                 <span class="window-dot dot-green"></span>
               </span>
-              <span class="demo-titlebar-text">Apple Silicon<span class="demo-titlebar-sub"> &middot; Unified Memory</span></span>
+              <span class="showcase-bar-text">Live Overlay</span>
             </div>
-            <span class="demo-offline-badge">AIRPLANE MODE &middot; 0 KB SENT</span>
+            <span class="showcase-offline-badge">AIRPLANE MODE &middot; 0 KB SENT</span>
           </div>
 
-          <div class="demo-body">
-            <!-- Step 1 -->
-            <div class="demo-pane">
-              <div class="demo-pane-label">
-                <span>1. LIVE MIC CAPTURE (RAM BUFFER ONLY)</span>
-                <span class="demo-pane-label-dim">ESC TO CANCEL</span>
-              </div>
-              <div class="demo-mic-row">
-                <span class="demo-hotkey-pill">Hotkey &middot; Hold</span>
-                <span class="waveform" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span><span></span><span></span>
-                </span>
-                <span class="demo-raw-snippet">&ldquo;uh rebase onto main and keep concealed type on&hellip;&rdquo;</span>
-              </div>
+          <div class="showcase-stage">
+            <span class="showcase-live-caption">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Real-Time Streaming &middot; Compact Auto-Scroll</span>
+            </span>
+            <img src="assets/dictation_live.gif" width="1168" height="372" alt="Voice Buddy live continuous dictation floating overlay demo" class="showcase-gif" loading="eager" fetchpriority="high" decoding="sync" />
+          </div>
+
+          <div class="showcase-footer">
+            <div class="showcase-guards">
+              <span class="showcase-guard-pill"><b>&check;</b> Password Field Guard</span>
+              <span class="showcase-guard-pill"><b>&check;</b> Transient Pasteboard</span>
+              <span class="showcase-guard-pill"><b>&check;</b> Auto-Pause Media</span>
             </div>
-
-            <div class="demo-flow-label">&darr; 100% Local Neural Pipeline (No Network)</div>
-
-            <!-- Step 2: Dual Stage -->
-            <div class="demo-stage-grid">
-              <div class="demo-stage-card demo-stage-asr">
-                <div class="demo-stage-kicker">STAGE 1 &middot; LOCAL ASR</div>
-                <div class="demo-stage-name">Qwen 3 ASR 0.6B</div>
-                <div class="demo-stage-meta">MLX 8-bit &middot; 200&ndash;400ms</div>
-              </div>
-              <div class="demo-stage-card demo-stage-llm">
-                <div class="demo-stage-kicker">STAGE 2 &middot; LOCAL LLM</div>
-                <div class="demo-stage-name">Qwen 3.5 / Local Rules</div>
-                <div class="demo-stage-meta">5-Level Polish &middot; Offline</div>
-              </div>
-            </div>
-
-            <div class="demo-flow-label">&darr;</div>
-
-            <!-- Step 3: Output -->
-            <div class="demo-pane">
-              <div class="demo-pane-label">
-                <span>3. TYPED DIRECTLY AT ACTIVE CURSOR</span>
-                <span class="demo-pane-label-emerald">RAM FREED</span>
-              </div>
-              <div class="demo-output-text">
-                Rebase onto main and keep <span class="demo-code-chip">ConcealedType</span> enabled so clipboard managers stay clean.<span class="demo-cursor" aria-hidden="true"></span>
-              </div>
-              <div class="demo-guard-row">
-                <span class="demo-guard-pill">&check; Password Field Guard</span>
-                <span class="demo-guard-pill">&check; Transient Pasteboard</span>
-                <span class="demo-guard-pill">&check; Media Auto-Resumed</span>
-              </div>
+            <div class="showcase-meta">
+              <span>Custom Hotkey (Hold / Toggle) &middot; Esc to Cancel</span>
+              <span>RAM-Only &middot; 0 KB Sent</span>
             </div>
           </div>
         </div>
@@ -476,13 +445,13 @@
                 <td>Long technical seminars, complex sentences, deep code reviews</td>
               </tr>
               <tr>
-                <td class="model-name-cell">Cohere Transcribe 2 Nano <span class="inline-badge inline-badge--new">v1.11</span></td>
+                <td class="model-name-cell">Cohere Transcribe 2 Nano</td>
                 <td class="mono-cell">MLX 8-bit &middot; ~510 MB (~1.2 GB RAM)</td>
                 <td class="mono-cell">100&ndash;250ms</td>
                 <td>Fast everyday dictation, auto-detects 14 languages (EN/CN/JP/KR &amp; EU), built-in clean mode</td>
               </tr>
               <tr>
-                <td class="model-name-cell">Cohere Transcribe 2 (2B) <span class="inline-badge inline-badge--new">v1.11</span></td>
+                <td class="model-name-cell">Cohere Transcribe 2 (2B)</td>
                 <td class="mono-cell">MLX 8-bit &middot; ~2.2 GB (~2.6 GB RAM)</td>
                 <td class="mono-cell">300&ndash;700ms</td>
                 <td>Noisy rooms or far-field mic input, 14 languages auto-detect, strong European &amp; mixed speech</td>
@@ -511,7 +480,7 @@
 
         <div class="models-note">
           <p>
-            <strong>Cursor Context Capture (v1.11+):</strong>
+            <strong>Cursor Context Capture:</strong>
             Optional and off by default for Qwen3-ASR and Apple Speech. When enabled, reads nearby text or visible window labels locally to improve proper-noun recognition. Always skips password fields.
           </p>
         </div>
