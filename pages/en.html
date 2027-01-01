@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice Buddy — Open-Source 100% On-Device macOS Voice Dictation & AI Refinement</title>
-  <meta name="description" content="Speak naturally, type effortlessly. MIT open-source, 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Zero cloud transmission, zero audio caching, zero API fees." />
+  <title>Voice Buddy — Private, Offline macOS Dictation with On-Device ASR &amp; Local LLM</title>
+  <meta name="description" content="Your voice stays on your Mac. 100% on-device macOS speech recognition and local Qwen LLM refinement running inside Apple Silicon unified memory. Works offline with zero cloud calls, zero audio storage, and auditable MIT Swift 6 source code." />
 
   <!-- Canonical & Multilingual Alternate Hreflang -->
   <link rel="canonical" href="https://myvoicebuddy.com/en.html" />
@@ -13,770 +13,749 @@
   <link rel="alternate" hreflang="x-default" href="https://myvoicebuddy.com/" />
 
   <!-- Social Graph & Meta Cards -->
-  <meta property="og:title" content="Voice Buddy — Open-Source 100% On-Device macOS Voice Dictation & AI Refinement" />
-  <meta property="og:description" content="Speak naturally, type effortlessly. MIT open-source, 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Zero cloud transmission, zero audio caching, zero API fees." />
+  <meta property="og:title" content="Voice Buddy — Private, Offline macOS Dictation with On-Device ASR &amp; Local LLM" />
+  <meta property="og:description" content="Your voice stays on your Mac. 100% on-device speech recognition + local LLM refinement for Apple Silicon macOS. Works offline with zero cloud transmission, zero audio storage, and auditable MIT source." />
   <meta property="og:url" content="https://myvoicebuddy.com/en.html" />
   <meta property="og:image" content="https://myvoicebuddy.com/assets/dictation_en.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Voice Buddy" />
-  <meta name="twitter:description" content="MIT open-source, 100% on-device macOS voice dictation & AI text refinement." />
+  <meta name="twitter:title" content="Voice Buddy — Private, Offline macOS Dictation" />
+  <meta name="twitter:description" content="100% on-device macOS speech recognition and local LLM refinement. Zero cloud calls, auditable MIT source." />
   <meta name="twitter:image" content="https://myvoicebuddy.com/assets/dictation_en.png" />
 
   <!-- Lightweight Vector Favicon & Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/voice_buddy_color_512.png" />
 
-  <!-- Pre-compiled Standalone Production Stylesheet & AI Tech Theme -->
   <meta name="color-scheme" content="light" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="theme-tech.css?v=20261201-2" />
-
-  <!-- Instant Language Preference Route (Prevents Flash) -->
-  <script>
-    (function() {
-      try {
-        var pref = localStorage.getItem('vb_lang');
-        var navLang = (navigator.language || '').toLowerCase();
-        var shouldBeZh = pref === 'zh' || (!pref && navLang.startsWith('zh'));
-        if (shouldBeZh) {
-          window.location.replace('./' + (window.location.hash || ''));
-        }
-      } catch(e) {}
-    })();
-  </script>
+  <link rel="stylesheet" href="style.css?v=20270101-4" />
 </head>
-<body id="top" class="bg-cream text-ink font-sans antialiased selection:bg-limeAccent selection:text-ink">
+<body id="top">
 
-  <!-- Top Announcement Banner -->
-  <div class="bg-ink text-white text-xs sm:text-sm py-2 px-4 border-b border-white/10">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="top-banner-oss">
-        <span>✨ Open Source (MIT) · Full Swift source code on GitHub →</span>
-      </a>
-      <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="text-limeAccent hover:underline font-medium inline-flex items-center gap-1">
-        Looking for Remote Buddy? Visit remote.zfdang.com →
-      </a>
-    </div>
-  </div>
-
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-50 glass-nav border-b border-black/5">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo -->
-      <a href="#top" class="flex items-center gap-2.5 group">
-        <div class="w-10 h-10 rounded-xl bg-white border border-black/10 shadow-sm flex items-center justify-center overflow-hidden p-1 group-hover:scale-105 transition">
-          <img src="assets/voice_buddy_color_512.png" width="32" height="32" alt="Voice Buddy Mascot" class="w-full h-full object-contain" />
-        </div>
-        <div class="flex flex-col">
-          <span class="font-extrabold text-lg tracking-tight leading-none">voice buddy<span class="text-sage">.</span></span>
-          <span class="text-[11px] text-neutral-500 font-medium">Voice Assistant · macOS</span>
-        </div>
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" aria-label="Voice Buddy Home">
+        <span class="brand-icon">
+          <img src="assets/voice_buddy_color_512.png" width="28" height="28" alt="Voice Buddy Mascot" />
+        </span>
+        <span class="brand-name">voice buddy<span class="brand-dot">.</span></span>
       </a>
 
-      <!-- Nav Links -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-700">
-        <a href="#privacy" class="hover:text-ink transition">Privacy</a>
-        <a href="#ai-refine" class="hover:text-ink transition">AI Refine</a>
-        <a href="#how" class="hover:text-ink transition">Workflow</a>
-        <a href="#models" class="hover:text-ink transition">Models</a>
-        <a href="#open-source" class="hover:text-ink transition">Open Source</a>
-        <a href="#download" class="hover:text-ink transition">Download</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#privacy" class="nav-link">Privacy</a>
+        <a href="#models" class="nav-link">Models</a>
+        <a href="#text-llm" class="nav-link">Text LLM</a>
+        <a href="#open-source" class="nav-link">Open Source</a>
       </nav>
 
-      <!-- GitHub, Language Toggle & CTA -->
-      <div class="flex items-center gap-2.5">
-        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="github-nav-btn px-3 py-1.5 rounded-lg border border-black/15 bg-white hover:bg-neutral-100 text-xs font-semibold transition inline-flex items-center gap-1.5 text-neutral-800 shadow-sm" aria-label="Voice Buddy GitHub Repository">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <div class="nav-actions">
+        <a href="./" id="langSwitchBtn" data-lang-target="zh" class="nav-pill desktop-only" title="切换为简体中文版本">中文</a>
+        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="nav-pill desktop-only" aria-label="Voice Buddy GitHub Repository">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
           </svg>
           <span>GitHub</span>
         </a>
-        <a href="./" id="langSwitchBtn" class="px-3 py-1.5 rounded-lg border border-black/15 bg-white hover:bg-neutral-100 text-xs font-semibold transition flex items-center gap-1.5 text-neutral-800 shadow-sm" title="切换为简体中文版本">
-          <span>🌐</span>
-          <span>中文</span>
-        </a>
-        <a href="#download" class="px-3.5 py-2 rounded-xl bg-ink text-white hover:bg-neutral-800 text-xs sm:text-sm font-semibold transition shadow-sm">
-          Download <span data-vb-version>v1.8.1</span> ↓
-        </a>
+        <a href="#download" class="nav-cta">Download</a>
+        <button type="button" id="navToggleBtn" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="relative pt-10 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-      <!-- Left Column: Copy & Download CTAs -->
-      <div class="lg:col-span-6 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 shadow-sm text-xs font-semibold text-neutral-700">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>MIT Open Source · 100% On-Device Inference · Auditable Privacy · Zero Cloud API Costs</span>
-        </div>
-
-        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.12] text-ink">
-          Think it, speak it,<br/><span class="underline decoration-limeAccent decoration-[10px] underline-offset-4">it's written.</span>
-        </h1>
-
-        <p class="text-base sm:text-lg text-neutral-600 leading-relaxed">
-          Never break your flow to type. Hold a hotkey anywhere, speak naturally, and release. On-device acoustic models and local LLMs filter filler words, fix grammar, and polish punctuation—typing clean text directly at your cursor.
-        </p>
-
-        <!-- On-Device Dual-Stage AI Neural Pipeline -->
-        <div class="ai-pipeline-box" aria-label="On-Device AI Speech & LLM Inference Pipeline">
-          <div class="ai-pipeline-header">
-            <span>◈ ON-DEVICE AI NEURAL PIPELINE</span>
-            <span>MLX · Metal GPU · ANE</span>
-          </div>
-          <div class="ai-pipeline-steps">
-            <span class="ai-node">🎙️ Acoustic ASR <small class="text-neutral-400 font-mono">(5 engine families · 7 options)</small></span>
-            <span class="ai-arrow">→</span>
-            <span class="ai-node ai-node-highlight">🧠 Local Qwen LLM <small class="font-mono">(5-Level Polish)</small></span>
-            <span class="ai-arrow">→</span>
-            <span class="ai-node">⚡ Instant Cursor Output</span>
-          </div>
-        </div>
-
-        <div class="hero-cta-row">
-          <a href="#download" class="hero-cta-primary">
-            <span>↓ Download <span data-vb-version>v1.8.1</span></span>
-          </a>
-          <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hero-cta-secondary">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
-            </svg>
-            <span>GitHub Source (MIT) ↗</span>
-          </a>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-neutral-500 font-medium pt-2">
-          <span>💻 Designed for Apple Silicon (M1+) · macOS 15.0+</span>
-          <span>📄 MIT Open Source · Publicly Auditable · Zero Cloud Data</span>
-        </div>
-      </div>
-
-      <!-- Right Column: Authentic Program HUD View -->
-      <div class="lg:col-span-6">
-        <div class="relative rounded-3xl bg-gradient-to-br from-[#EDE7FF] via-[#F5F2FF] to-[#E5F6DF] p-5 sm:p-8 border border-black/10 shadow-xl flex flex-col items-center justify-center overflow-hidden">
-          <!-- Ambient decorative circles -->
-          <div class="absolute -top-20 -right-20 w-80 h-80 rounded-full border border-purple-500/15 pointer-events-none"></div>
-          <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full border border-purple-500/10 pointer-events-none"></div>
-
-          <!-- Top status label -->
-          <div class="w-full flex items-center justify-between text-xs font-bold text-neutral-600 mb-4 z-10">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Listening & Streaming · Real-Time Unified Memory</span>
-            </div>
-            <span class="font-mono text-[11px] text-neutral-500 px-2 py-0.5 rounded-md bg-white/70 border border-black/5 shadow-sm">Up to 3 lines · Auto-scroll</span>
-          </div>
-
-          <!-- Centered Real App Dictation Screenshot -->
-          <div class="relative z-10 w-full max-w-[500px] my-2 hero-hud-shot">
-            <img src="assets/dictation_en.png" width="512" height="108" alt="Voice Buddy Floating Dictation HUD" class="w-full h-auto rounded-2xl block" loading="eager" fetchpriority="high" decoding="sync" />
-          </div>
-
-          <!-- Feature badges below screenshot -->
-          <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 pt-4 text-xs font-semibold">
-            <span class="px-3 py-1.5 rounded-full bg-white/90 border border-black/10 shadow-sm text-neutral-700 flex items-center gap-1.5">
-              <span>🛡️</span>
-              <span>Audio Stays Local</span>
-            </span>
-            <span class="px-3 py-1.5 rounded-full bg-white/90 border border-black/10 shadow-sm text-neutral-700 flex items-center gap-1.5">
-              <span>🧠</span>
-              <span>On-Device LLM Polish</span>
-            </span>
-            <span class="px-3 py-1.5 rounded-full bg-white/90 border border-black/10 shadow-sm text-neutral-700 flex items-center gap-1.5">
-              <span>⚡</span>
-              <span>Sub-Second Response</span>
-            </span>
-          </div>
-
-          <!-- Bottom caption -->
-          <div class="mt-5 pt-3 border-t border-black/5 flex items-center justify-between w-full text-[11px] text-neutral-500 font-mono z-10">
-            <span>✳ Keep your thought train moving.</span>
-            <span class="font-bold">LOCAL-FIRST AI</span>
-          </div>
-        </div>
-      </div>
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileMenu" class="mobile-menu" hidden>
+    <div class="mobile-menu-links">
+      <a href="#how-it-works" class="mobile-nav-link">How It Works</a>
+      <a href="#privacy" class="mobile-nav-link">Privacy</a>
+      <a href="#models" class="mobile-nav-link">Models</a>
+      <a href="#text-llm" class="mobile-nav-link">Text LLM</a>
+      <a href="#open-source" class="mobile-nav-link">Open Source</a>
+      <a href="#download" class="mobile-nav-link">Download</a>
     </div>
-  </section>
-
-  <!-- Highlights Bar -->
-  <section class="bg-ink text-white py-4 border-y border-black">
-    <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-around gap-4 text-xs sm:text-sm font-semibold tracking-wide">
-      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> MIT Open Source & Auditable</span>
-      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> 100% On-Device Inference</span>
-      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> Zero Cloud API Costs</span>
-      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> Full Offline Availability</span>
-      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> Verbal Filler Filtering</span>
-      <span class="flex items-center gap-2"><span class="text-limeAccent">✦</span> Password & Clipboard Guard</span>
+    <div class="mobile-menu-actions">
+      <a href="./" id="mobileLangSwitchBtn" data-lang-target="zh" class="nav-pill">中文</a>
+      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="nav-pill">GitHub &nearr;</a>
     </div>
-  </section>
+  </div>
 
-  <!-- 00 / PRIVACY & SECURITY FIRST -->
-  <section id="privacy" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-    <div class="space-y-3 max-w-3xl">
-      <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">00 / PRIVACY & SECURITY FIRST</div>
-      <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Your voice belongs to you, and only you.</h2>
-      <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        All acoustic transcription and LLM refinement happen inside Apple Silicon unified memory—zero internet required. The entire Swift codebase is open source under the MIT License so every privacy guarantee can be audited firsthand.
-      </p>
-    </div>
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>100% On-Device &middot; Works Offline &middot; MIT Open Source</span>
+          </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 shadow-sm hover:shadow-md transition space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🛡️</div>
-        <h3 class="text-xl font-bold">Zero Cloud Transmission</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Microphone streams are processed entirely in local RAM. Nothing is ever transmitted to remote cloud servers. Pull your Ethernet cable, toggle Airplane Mode—it keeps dictating.
-        </p>
-      </div>
+          <h1 class="hero-title">
+            Private, offline macOS dictation.
+            <span class="hero-title-accent">Your voice stays on your Mac.</span>
+          </h1>
 
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 shadow-sm hover:shadow-md transition space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔥</div>
-        <h3 class="text-xl font-bold">Zero Audio Storage</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Local models (Qwen3-ASR / Cohere Transcribe 2 / Whisper / SenseVoice) process audio buffers strictly in memory and release them immediately. When using built-in Apple Speech, a temporary WAV file is written briefly to the system temp directory and deleted right after recognition—no recordings are ever retained.
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 shadow-sm hover:shadow-md transition space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">💎</div>
-        <h3 class="text-xl font-bold">Zero API Cost or Quota Anxiety</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          No user accounts to register, no third-party API keys to configure, and zero per-token billing anxieties. Download or build from source and start speaking immediately.
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 shadow-sm hover:shadow-md transition space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔒</div>
-        <h3 class="text-xl font-bold">Secure Input & Transient Clipboard</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Dictation is automatically intercepted on secure password fields to prevent credential leaks. Injections use Concealed and Transient pasteboard markers to keep clipboard managers clean.
-        </p>
-      </div>
-    </div>
-
-    <div class="mt-6 flex flex-wrap items-center justify-end gap-5 text-sm font-semibold text-neutral-700">
-      <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="hover:text-ink underline">
-        Read Security & Privacy Policy (SECURITY.md) ↗
-      </a>
-      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hover:text-ink underline">
-        Inspect Source on GitHub ↗
-      </a>
-    </div>
-  </section>
-
-  <!-- 01 / DUAL-STAGE INTELLIGENCE -->
-  <section id="ai-refine" class="py-16 sm:py-24 bg-white border-y border-black/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div class="space-y-3 max-w-2xl">
-          <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">01 / DUAL-STAGE INTELLIGENCE</div>
-          <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Speech-to-text plus LLM refinement, side-by-side.</h2>
-          <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-            Spoken language naturally includes filler words, false starts, and repetitions. Voice Buddy relays acoustic transcription directly to local LLMs, refining spoken phrasing into polished written prose.
+          <p class="hero-lead">
+            Trigger your <strong>custom hotkey</strong> anywhere, speak naturally, and release. Voice Buddy runs both <strong>local acoustic ASR</strong> and <strong>on-device LLM refinement</strong> strictly inside Apple Silicon unified memory&mdash;working in Airplane Mode with zero cloud uploads and zero stored recordings.
           </p>
-        </div>
 
-        <!-- 5 Refinement Level Interactive Tabs -->
-        <div class="flex flex-col gap-1.5">
-          <span class="text-xs text-neutral-500 font-semibold">Try 5 Text Refinement Levels:</span>
-          <div class="inline-flex p-1 rounded-2xl bg-cream border border-black/10 text-xs sm:text-sm font-semibold flex-wrap" role="tablist" aria-label="Text Refinement Levels">
-            <button type="button" role="tab" id="tab-raw" aria-controls="polishedTextBox" aria-selected="false" data-level="raw" class="level-tab px-3 py-1.5 rounded-xl text-neutral-600 hover:text-ink transition">Original (Raw)</button>
-            <button type="button" role="tab" id="tab-light" aria-controls="polishedTextBox" aria-selected="true" data-level="light" class="level-tab px-3 py-1.5 rounded-xl bg-ink text-white shadow-sm transition">Light Polish (Level 1 · Default)</button>
-            <button type="button" role="tab" id="tab-moderate" aria-controls="polishedTextBox" aria-selected="false" data-level="moderate" class="level-tab px-3 py-1.5 rounded-xl text-neutral-600 hover:text-ink transition">Moderate (Level 2)</button>
-            <button type="button" role="tab" id="tab-deep" aria-controls="polishedTextBox" aria-selected="false" data-level="deep" class="level-tab px-3 py-1.5 rounded-xl text-neutral-600 hover:text-ink transition">Deep Polish (Level 3)</button>
-            <button type="button" role="tab" id="tab-rewrite" aria-controls="polishedTextBox" aria-selected="false" data-level="rewrite" class="level-tab px-3 py-1.5 rounded-xl text-neutral-600 hover:text-ink transition">Structured Summary (Level 4)</button>
+          <div class="hero-cta-group">
+            <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.11.0-macOS.dmg" data-vb-dmg class="btn btn-primary">
+              <span>&darr; Download <span data-vb-version>v1.11.0</span> (.dmg)</span>
+            </a>
+            <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="btn btn-secondary">
+              <span>Audit Source on GitHub &nearr;</span>
+            </a>
           </div>
-        </div>
-      </div>
 
-      <!-- Comparison Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Raw ASR Card -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-cream border border-black/10 flex flex-col justify-between space-y-4">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-neutral-200 text-neutral-700">Raw Acoustic Transcript (ASR)</span>
-              <span class="text-xs font-mono text-neutral-500">Example · Results vary by engine</span>
-            </div>
-            <blockquote id="rawTranscriptBox" class="text-base sm:text-lg text-neutral-600 leading-relaxed italic">
-              “um hey David so regarding next week's release schedule let's have a quick sync at two pm and QA team please have the test cases ready that's it”
-            </blockquote>
-          </div>
-          <div class="pt-3 border-t border-black/5 text-xs text-neutral-500">
-            Direct acoustic output · Includes verbal fillers & missing punctuation
-          </div>
-        </div>
-
-        <!-- Polished LLM Card -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-ink text-white border border-black flex flex-col justify-between space-y-4 shadow-xl">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-limeAccent text-ink" id="polCardBadge">Deterministic Local Rule Cleanup</span>
-              <span id="activeLevelTag" class="text-xs font-mono text-limeAccent">Local Rule Engine · Light Polish (Level 1 · Default)</span>
-            </div>
-            <blockquote id="polishedTextBox" class="text-lg sm:text-xl text-white font-semibold leading-relaxed">
-              “Hey David, regarding next week's release schedule, let's have a quick sync at 2 PM, and QA team please have the test cases ready.”
-            </blockquote>
-          </div>
-          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-emerald-300">
-            <span id="polCardFoot">✓ Instant deterministic local rule cleanup · Removes hesitations and normalizes spacing · Zero model memory overhead</span>
-            <span class="font-mono">Live Comparison in Results</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-5 rounded-2xl bg-lavender/60 border border-indigo-200 text-xs sm:text-sm text-neutral-700 flex items-center gap-3">
-        <span class="text-lg">✨</span>
-        <p>
-          <strong>5 Refinement Levels in Settings:</strong> Tailor the refinement depth anytime in Settings → General → Text Refinement: <strong>Original (Raw)</strong>, <strong>Light Polish (Level 1 · Local Rules)</strong>, <strong>Moderate (Level 2)</strong>, <strong>Deep Polish (Level 3)</strong>, or <strong>Structured Summary (Level 4)</strong>. Compare both versions side-by-side in Results anytime!
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 / THREE-STEP WORKFLOW -->
-  <section id="how" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-    <div class="space-y-3 max-w-2xl">
-      <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">02 / THREE-STEP WORKFLOW</div>
-      <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Effortless typing in three natural steps.</h2>
-      <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        Direct injection into the active cursor with automatic microphone routing and verified background media pause/resume.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
-        <div class="text-xs font-mono font-bold text-sageDark">STEP 01</div>
-        <h3 class="text-xl font-bold">Place Your Cursor</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Slack, Notion, VS Code, Terminal, WhatsApp, or Google Docs. Wherever your cursor rests, words appear directly.
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-mono font-bold text-sageDark">STEP 02</span>
-          <kbd class="px-2 py-0.5 text-xs font-mono bg-cream border border-black/15 rounded-md">⌃⇧V</kbd>
-        </div>
-        <h3 class="text-xl font-bold">Hold and Speak</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Hold Ctrl+Shift+V (⌃⇧V) in any app and release to finish. You can customize the shortcut or choose “Press to start / stop” under Global Shortcut Mode to start and stop with separate presses of the same shortcut.
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
-        <div class="text-xs font-mono font-bold text-sageDark">STEP 03</div>
-        <h3 class="text-xl font-bold">Release to Type</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          The moment you release, acoustic recognition and LLM refinement complete in milliseconds—typing words directly at your cursor and resuming paused media.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 / ON-DEVICE MODELS -->
-  <section id="models" class="py-16 sm:py-24 bg-white border-t border-black/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-      <div class="space-y-6">
-        <div class="space-y-3 max-w-3xl">
-          <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">03 / ON-DEVICE MODELS</div>
-          <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Switch Engines Freely, Tailored for Your Mac.</h2>
-          <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-            The main branch offers seven options across five engine families. Both Cohere models were added after v1.10.0.
-          </p>
-        </div>
-
-        <!-- Filter Buttons -->
-        <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold" role="group" aria-label="Model filters">
-          <button type="button" data-mfilter="all" aria-pressed="true" class="model-filter px-3.5 py-2 rounded-xl bg-ink text-white transition">All Options (7)</button>
-          <button type="button" data-mfilter="fast" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">⚡ 8GB/16GB Fast Pick</button>
-          <button type="button" data-mfilter="code" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">💻 Coding & Tech Mixed (0.6B / 1.7B)</button>
-          <button type="button" data-mfilter="multi" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">🌍 Multilingual</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- 1. Whisper Large v3 Turbo -->
-        <div data-mtags="all multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-xl font-extrabold">Whisper Large v3 Turbo</h3>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">CoreML · 980 MB</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 300~600ms</span>
-          </div>
-          <p class="text-sm font-semibold text-neutral-800">High-precision transcription for 90+ global languages, translation, and pure English.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Comprehensive coverage of major international languages</li>
-            <li>Accelerated via Apple Neural Engine (ANE) hardware</li>
-            <li>Optimized compilation on first run for ultra-fast standby calls</li>
+          <ul class="hero-trust-list">
+            <li><span class="trust-check" aria-hidden="true">&check;</span><span>Zero Cloud Transmission</span></li>
+            <li><span class="trust-check" aria-hidden="true">&check;</span><span>Airplane Mode Ready</span></li>
+            <li><span class="trust-check" aria-hidden="true">&check;</span><span>Apple Silicon (M1+) &middot; macOS 15.0+</span></li>
           </ul>
         </div>
 
-        <!-- 2. SenseVoice Small -->
-        <div data-mtags="all fast" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-xl font-extrabold">SenseVoice Small</h3>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">CoreML · 230 MB</p>
+        <!-- Live Dictation Overlay Showcase -->
+        <div class="hero-showcase" aria-label="Voice Buddy live dictation overlay demo">
+          <div class="showcase-bar">
+            <div class="showcase-bar-left">
+              <span class="window-dots" aria-hidden="true">
+                <span class="window-dot dot-red"></span>
+                <span class="window-dot dot-amber"></span>
+                <span class="window-dot dot-green"></span>
+              </span>
+              <span class="showcase-bar-text">Live Overlay</span>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-limeAccent text-ink text-xs font-mono font-bold">⚡⚡ 30~80ms Ultra-Fast</span>
+            <span class="showcase-offline-badge">AIRPLANE MODE &middot; 0 KB SENT</span>
           </div>
-          <p class="text-sm font-semibold text-neutral-800">Sub-100ms response with minimal RAM footprint for everyday chat.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Alibaba FunASR classic, instant on-screen typing on key release</li>
-            <li>Low memory overhead, runs effortlessly on 8GB / 16GB Macs</li>
-            <li>Ideal for instant messaging, quick replies, and voice notes</li>
-          </ul>
+
+          <div class="showcase-stage showcase-stage--static">
+            <span class="showcase-live-caption">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Real-Time Streaming &middot; Compact Auto-Scroll</span>
+            </span>
+            <img src="assets/dictation_en.png" width="1024" height="216" alt="Voice Buddy compact floating dictation overlay" class="showcase-static" loading="eager" fetchpriority="high" decoding="async" />
+          </div>
+
+          <div class="showcase-footer">
+            <div class="showcase-guards">
+              <span class="showcase-guard-pill"><b>&check;</b> Password Field Guard</span>
+              <span class="showcase-guard-pill"><b>&check;</b> Transient Pasteboard</span>
+              <span class="showcase-guard-pill"><b>&check;</b> Auto-Pause Media</span>
+            </div>
+            <div class="showcase-meta">
+              <span>Custom Hotkey (Hold / Toggle) &middot; Esc to Cancel</span>
+              <span>RAM-Only &middot; 0 KB Sent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 00 / On-Device Architecture (Centerpiece) -->
+    <section id="how-it-works" class="section section-surface">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">00 / ON-DEVICE ARCHITECTURE</span>
+          <h2 class="section-title">How your voice is processed &mdash; 100% inside your Mac.</h2>
+          <p class="section-desc">
+            Every step from microphone capture to ASR transcription, LLM text refinement, and safe cursor injection executes strictly inside Apple Silicon unified memory. Unplug Ethernet or turn on Airplane Mode &mdash; nothing breaks.
+          </p>
         </div>
 
-        <!-- 3. Qwen 3 ASR 0.6B -->
-        <div data-mtags="all code fast" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-xl font-extrabold">Qwen 3 ASR 0.6B</h3>
-                <span class="px-2 py-0.5 rounded-md bg-limeAccent text-ink text-[11px] font-bold">Recommended</span>
+        <div class="sandbox">
+          <div class="sandbox-header">
+            <span class="sandbox-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+              APPLE SILICON LOCAL SANDBOX &middot; UNIFIED MEMORY (MLX / COREML / ANE)
+            </span>
+            <span class="sandbox-badge">100% ON-DEVICE &middot; ZERO NETWORK</span>
+          </div>
+
+          <div class="pipeline-flow">
+            <!-- Stage 1 -->
+            <div class="stage-card">
+              <div class="stage-meta">
+                <span>STEP 01</span>
+                <span>INPUT</span>
               </div>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · 960 MB · ~1.0 GB Unified Memory</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-limeAccent text-ink text-xs font-mono font-bold">⚡ 200~400ms</span>
-          </div>
-          <p class="text-sm font-semibold text-neutral-800">Lightweight & fast · Best daily balance for programming, technical terms, and bilingual dictation.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Includes built-in 120+ developer, Git, Swift & AI contextual biasing terms</li>
-            <li>Minimal memory footprint, seamless on 8GB / 16GB Apple Silicon</li>
-            <li>Millisecond low-latency streaming with accurate code keyword recognition</li>
-          </ul>
-        </div>
-
-        <!-- 4. Qwen 3 ASR 1.7B -->
-        <div data-mtags="all code multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-xl font-extrabold">Qwen 3 ASR 1.7B</h3>
-                <span class="px-2 py-0.5 rounded-md bg-neutral-200 text-neutral-800 text-[11px] font-bold">Flagship Precision</span>
+              <h3 class="stage-title">Mic Capture</h3>
+              <p class="stage-desc">
+                Hold or toggle your custom hotkey. Audio streams into volatile RAM while background media pauses automatically.
+              </p>
+              <div class="stage-chips">
+                <span class="stage-chip">RAM buffer only (no disk)</span>
+                <span class="stage-chip">Auto-pause background media</span>
+                <span class="stage-chip">Esc key discards instantly</span>
               </div>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · 1.7 GB · ~1.8 GB Unified Memory</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 500~900ms</span>
-          </div>
-          <p class="text-sm font-semibold text-neutral-800">Flagship accuracy · Built for long complex sentences, technical seminars, and deep code reviews.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Includes built-in 120+ developer, Git, Swift & AI contextual biasing terms</li>
-            <li>Gold standard for lengthy technical lectures and code analysis</li>
-            <li>Deeply integrated with Apple Silicon Metal GPU unified memory</li>
-          </ul>
-        </div>
 
-        <!-- 5. Cohere Transcribe 2 Nano -->
-        <div data-mtags="all fast multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-xl font-extrabold">Cohere Transcribe 2 Nano</h3>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · ~510 MB · ~1.2 GB Unified Memory</p>
+            <div class="pipeline-connector" aria-hidden="true">
+              <span class="connector-arrow-h">&rarr;</span>
+              <span class="connector-arrow-v">&darr;</span>
+              <span>PCM in RAM</span>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 100~250ms</span>
-          </div>
-          <p class="text-sm font-semibold text-neutral-800">Choose Nano for quick everyday dictation and switching between Chinese and English.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>450M parameters and about a quarter of the download size of the 2B version</li>
-            <li>Auto-detects 14 languages including Chinese, English, Japanese and Korean</li>
-            <li>Clean mode can remove fillers even when you select Original</li>
-          </ul>
-        </div>
 
-        <!-- 6. Cohere Transcribe 2 (2B) -->
-        <div data-mtags="all multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-xl font-extrabold">Cohere Transcribe 2 (2B)</h3>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · ~2.2 GB · ~2.6 GB Unified Memory</p>
+            <!-- Stage 2 -->
+            <div class="stage-card stage-card--asr">
+              <div class="stage-meta">
+                <span>STAGE 1</span>
+                <span>ACOUSTIC ASR</span>
+              </div>
+              <h3 class="stage-title">Local Speech-to-Text</h3>
+              <p class="stage-desc">
+                On-device acoustic engines convert speech to raw text using Metal GPU or the Apple Neural Engine.
+              </p>
+              <div class="stage-chips">
+                <span class="stage-chip">Qwen 3 ASR / Cohere 2 (MLX)</span>
+                <span class="stage-chip">Whisper Turbo / SenseVoice</span>
+                <span class="stage-chip">120+ Git/Swift/AI bias terms</span>
+              </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 300~700ms</span>
-          </div>
-          <p class="text-sm font-semibold text-neutral-800">Try 2B for dictation in noisy rooms or when speaking farther from the microphone.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Suited to English, European languages and mixed-language speech</li>
-            <li>Auto-detects 14 languages including Chinese, English, Japanese and Korean</li>
-            <li>Clean mode can remove fillers even when you select Original</li>
-          </ul>
-        </div>
 
-        <!-- 7. Apple Speech -->
-        <div data-mtags="all fast" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-xl font-extrabold">Apple Speech</h3>
-              <p class="text-xs font-mono text-neutral-500 mt-0.5">System Native · 0 MB</p>
+            <div class="pipeline-connector" aria-hidden="true">
+              <span class="connector-arrow-h">&rarr;</span>
+              <span class="connector-arrow-v">&darr;</span>
+              <span>Raw Transcript</span>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 100~200ms</span>
+
+            <!-- Stage 3 -->
+            <div class="stage-card stage-card--llm">
+              <div class="stage-meta">
+                <span>STAGE 2</span>
+                <span>REFINEMENT</span>
+              </div>
+              <h3 class="stage-title">Local Rules or LLM</h3>
+              <p class="stage-desc">
+                Strips verbal fillers, fixes grammar &amp; punctuation, or restructures speech into clean written prose.
+              </p>
+              <div class="stage-chips">
+                <span class="stage-chip">Lvl 1: Local Rules (0 MB, &lt;5ms)</span>
+                <span class="stage-chip">Lvl 2&ndash;4: Qwen LLM (0.8B&ndash;4B)</span>
+                <span class="stage-chip">Side-by-side Results Center</span>
+              </div>
+            </div>
+
+            <div class="pipeline-connector" aria-hidden="true">
+              <span class="connector-arrow-h">&rarr;</span>
+              <span class="connector-arrow-v">&darr;</span>
+              <span>Clean Text</span>
+            </div>
+
+            <!-- Stage 4 -->
+            <div class="stage-card">
+              <div class="stage-meta">
+                <span>STEP 04</span>
+                <span>OUTPUT</span>
+              </div>
+              <h3 class="stage-title">Safe Cursor Output</h3>
+              <p class="stage-desc">
+                Inserts directly at your active cursor, releases audio RAM immediately, and resumes paused media.
+              </p>
+              <div class="stage-chips">
+                <span class="stage-chip">Password field auto-block</span>
+                <span class="stage-chip">Concealed + Transient tag</span>
+                <span class="stage-chip">Audio RAM freed instantly</span>
+              </div>
+            </div>
           </div>
-          <p class="text-sm font-semibold text-neutral-800">macOS built-in dictation service (requires macOS Dictation enabled), zero disk space, zero download needed.</p>
-          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
-            <li>Ready to use out of the box with zero model downloads</li>
-            <li>Native system-level integration, ultra-lightweight</li>
-            <li>Energy efficient with 24/7 low-power standby</li>
-          </ul>
+
+          <div class="airgap-strip">
+            <span class="airgap-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              OUTSIDE BOUNDARY &mdash; COMPLETELY DISCONNECTED
+            </span>
+            <div class="airgap-items">
+              <span><b>&times;</b> Zero Cloud Servers</span>
+              <span><b>&times;</b> Zero Audio Uploads</span>
+              <span><b>&times;</b> Zero Accounts / API Keys</span>
+              <span><b>&times;</b> Zero Telemetry</span>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <p class="text-sm text-neutral-600 leading-relaxed">On the main branch after v1.10.0, Qwen3-ASR and Apple Speech also support Cursor Context Capture. Off by default, it reads nearby text or visible labels in supported windows on your Mac to help recognize names. It skips password fields.</p>
-
-      <div class="p-5 rounded-2xl bg-cream border border-black/10 text-xs sm:text-sm text-neutral-700 flex items-center gap-3">
-        <span class="text-xl">🧠</span>
-        <p>
-          <strong>On-Device Language Models:</strong> Paired with on-device Qwen LLMs (Qwen 3.5 0.8B INT5/INT8, Qwen 3 1.7B, Qwen 3 4B), providing private text restructuring and punctuation cleanup across all acoustic engines.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 / OPEN SOURCE & COMMUNITY -->
-  <section id="open-source" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-    <div class="space-y-3 max-w-3xl">
-      <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">04 / OPEN SOURCE & COMMUNITY</div>
-      <h2 class="text-3xl sm:text-4xl font-black tracking-tight">100% open source, transparent and auditable.</h2>
-      <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-        Voice Buddy is completely open-sourced under the <strong class="text-ink">MIT License</strong> in the unified <code class="font-mono">zfdang/voice-buddy</code> repository—bringing the native macOS app source, test suites, documentation, and website together in one place.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">📄</div>
-        <h3 class="text-xl font-bold">MIT Licensed & Auditable</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Every line covering audio capture, on-device inference, and pasteboard protection is open for inspection—verify our privacy guarantees directly in code.
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🛠️</div>
-        <h3 class="text-xl font-bold">Native Swift / MLX Stack</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Built with Swift 6, SwiftUI, AppKit, CoreML, and Apple MLX, backed by unit tests, a deterministic media playback controller, and Sparkle updates.
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🤝</div>
-        <h3 class="text-xl font-bold">Built with the Community</h3>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Report bugs, propose new model integrations, or submit Pull Requests on GitHub to help shape local-first voice input on macOS.
-        </p>
-      </div>
-    </div>
-
-    <!-- Build from Source Terminal Block -->
-    <div class="oss-terminal">
-      <div class="oss-terminal-bar">
-        <div class="oss-terminal-dots" aria-hidden="true">
-          <span class="oss-terminal-dot oss-terminal-dot--red"></span>
-          <span class="oss-terminal-dot oss-terminal-dot--amber"></span>
-          <span class="oss-terminal-dot oss-terminal-dot--green"></span>
+    <!-- 01 / Privacy Guarantees & macOS Craft -->
+    <section id="privacy" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">01 / PRIVACY GUARANTEES &amp; MACOS CRAFT</span>
+          <h2 class="section-title">Auditable privacy, engineered down to the pasteboard.</h2>
+          <p class="section-desc">
+            Every privacy boundary is enforced in native Swift 6 and openly auditable in the MIT repository &mdash; no trust-me claims required.
+          </p>
         </div>
-        <span class="oss-terminal-title">Build from Source · Xcode 26+ / Swift 6.2+ / macOS 15.0+</span>
-      </div>
-      <pre class="oss-terminal-pre"><code><span class="oss-terminal-cmd">git clone</span> https://github.com/zfdang/voice-buddy.git
-<span class="oss-terminal-cmd">cd</span> voice-buddy
-<span class="oss-terminal-cmd">DEVELOPER_DIR=</span>/Applications/Xcode.app/Contents/Developer swift test
-<span class="oss-terminal-cmd">./build.sh</span> --open</code></pre>
-    </div>
 
-    <div class="oss-links-row">
-      <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="oss-link-chip">GitHub Repository ↗</a>
-      <a href="https://github.com/zfdang/voice-buddy/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="oss-link-chip">Contributing Guide ↗</a>
-      <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="oss-link-chip">Security Policy ↗</a>
-      <a href="https://github.com/zfdang/voice-buddy/blob/main/LICENSE" target="_blank" rel="noopener" class="oss-link-chip">MIT License ↗</a>
-    </div>
-  </section>
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="bento-head">
+              <span class="bento-icon bento-icon--emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+              <h3 class="bento-title">True Offline &amp; Zero Cloud Transmission</h3>
+            </div>
+            <p class="bento-text">
+              All acoustic and LLM inference runs locally inside Apple Silicon unified memory. Toggle Airplane Mode on a flight or work on confidential code &mdash; zero packets ever leave your Mac.
+            </p>
+            <div class="bento-tags">
+              <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="code-pill">SECURITY.md &nearr;</a>
+              <span class="code-pill">100% Offline</span>
+            </div>
+          </article>
 
-  <!-- Sister Project Link: Remote Buddy -->
-  <section class="py-12 max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="rounded-3xl bg-gradient-to-r from-[#EBF5FF] to-[#F3F8FF] border border-sky-200 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-center justify-center p-2 shrink-0 overflow-hidden">
-          <img src="assets/remote_buddy_color_512.png" width="48" height="48" alt="Remote Buddy Logo" class="w-full h-full object-contain" loading="lazy" decoding="async" />
+          <article class="bento-card">
+            <div class="bento-head">
+              <span class="bento-icon bento-icon--indigo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <h3 class="bento-title">Zero Audio Storage &amp; Password Guard</h3>
+            </div>
+            <p class="bento-text">
+              Local models process audio strictly in RAM and release buffers immediately (Apple Speech deletes its temporary WAV right after recognition). Dictation auto-blocks inside secure password fields.
+            </p>
+            <div class="bento-tags">
+              <span class="code-pill">RAM-Only Buffers</span>
+              <span class="code-pill">AXSecureTextField Guard</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-head">
+              <span class="bento-icon bento-icon--emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </span>
+              <h3 class="bento-title">Transient Pasteboard Protection</h3>
+            </div>
+            <p class="bento-text">
+              Cursor injection tags the macOS pasteboard with Concealed and Transient markers so clipboard managers like Raycast, Paste, and Maccy never log or expose your dictated text.
+            </p>
+            <div class="bento-tags">
+              <span class="code-pill">ConcealedType</span>
+              <span class="code-pill">TransientType</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-head">
+              <span class="bento-icon bento-icon--slate" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </span>
+              <h3 class="bento-title">Deterministic Media Pause &amp; Ergonomics</h3>
+            </div>
+            <p class="bento-text">
+              A dual-layer verified media controller pauses background playback while you speak and resumes cleanly on release. Supports custom hotkeys (Hold-to-Talk or Toggle), Esc instant cancel, and Sparkle-signed updates.
+            </p>
+            <div class="bento-tags">
+              <a href="https://github.com/zfdang/voice-buddy/blob/main/docs/media-playback-control.md" target="_blank" rel="noopener" class="code-pill">docs/media-playback-control.md &nearr;</a>
+            </div>
+          </article>
         </div>
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 uppercase tracking-wider">SISTER PROJECT · THE PERFECT PAIR</div>
-          <h3 class="text-xl font-extrabold text-ink">Use with Remote Buddy</h3>
-          <p class="text-xs sm:text-sm text-neutral-600 max-w-xl">
-            Transform Xiaomi Bluetooth voice remotes or Chromecast remotes into wireless virtual microphones and hotkey controllers. Lean back in your chair and trigger Voice Buddy with a single thumb click.
+      </div>
+    </section>
+
+    <!-- 02 / On-Device Models -->
+    <section id="models" class="section section-surface">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">02 / ON-DEVICE MODELS</span>
+          <h2 class="section-title">Choose your local ASR engine in 3 seconds.</h2>
+          <p class="section-desc">
+            Download models once inside Settings and run completely offline forever. Seven acoustic options across five engine families &mdash; pair any of them with Stage 2 local rules or Text LLMs below.
+          </p>
+        </div>
+
+        <!-- 3-Second Quick Picker -->
+        <div class="picker-grid">
+          <div class="picker-card picker-card--recommended">
+            <span class="picker-badge">Recommended &middot; Daily Dev &amp; Bilingual</span>
+            <h3 class="picker-name">Qwen 3 ASR 0.6B</h3>
+            <div class="picker-spec">MLX 8-bit &middot; 960 MB &middot; 200&ndash;400ms</div>
+            <p class="picker-desc">
+              Best daily balance for coding, technical terms (120+ Git/Swift/AI bias terms), and smooth EN/CN dictation on 8GB&ndash;16GB Macs.
+            </p>
+          </div>
+
+          <div class="picker-card">
+            <span class="picker-badge">Ultra-Fast &middot; 8GB Mac Chat</span>
+            <h3 class="picker-name">SenseVoice Small</h3>
+            <div class="picker-spec">CoreML &middot; 230 MB &middot; 30&ndash;80ms</div>
+            <p class="picker-desc">
+              Sub-100ms instant response with tiny memory overhead &mdash; ideal for everyday chat and quick voice notes on 8GB Macs.
+            </p>
+          </div>
+
+          <div class="picker-card">
+            <span class="picker-badge">Multilingual &middot; 90+ Languages</span>
+            <h3 class="picker-name">Whisper Large v3 Turbo</h3>
+            <div class="picker-spec">CoreML ANE &middot; 980 MB &middot; 300&ndash;600ms</div>
+            <p class="picker-desc">
+              Accelerated on the Apple Neural Engine for high-accuracy global transcription, translation, and pure English workflows.
+            </p>
+          </div>
+        </div>
+
+        <!-- Full 7-Option Spec Table -->
+        <div class="table-wrap">
+          <table class="models-table">
+            <thead>
+              <tr>
+                <th>Stage 1 Acoustic Engine</th>
+                <th>Runtime &amp; Footprint</th>
+                <th>Latency</th>
+                <th>Best Suited For</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="model-name-cell">Qwen 3 ASR 0.6B <span class="inline-badge">Default Pick</span></td>
+                <td class="mono-cell">MLX 8-bit &middot; 960 MB (~1.0 GB RAM)</td>
+                <td class="mono-cell">200&ndash;400ms</td>
+                <td>Daily programming, bilingual EN/CN dictation, 120+ built-in dev terms</td>
+              </tr>
+              <tr>
+                <td class="model-name-cell">Qwen 3 ASR 1.7B</td>
+                <td class="mono-cell">MLX 8-bit &middot; 1.7 GB (~1.8 GB RAM)</td>
+                <td class="mono-cell">500&ndash;900ms</td>
+                <td>Long technical seminars, complex sentences, deep code reviews</td>
+              </tr>
+              <tr>
+                <td class="model-name-cell">Cohere Transcribe 2 Nano</td>
+                <td class="mono-cell">MLX 8-bit &middot; ~510 MB (~1.2 GB RAM)</td>
+                <td class="mono-cell">100&ndash;250ms</td>
+                <td>Fast everyday dictation, auto-detects 14 languages (EN/CN/JP/KR &amp; EU), built-in clean mode</td>
+              </tr>
+              <tr>
+                <td class="model-name-cell">Cohere Transcribe 2 (2B)</td>
+                <td class="mono-cell">MLX 8-bit &middot; ~2.2 GB (~2.6 GB RAM)</td>
+                <td class="mono-cell">300&ndash;700ms</td>
+                <td>Noisy rooms or far-field mic input, 14 languages auto-detect, strong European &amp; mixed speech</td>
+              </tr>
+              <tr>
+                <td class="model-name-cell">SenseVoice Small</td>
+                <td class="mono-cell">CoreML &middot; 230 MB</td>
+                <td class="mono-cell">30&ndash;80ms</td>
+                <td>Ultra-low-latency IM replies and 8GB Apple Silicon Macs (CN/EN/Cantonese/JP/KR)</td>
+              </tr>
+              <tr>
+                <td class="model-name-cell">Whisper Large v3 Turbo</td>
+                <td class="mono-cell">CoreML (ANE) &middot; 980 MB</td>
+                <td class="mono-cell">300&ndash;600ms</td>
+                <td>90+ international languages, translation, and pure English accuracy</td>
+              </tr>
+              <tr>
+                <td class="model-name-cell">Apple Speech</td>
+                <td class="mono-cell">System Native &middot; 0 MB</td>
+                <td class="mono-cell">100&ndash;200ms</td>
+                <td>Zero-download standby using built-in macOS Dictation (temp WAV deleted right after)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="models-note">
+          <p>
+            <strong>Cursor Context Capture:</strong>
+            Optional and off by default for Qwen3-ASR and Apple Speech. When enabled, reads nearby text or visible window labels locally to improve proper-noun recognition. Always skips password fields.
           </p>
         </div>
       </div>
-      <div class="flex items-center gap-3 shrink-0">
-        <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition">
-          Visit remote.zfdang.com ↗
-        </a>
-        <a href="https://github.com/zfdang/remote-buddy" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-50 text-ink border border-black/10 text-xs sm:text-sm font-semibold transition">
-          GitHub ↗
-        </a>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Download Section -->
-  <section id="download" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="rounded-[32px] bg-ink text-white p-8 sm:p-14 text-center space-y-6 relative overflow-hidden">
-      <div class="flex items-center justify-center">
-        <div class="w-20 h-20 rounded-2xl bg-white/10 p-2.5 border border-white/15 shadow-2xl backdrop-blur-sm">
-          <img src="assets/voice_buddy_color_512.png" width="64" height="64" alt="Voice Buddy Mascot" class="w-full h-full object-contain" loading="lazy" decoding="async" />
+    <!-- 03 / On-Device Text LLM -->
+    <section id="text-llm" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">03 / ON-DEVICE TEXT LLM</span>
+          <h2 class="section-title">Speak naturally. Watch raw ASR become clean text locally.</h2>
+          <p class="section-desc">
+            Compare Stage 1 acoustic output against Stage 2 refinement side-by-side in the Results Center &mdash; from zero-RAM deterministic rules (the out-of-the-box default) to on-device Qwen LLM rewrites.
+          </p>
+        </div>
+
+        <div class="demo-controls">
+          <div class="segmented-group" role="tablist" aria-label="Text refinement levels">
+            <button type="button" role="tab" id="tab-raw" aria-controls="polishedTextBox" aria-selected="false" data-level="raw" class="seg-btn level-btn">Original Raw</button>
+            <button type="button" role="tab" id="tab-light" aria-controls="polishedTextBox" aria-selected="false" data-level="light" class="seg-btn level-btn">Lvl 1 &middot; Default (0 MB Rules)</button>
+            <button type="button" role="tab" id="tab-moderate" aria-controls="polishedTextBox" aria-selected="true" data-level="moderate" class="seg-btn level-btn is-active">Lvl 2 &middot; Moderate (Qwen LLM)</button>
+            <button type="button" role="tab" id="tab-deep" aria-controls="polishedTextBox" aria-selected="false" data-level="deep" class="seg-btn level-btn">Lvl 3 &middot; Deep</button>
+            <button type="button" role="tab" id="tab-rewrite" aria-controls="polishedTextBox" aria-selected="false" data-level="rewrite" class="seg-btn level-btn">Lvl 4 &middot; Summary</button>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="Demo scenario">
+            <button type="button" data-scenario="coding" aria-pressed="true" class="seg-btn scenario-btn is-active">Vibe Coding</button>
+            <button type="button" data-scenario="sync" aria-pressed="false" class="seg-btn scenario-btn">Team Sync</button>
+          </div>
+        </div>
+
+        <div class="diff-grid">
+          <div class="diff-card diff-card--raw">
+            <div>
+              <div class="diff-card-head">
+                <span id="rawCardTitle" class="diff-card-title">Stage 1 &middot; Raw Acoustic Output</span>
+                <div class="diff-meta-row">
+                  <span id="rawLatencyPill" class="diff-pill">~240ms</span>
+                  <span id="rawEnginePill" class="diff-pill">Qwen 3 ASR 0.6B &middot; Local MLX</span>
+                </div>
+              </div>
+              <blockquote id="rawTranscriptBox" class="diff-quote diff-quote--raw">
+                &ldquo;uh hey let's do a git rebase onto main first and um make sure the swift ui pasteboard uses concealed type so maccy doesn't save it yeah that's it&rdquo;
+              </blockquote>
+            </div>
+            <div id="rawCardFoot" class="diff-foot">
+              Direct acoustic transcript &middot; Includes verbal fillers &amp; missing punctuation
+            </div>
+          </div>
+
+          <div id="refinedCard" class="diff-card diff-card--refined is-llm">
+            <div>
+              <div class="diff-card-head">
+                <span id="refinedCardTitle" class="diff-card-title">Stage 2 &middot; Local Qwen LLM Polish (Level 2)</span>
+                <div class="diff-meta-row">
+                  <span id="refinedEnginePill" class="diff-pill diff-pill--engine">Qwen 3.5 0.8B &middot; On-Device</span>
+                </div>
+              </div>
+              <blockquote id="polishedTextBox" class="diff-quote diff-quote--refined">
+                &ldquo;Let's rebase onto main first, and ensure the SwiftUI pasteboard uses ConcealedType so Maccy doesn't record the snippet.&rdquo;
+              </blockquote>
+            </div>
+            <div id="refinedCardFoot" class="diff-foot">
+              &check; On-device Qwen LLM &middot; Preserves intent while tightening grammar and technical casing &middot; Re-test any level in Results Center
+            </div>
+          </div>
+        </div>
+
+        <div class="models-note">
+          <p>
+            <strong>Stage 2 Local Qwen LLM Companion (Optional for Levels 2&ndash;4):</strong>
+            Qwen 3.5 0.8B INT5 (494 MB) &middot; Qwen 3.5 0.8B INT8 (763 MB) &middot; Qwen 3 1.7B 4-bit (923 MB) &middot; Qwen 3 4B 4-bit (2.26 GB). Level 1 uses pure local deterministic rules with 0 MB LLM memory.
+          </p>
         </div>
       </div>
-      <div class="text-xs font-mono uppercase tracking-widest text-limeAccent font-bold">READY TO GET STARTED?</div>
-      <h2 class="text-3xl sm:text-5xl font-black tracking-tight">Let your thoughts flow freely.</h2>
-      <p class="text-neutral-300 text-sm sm:text-lg max-w-xl mx-auto">
-        100% on-device inference · MIT open source · Zero cloud costs · Download or build from source today.
-      </p>
+    </section>
 
-      <div class="pt-2 flex flex-wrap items-center justify-center gap-4">
-        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.dmg" class="px-7 py-4 rounded-2xl bg-limeAccent text-ink hover:brightness-95 font-extrabold text-sm sm:text-base transition shadow-lg">
-          <span>↓ Download Voice Buddy <span data-vb-version>v1.8.1</span> (.dmg)</span>
-        </a>
-        <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.8.1-macOS.zip" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-sm sm:text-base transition">
-          ZIP Portable
-        </a>
-        <a href="https://github.com/zfdang/voice-buddy/releases/tag/v1.8.1" target="_blank" rel="noopener" class="px-5 py-4 rounded-2xl text-neutral-300 hover:text-white text-sm font-medium underline">
-          Release Notes (<span data-vb-version>v1.8.1</span>) ↗
-        </a>
-      </div>
+    <!-- 04 / Open Source + Remote Buddy -->
+    <section id="open-source" class="section section-surface">
+      <div class="container">
+        <div class="split-grid">
+          <!-- Left: MIT Open Source Terminal Card -->
+          <div class="oss-card">
+            <span class="eyebrow">04 / MIT OPEN SOURCE</span>
+            <h2 class="oss-title">Verify every privacy boundary in code.</h2>
+            <p class="oss-desc">
+              Native Swift 6, SwiftUI, AppKit, CoreML, and Apple MLX &mdash; app source, unit tests, security docs, and website unified in <strong>zfdang/voice-buddy</strong>.
+            </p>
 
-      <div class="download-sub-links">
-        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener">Browse Source on GitHub ↗</a>
-        <a href="https://github.com/zfdang/voice-buddy/releases" target="_blank" rel="noopener">All Releases ↗</a>
-      </div>
+            <div class="terminal-box">
+              <div class="terminal-bar">
+                <span class="terminal-bar-label">Xcode 26+ / Swift 6.2+ / macOS 15.0+</span>
+                <button type="button" id="copyBuildCmdBtn" class="copy-btn" data-copy-label="Copy" data-copied-label="Copied!">Copy</button>
+              </div>
+              <pre class="terminal-pre"><code id="buildCmdText" data-copy-text="git clone https://github.com/zfdang/voice-buddy.git
+cd voice-buddy
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+./build.sh --open"><span class="term-prompt">$ </span><span class="term-cmd">git clone</span> https://github.com/zfdang/voice-buddy.git
+<span class="term-prompt">$ </span><span class="term-cmd">cd</span> voice-buddy
+<span class="term-prompt">$ </span><span class="term-cmd">DEVELOPER_DIR=</span>/Applications/Xcode.app/Contents/Developer swift test
+<span class="term-prompt">$ </span><span class="term-cmd">./build.sh</span> --open</code></pre>
+            </div>
 
-      <div class="text-xs text-neutral-400 font-mono pt-2">
-        Designed for Apple Silicon (M1+) · macOS 15.0+ · MIT License
+            <p class="oss-note">
+              Just want to use it? Download the signed <code>.dmg</code> below &mdash; Xcode is only needed to build from source. Free under MIT with zero accounts or API keys.
+            </p>
+
+            <div class="oss-links">
+              <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="oss-link">GitHub Repo &nearr;</a>
+              <a href="https://github.com/zfdang/voice-buddy/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="oss-link">CONTRIBUTING.md &nearr;</a>
+              <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="oss-link">SECURITY.md &nearr;</a>
+              <a href="https://github.com/zfdang/voice-buddy/blob/main/LICENSE" target="_blank" rel="noopener" class="oss-link">MIT License &nearr;</a>
+            </div>
+          </div>
+
+          <!-- Right: Sister Project Remote Buddy -->
+          <div class="sister-card">
+            <div class="sister-header">
+              <div class="sister-mascot">
+                <img src="assets/remote_buddy_color_512.png" width="50" height="50" alt="Remote Buddy Mascot" loading="lazy" decoding="async" />
+              </div>
+              <div class="sister-header-text">
+                <span class="sister-eyebrow">Sister Project &middot; The Perfect Pair</span>
+                <h2 class="sister-title">Lean back with Remote Buddy.</h2>
+              </div>
+            </div>
+            <p class="sister-desc">
+              Turn a Xiaomi Bluetooth voice remote or Chromecast remote into a wireless virtual mic and hotkey controller for hands-free offline dictation.
+            </p>
+            <ul class="sister-points">
+              <li><b>&check;</b><span>Works with Xiaomi Bluetooth &amp; Chromecast voice remotes</span></li>
+              <li><b>&check;</b><span>Wireless virtual mic + customizable hotkey in one thumb click</span></li>
+              <li><b>&check;</b><span>Pairs seamlessly with 100% offline Voice Buddy dictation</span></li>
+            </ul>
+            <div class="sister-actions">
+              <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="btn btn-dark">Explore remote.zfdang.com &nearr;</a>
+              <a href="https://github.com/zfdang/remote-buddy" target="_blank" rel="noopener" class="btn btn-secondary">GitHub &nearr;</a>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="download" class="final-cta">
+      <div class="container">
+        <h2 class="cta-title">Keep your voice on your Mac. Work offline anywhere.</h2>
+        <p class="cta-meta">
+          100% On-Device ASR &amp; LLM &middot; Apple Silicon (M1+) &middot; macOS 15.0+ &middot; MIT Open Source
+        </p>
+        <div class="cta-buttons">
+          <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.11.0-macOS.dmg" data-vb-dmg class="btn btn-primary">
+            <span>&darr; Download Voice Buddy <span data-vb-version>v1.11.0</span> (.dmg)</span>
+          </a>
+          <a href="https://myvoicebuddy.com/downloads/Voice-Buddy-v1.11.0-macOS.zip" data-vb-zip class="btn btn-secondary">
+            Portable .zip
+          </a>
+          <a href="https://myvoicebuddy.com/downloads/SHA256SUMS.txt" data-vb-checksums target="_blank" rel="noopener" class="btn btn-secondary">
+            SHA256SUMS &nearr;
+          </a>
+          <a href="https://github.com/zfdang/voice-buddy/releases/tag/v1.11.0" data-vb-release target="_blank" rel="noopener" class="btn btn-secondary">
+            Release Notes (<span data-vb-version>v1.11.0</span>) &nearr;
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- Footer -->
-  <footer class="border-t border-black/10 py-10 text-xs sm:text-sm text-neutral-600">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 footer-bar">
+  <footer class="footer">
+    <div class="container footer-inner">
       <div class="footer-brand">
-        <div class="w-7 h-7 rounded-lg bg-white border border-black/10 p-0.5 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
-          <img src="assets/voice_buddy_color_512.png" width="28" height="28" alt="Voice Buddy Mascot" class="w-full h-full object-contain" loading="lazy" decoding="async" />
-        </div>
-        <span class="font-extrabold text-ink footer-brand-name">voice buddy.</span>
-        <span class="footer-tagline">MIT open-source · 100% on-device macOS voice dictation</span>
+        <span class="footer-logo">
+          <img src="assets/voice_buddy_color_512.png" width="20" height="20" alt="Voice Buddy Mascot" loading="lazy" decoding="async" />
+        </span>
+        <strong>voice buddy.</strong>
+        <span>&middot; Privacy-first, 100% on-device macOS dictation (MIT)</span>
       </div>
-      <div class="footer-links font-medium">
-        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener" class="hover:text-ink">GitHub ↗</a>
-        <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener" class="hover:text-ink">Security ↗</a>
-        <a href="https://github.com/zfdang/voice-buddy/issues" target="_blank" rel="noopener" class="hover:text-ink">Issues ↗</a>
-        <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="hover:text-ink">Remote Buddy ↗</a>
+      <div class="footer-links">
+        <a href="https://github.com/zfdang/voice-buddy" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/zfdang/voice-buddy/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>
+        <a href="https://github.com/zfdang/voice-buddy/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>
+        <a href="https://github.com/zfdang/voice-buddy/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://remote.zfdang.com/" target="_blank" rel="noopener">Remote Buddy</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // Language Switcher preserving URL anchor
-    const langBtn = document.getElementById('langSwitchBtn');
-    if (langBtn) {
-      langBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        try { localStorage.setItem('vb_lang', 'zh'); } catch(err) {}
-        window.location.href = './' + (window.location.hash || '');
-      });
-    }
-
-    // 5 Refinement Levels Samples & Footers
-    const refineSamples = {
-      raw: `“um hey David so regarding next week's release schedule let's have a quick sync at two pm and QA team please have the test cases ready that's it”`,
-      light: `“Hey David, regarding next week's release schedule, let's have a quick sync at 2 PM, and QA team please have the test cases ready.”`,
-      moderate: `“Hey David, regarding next week's release schedule, let's hold a quick sync at 2:00 PM. QA team, please prepare the test cases.”`,
-      deep: `“Hi David, regarding the release schedule for next week, let's convene a sync today at 2:00 PM. The QA team should have all test cases prepared.”`,
-      rewrite: `“【Meeting: Next Week Release Schedule】\n• Time: Today at 2:00 PM\n• Agenda: Review release milestones\n• Action Item: QA team to prepare test cases”`
-    };
-
-    const levelFooters = {
-      raw: '— Direct acoustic output · No local LLM or rule-based processing',
-      light: '✓ Instant deterministic local rule cleanup · Removes hesitations and normalizes spacing · Zero model memory overhead',
-      moderate: '✓ On-device model optimization · Accurate punctuation and grammar refinement while preserving verbatim words',
-      deep: '✓ Deep structural rewriting · Fixes false starts, verbal slips, and conversational flow into polished prose',
-      rewrite: '✓ Structured summary · Extracts key takeaways into formatted bullet points for formal reporting'
-    };
-
-    // 5-Level Refinement Switcher
-    document.querySelectorAll('.level-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const level = btn.getAttribute('data-level');
-        document.querySelectorAll('.level-tab').forEach(b => {
-          b.className = 'level-tab px-3 py-1.5 rounded-xl text-neutral-600 hover:text-ink transition';
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.className = 'level-tab px-3 py-1.5 rounded-xl bg-ink text-white shadow-sm transition';
-        btn.setAttribute('aria-selected', 'true');
-
-        document.getElementById('polishedTextBox').textContent = refineSamples[level];
-        const badgeEl = document.getElementById('polCardBadge');
-        const tagEl = document.getElementById('activeLevelTag');
-        if (level === 'raw') {
-          if (badgeEl) badgeEl.textContent = 'Direct Acoustic Output (Raw)';
-          if (tagEl) tagEl.textContent = 'Text Model: Bypassed (Direct Acoustic Output)';
-        } else if (level === 'light') {
-          if (badgeEl) badgeEl.textContent = 'Deterministic Local Rule Cleanup';
-          if (tagEl) tagEl.textContent = 'Local Rule Engine · ' + btn.textContent;
-        } else {
-          if (badgeEl) badgeEl.textContent = 'AI Refined & Polished Text';
-          if (tagEl) tagEl.textContent = 'Local Qwen LLM · ' + btn.textContent;
-        }
-
-        const footEl = document.getElementById('polCardFoot');
-        if (footEl && levelFooters[level]) {
-          footEl.textContent = levelFooters[level];
-        }
-      });
-    });
-
-    // Model Filter
-    document.querySelectorAll('.model-filter').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tag = btn.getAttribute('data-mfilter');
-        document.querySelectorAll('.model-filter').forEach(b => {
-          b.className = 'model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition';
-          b.setAttribute('aria-pressed', 'false');
-        });
-        btn.className = 'model-filter px-3.5 py-2 rounded-xl bg-ink text-white transition';
-        btn.setAttribute('aria-pressed', 'true');
-
-        document.querySelectorAll('.model-card').forEach(card => {
-          const tags = card.getAttribute('data-mtags').split(' ');
-          card.style.display = tags.includes(tag) ? 'block' : 'none';
-        });
-      });
-    });
-
-    // Prefer Pages domain mirror for direct downloads and sync latest version badges
-    fetch('downloads/latest.json', { cache: 'no-store' })
-      .then(res => res.json())
-      .then(data => {
-        if (!data) return;
-        if (data.tag) {
-          document.querySelectorAll('[data-vb-version]').forEach(el => el.textContent = data.tag);
-        }
-        if (data.releasesUrl) {
-          document.querySelectorAll('a[href*="/releases/tag/"]').forEach(el => el.href = data.releasesUrl);
-        }
-        if (data.packages) {
-          if (data.packages.dmg && data.packages.dmg.url) {
-            document.querySelectorAll('a[href*=".dmg"]').forEach(el => el.href = data.packages.dmg.url);
+    window.VB_DEMO_DATA = {
+      defaultScenario: 'coding',
+      defaultLevel: 'moderate',
+      scenarios: {
+        coding: {
+          rawTitle: 'Stage 1 · Raw Acoustic Output',
+          rawLatency: '~240ms',
+          rawEngine: 'Qwen 3 ASR 0.6B · Local MLX',
+          rawText: '“uh hey let\'s do a git rebase onto main first and um make sure the swift ui pasteboard uses concealed type so maccy doesn\'t save it yeah that\'s it”',
+          rawFoot: 'Direct acoustic transcript · Includes verbal fillers & missing punctuation',
+          levels: {
+            raw: {
+              title: 'Stage 2 · Bypassed (Original Raw)',
+              badge: 'LLM Off · 0 MB',
+              text: '“uh hey let\'s do a git rebase onto main first and um make sure the swift ui pasteboard uses concealed type so maccy doesn\'t save it yeah that\'s it”',
+              foot: '— Direct acoustic output · Zero rule or LLM processing applied'
+            },
+            light: {
+              title: 'Stage 2 · Light Cleanup (Level 1 · Default)',
+              badge: 'Local Rules · 0 MB · <5ms',
+              text: '“hey let\'s do a git rebase onto main first and make sure the swift ui pasteboard uses concealed type so maccy doesn\'t save it yeah that\'s it”',
+              foot: '✓ Default out of the box · Deterministic local rule engine trims isolated fillers & spacing with zero LLM RAM'
+            },
+            moderate: {
+              title: 'Stage 2 · Local Qwen LLM Polish (Level 2)',
+              badge: 'Qwen 3.5 0.8B · On-Device',
+              text: '“Let\'s rebase onto main first, and ensure the SwiftUI pasteboard uses ConcealedType so Maccy doesn\'t record the snippet.”',
+              foot: '✓ On-device Qwen LLM · Preserves intent while tightening grammar and technical casing · Re-test any level in Results Center'
+            },
+            deep: {
+              title: 'Stage 2 · Deep Polish (Level 3)',
+              badge: 'Qwen 3 1.7B · On-Device',
+              text: '“First, let\'s rebase this branch onto main. Before merging, verify that the SwiftUI pasteboard writes ConcealedType so Maccy excludes the dictated snippet from history.”',
+              foot: '✓ Deep structural rewrite · Turns casual spoken phrasing into crisp engineering prose'
+            },
+            rewrite: {
+              title: 'Stage 2 · Structured Summary (Level 4)',
+              badge: 'Qwen 3 4B · On-Device',
+              text: 'Action items:\n• Rebase branch onto main first\n• Tag SwiftUI pasteboard writes with ConcealedType\n• Verify Maccy does not log dictated snippets',
+              foot: '✓ Structured summary · Extracts clean bullet points ready for PRs, issues, or Slack'
+            }
           }
-          if (data.packages.zip && data.packages.zip.url) {
-            document.querySelectorAll('a[href*=".zip"]').forEach(el => el.href = data.packages.zip.url);
+        },
+        sync: {
+          rawTitle: 'Stage 1 · Raw Acoustic Output',
+          rawLatency: '~220ms',
+          rawEngine: 'Qwen 3 ASR 0.6B · Local MLX',
+          rawText: '“um hey David so regarding next week\'s release schedule let\'s have a quick sync at two pm and QA team please have the test cases ready that\'s it”',
+          rawFoot: 'Direct acoustic transcript · Includes verbal fillers & missing punctuation',
+          levels: {
+            raw: {
+              title: 'Stage 2 · Bypassed (Original Raw)',
+              badge: 'LLM Off · 0 MB',
+              text: '“um hey David so regarding next week\'s release schedule let\'s have a quick sync at two pm and QA team please have the test cases ready that\'s it”',
+              foot: '— Direct acoustic output · Zero rule or LLM processing applied'
+            },
+            light: {
+              title: 'Stage 2 · Light Cleanup (Level 1 · Default)',
+              badge: 'Local Rules · 0 MB · <5ms',
+              text: '“hey David, regarding next week\'s release schedule, let\'s have a quick sync at two pm and QA team please have the test cases ready”',
+              foot: '✓ Default out of the box · Deterministic local rule engine trims isolated fillers & spacing with zero LLM RAM'
+            },
+            moderate: {
+              title: 'Stage 2 · Local Qwen LLM Polish (Level 2)',
+              badge: 'Qwen 3.5 0.8B · On-Device',
+              text: '“Hey David, regarding next week\'s release schedule, let\'s hold a quick sync at 2:00 PM. QA team, please have the test cases ready.”',
+              foot: '✓ On-device Qwen LLM · Adds natural punctuation and formatting while keeping original wording'
+            },
+            deep: {
+              title: 'Stage 2 · Deep Polish (Level 3)',
+              badge: 'Qwen 3 1.7B · On-Device',
+              text: '“Hi David, let\'s meet today at 2:00 PM to review next week\'s release schedule. Please ask the QA team to prepare all test cases beforehand.”',
+              foot: '✓ Deep structural rewrite · Smooth, polished prose suited for team updates or email'
+            },
+            rewrite: {
+              title: 'Stage 2 · Structured Summary (Level 4)',
+              badge: 'Qwen 3 4B · On-Device',
+              text: 'Meeting: Next Week Release Schedule\n• Time: Today at 2:00 PM\n• Agenda: Sync on release milestones\n• Prep: QA team to prepare test cases',
+              foot: '✓ Structured summary · Ready to paste into meeting notes or team chat'
+            }
           }
         }
-      })
-      .catch(() => {});
+      }
+    };
   </script>
+  <script src="site.js?v=20270101-2" defer></script>
 </body>
 </html>
