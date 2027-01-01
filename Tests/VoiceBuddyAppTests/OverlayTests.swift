@@ -65,6 +65,31 @@ final class OverlayTests: XCTestCase {
     }
 
     @MainActor
+    func testShadowRefreshTracksCardHeightInsideFixedPanel() {
+        let hud = LiveHUDState()
+        hud.recording = true
+        hud.liveTranscript = "One\nTwo"
+        let store = PreferencesStore(defaultsKey: "overlay-test-\(UUID())")
+        var refreshes = 0
+        let root = OverlayView(hud: hud, preferencesStore: store, animModel: OverlayAnimationModel()) {
+            refreshes += 1
+        }
+        let host = NSHostingView(rootView: root)
+        host.frame = CGRect(origin: .zero, size: OverlayLayout.panelSize)
+        host.layoutSubtreeIfNeeded()
+        let initial = refreshes
+
+        for (text, expected) in [("One\nUpdated", 0), ("One\nTwo\nThree", 1),
+                                 ("One\nTwo\nThree\nFour", 1), ("Short", 2)] {
+            hud.liveTranscript = text
+            // Drive the offscreen host synchronously without a window or run loop.
+            host.rootView = root
+            host.layoutSubtreeIfNeeded()
+            XCTAssertEqual(refreshes, initial + expected)
+        }
+    }
+
+    @MainActor
     func testCardKeepsCompactSizeAcrossStates() {
         let hud = LiveHUDState()
         for size: CGFloat in [14, 16, 18] {

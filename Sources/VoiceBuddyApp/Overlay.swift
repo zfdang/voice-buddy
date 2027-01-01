@@ -81,7 +81,10 @@ final class Overlay {
             panel.hasShadow = true
             panel.ignoresMouseEvents = true
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            let hostingView = NSHostingView(rootView: OverlayView(hud: hud, preferencesStore: preferencesStore, animModel: animModel))
+            let rootView = OverlayView(hud: hud, preferencesStore: preferencesStore, animModel: animModel) { [weak panel] in
+                panel?.invalidateShadow()
+            }
+            let hostingView = NSHostingView(rootView: rootView)
             hostingView.wantsLayer = true
             hostingView.layer?.isOpaque = false
             hostingView.layer?.backgroundColor = NSColor.clear.cgColor
@@ -171,10 +174,11 @@ final class Overlay {
     }
 }
 
-private struct OverlayView: View {
+struct OverlayView: View {
     let hud: LiveHUDState
     let preferencesStore: PreferencesStore
     @ObservedObject var animModel: OverlayAnimationModel
+    let onCardHeightChange: () -> Void
 
     var body: some View {
         DictationCard(
@@ -184,6 +188,10 @@ private struct OverlayView: View {
             listening: preferencesStore.t("Dictating"),
             placeholder: preferencesStore.t("Listening…")
         )
+        // Measure the visible card before adding the panel's transparent headroom.
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { _ in
+            onCardHeightChange()
+        }
         .frame(width: OverlayLayout.panelSize.width, height: OverlayLayout.panelSize.height, alignment: .bottom)
         .scaleEffect(animModel.flyScale)
         .offset(animModel.flyOffset)
