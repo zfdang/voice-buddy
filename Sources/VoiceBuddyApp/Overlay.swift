@@ -203,8 +203,9 @@ struct DictationCard: View {
 
     var body: some View {
         let hasText = !hud.liveTranscript.isEmpty
+        let statusOnly = !hud.recording && !hasText
         let shape = RoundedRectangle(cornerRadius: OverlayLayout.radius, style: .continuous)
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: statusOnly ? 4 : 8) {
             HStack(spacing: 6) {
                 Image(nsImage: mascot).resizable().frame(width: 22, height: 22)
                     .accessibilityHidden(true)
@@ -250,7 +251,7 @@ struct DictationCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.vertical, statusOnly ? 8 : 14)
         .frame(width: OverlayLayout.size.width, height: OverlayLayout.size.height)
         .background(scheme == .dark ? Color(white: 0.13).opacity(0.97) : Color.white.opacity(0.97), in: shape)
         .overlay(shape.strokeBorder(.primary.opacity(0.10), lineWidth: 1))

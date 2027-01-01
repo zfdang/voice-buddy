@@ -78,4 +78,37 @@ final class OverlayTests: XCTestCase {
             }
         }
     }
+
+    @MainActor
+    func testLargestFontRendersTwoTranscriptLinesAndThreeStatusLines() throws {
+        let hud = LiveHUDState()
+        hud.status = "未能将文字自动插入到当前应用，已将识别结果复制到剪贴板。请先确认光标已经放在需要输入文字的位置，然后回到目标窗口按下 ⌘V 粘贴。"
+        for recording in [true, false] {
+            hud.recording = recording
+            hud.liveTranscript = recording ? "听写浮窗可以清楚显示两行中文测试请确认上方和下方的文字完整可见" : ""
+            let card = DictationCard(hud: hud, fontSize: 18, mascot: NSImage(size: NSSize(width: 22, height: 22)),
+                                     listening: "Dictating", placeholder: "Listening…")
+            let renderer = ImageRenderer(content: card.environment(\.colorScheme, .light))
+            renderer.scale = 2
+            let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+
+            // Count rows of ink in the body, excluding the header, meter and border.
+            // Require substantial glyph height on each line, not just a fixed outer frame.
+            var heights: [Int] = []
+            var height = 0
+            for y in 76..<210 {
+                let hasInk = stride(from: recording ? 130 : 36, to: 750, by: 3).contains { x in
+                    (bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.redComponent ?? 1) < 0.5
+                }
+                if hasInk {
+                    height += 1
+                } else if height > 0 {
+                    heights.append(height)
+                    height = 0
+                }
+            }
+            XCTAssertEqual(heights.count, recording ? 2 : 3, "Rendered line heights: \(heights)")
+            XCTAssertTrue(heights.allSatisfy { $0 >= 24 }, "Rendered line heights: \(heights)")
+        }
+    }
 }
