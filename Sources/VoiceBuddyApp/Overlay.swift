@@ -4,6 +4,8 @@ import VoiceBuddyCore
 
 enum OverlayLayout {
     static let size = CGSize(width: 394, height: 108)
+    // Reserve the extra line above the card so the panel never moves while typing.
+    static let panelSize = CGSize(width: size.width, height: size.height + 32)
     static let radius: CGFloat = 18
 
     static func origin(in frame: CGRect, preferences: OverlayPreferences) -> CGPoint {
@@ -14,7 +16,7 @@ enum OverlayLayout {
         case .center: x = frame.midX - size.width / 2
         case .right: x = frame.maxX - size.width - margin
         }
-        let inset = min(80, max(0, CGFloat(preferences.bottomInset)), max(0, frame.height - size.height))
+        let inset = min(80, max(0, CGFloat(preferences.bottomInset)), max(0, frame.height - panelSize.height))
         return CGPoint(x: x, y: frame.minY + inset)
     }
 }
@@ -67,7 +69,7 @@ final class Overlay {
         }
         if panel == nil {
             let panel = NSPanel(
-                contentRect: NSRect(origin: .zero, size: OverlayLayout.size),
+                contentRect: NSRect(origin: .zero, size: OverlayLayout.panelSize),
                 styleMask: [.borderless, .nonactivatingPanel],
                 backing: .buffered,
                 defer: false
@@ -182,6 +184,7 @@ private struct OverlayView: View {
             listening: preferencesStore.t("Dictating"),
             placeholder: preferencesStore.t("Listening…")
         )
+        .frame(width: OverlayLayout.panelSize.width, height: OverlayLayout.panelSize.height, alignment: .bottom)
         .scaleEffect(animModel.flyScale)
         .offset(animModel.flyOffset)
         .opacity(animModel.flyOpacity)
@@ -195,6 +198,7 @@ struct DictationCard: View {
     let listening: String
     let placeholder: String
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var accent: Color {
         scheme == .dark ? Color(red: 0.49, green: 0.90, blue: 0.75)
@@ -224,17 +228,16 @@ struct DictationCard: View {
                         .foregroundStyle(accent)
                 }
                 if hasText {
-                    // Anchor the full layout at the bottom of a two-line viewport.
-                    // Head truncation on multiline Text can hide the newest words.
-                    let transcript = Text(verbatim: String(hud.liveTranscript.suffix(256)))
+                    // Measure up to three wrapped lines, then scroll the untruncated
+                    // text through that viewport with the newest line at the bottom.
+                    let transcript = Text(verbatim: hud.liveTranscript)
+                    transcript
+                        .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("A\nA").hidden()
+                        .hidden()
                         .frame(maxWidth: .infinity)
-                        .overlay(alignment: .leading) {
-                            ViewThatFits(in: .vertical) {
-                                transcript
-                                Color.clear.overlay(alignment: .bottomLeading) { transcript }
-                            }
+                        .overlay(alignment: .bottomLeading) {
+                            transcript.fixedSize(horizontal: false, vertical: true)
                         }
                         .clipped()
                         .accessibilityElement(children: .ignore)
@@ -244,17 +247,20 @@ struct DictationCard: View {
                         .foregroundStyle(hud.recording ? .secondary : .primary)
                         .lineLimit(3)
                         .minimumScaleFactor(0.8)
+                        .frame(height: statusOnly ? 66 : 50)
                 }
             }
             .font(.system(size: min(18, max(14, fontSize))))
             .lineSpacing(3)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: statusOnly ? 66 : 50, alignment: .leading)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, statusOnly ? 8 : 14)
-        .frame(width: OverlayLayout.size.width, height: OverlayLayout.size.height)
+        .frame(width: OverlayLayout.size.width)
+        .fixedSize(horizontal: false, vertical: true)
         .background(scheme == .dark ? Color(white: 0.13).opacity(0.97) : Color.white.opacity(0.97), in: shape)
         .overlay(shape.strokeBorder(.primary.opacity(0.10), lineWidth: 1))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: hud.liveTranscript)
     }
 }
 

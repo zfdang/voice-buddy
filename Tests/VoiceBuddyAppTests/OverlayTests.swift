@@ -68,7 +68,7 @@ final class OverlayTests: XCTestCase {
     func testCardKeepsCompactSizeAcrossStates() {
         let hud = LiveHUDState()
         for size: CGFloat in [14, 16, 18] {
-            for text in ["", "短句", String(repeating: "语音输入 Voice Buddy ", count: 40)] {
+            for text in ["", "短句", "第一行\n第二行"] {
                 hud.recording = !text.isEmpty
                 hud.liveTranscript = text
                 hud.status = "No audio was captured. Check your microphone and try again."
@@ -76,6 +76,28 @@ final class OverlayTests: XCTestCase {
                                          listening: "Dictating", placeholder: "Listening…")
                 XCTAssertEqual(ImageRenderer(content: card).nsImage?.size, CGSize(width: 394, height: 108))
             }
+        }
+    }
+
+    @MainActor
+    func testTranscriptExpandsOnceAndScrollsToNewestThreeLines() throws {
+        let hud = LiveHUDState()
+        hud.recording = true
+        for size: CGFloat in [14, 16, 18] {
+            let card = DictationCard(hud: hud, fontSize: size, mascot: NSImage(size: NSSize(width: 22, height: 22)),
+                                     listening: "Dictating", placeholder: "Listening…")
+            let latest = "第二行\n第三行\n第四行"
+            hud.liveTranscript = latest
+            let three = try XCTUnwrap(ImageRenderer(content: card).cgImage)
+            XCTAssertGreaterThan(CGFloat(three.height), OverlayLayout.size.height)
+            XCTAssertLessThanOrEqual(CGFloat(three.height), OverlayLayout.panelSize.height)
+
+            hud.liveTranscript = "滚出视野的第一行\n" + latest
+            let four = try XCTUnwrap(ImageRenderer(content: card).cgImage)
+            XCTAssertEqual(three.height, four.height)
+            let expected = try XCTUnwrap(NSBitmapImageRep(cgImage: three).representation(using: .png, properties: [:]))
+            let actual = try XCTUnwrap(NSBitmapImageRep(cgImage: four).representation(using: .png, properties: [:]))
+            XCTAssertEqual(actual, expected)
         }
     }
 
