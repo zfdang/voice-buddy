@@ -118,32 +118,21 @@ struct GeneralSettingsView: View {
 
             SettingsCard(title: t("Shortcut & Recording")) {
                 SettingRow(
-                    title: t("Trigger key"),
-                    subtitle: t("Fn may also trigger the macOS Globe key action.")
+                    title: t("Dictation Shortcut"),
+                    subtitle: t("Press this shortcut in any app to start dictation.")
                 ) {
-                    Picker("", selection: $preferencesStore.preferences.useFnKey) {
-                        Text(t("Custom shortcut")).tag(false)
-                        Text("Fn / 🌐").tag(true)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                    .disabled(hud.recording || isBusy)
+                    KeyboardShortcuts.Recorder(for: .toggleDictation)
+                        .accessibilityLabel(t("Dictation Shortcut"))
+                        .disabled(hud.recording || isBusy)
                 }
                 Divider()
-                if !preferencesStore.preferences.useFnKey {
-                    SettingRow(
-                        title: t("Dictation Shortcut"),
-                        subtitle: t("Press anywhere to trigger dictation")
-                    ) {
-                        KeyboardShortcuts.Recorder(for: .toggleDictation)
-                    }
-                    Divider()
-                }
                 SettingRow(
-                    title: t("Recording Mode"),
-                    subtitle: t("Hold to talk or press once to toggle recording")
+                    title: t("Global Shortcut Mode"),
+                    subtitle: (preferencesStore.preferences.holdToTalk ?? true)
+                        ? t("Hold the shortcut while speaking. Release it to finish.")
+                        : t("Press once to start. Press the same shortcut again to finish.")
                 ) {
-                    Picker("", selection: Binding(
+                    Picker(t("Global Shortcut Mode"), selection: Binding(
                         get: { preferencesStore.preferences.holdToTalk ?? true },
                         set: { preferencesStore.preferences.holdToTalk = $0 }
                     )) {
@@ -232,6 +221,8 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            OverlaySettings(preferencesStore: preferencesStore, hud: hud, isBusy: isBusy)
+
             SettingsCard(title: t("System & Launch")) {
                 SettingRow(
                     title: t("Interface Language"),
@@ -267,5 +258,79 @@ struct GeneralSettingsView: View {
         ) { _ in
             microphones = AudioDevices.devices()
         }
+    }
+}
+
+private struct OverlaySettings: View {
+    @Bindable var preferencesStore: PreferencesStore
+    let hud: LiveHUDState
+    let isBusy: Bool
+    @State private var preview = Overlay()
+    @State private var sample = LiveHUDState()
+
+    private func label(_ en: String, _ zh: String) -> String { preferencesStore.label(en, zh) }
+
+    var body: some View {
+        SettingsCard(title: label("Dictation overlay", "听写浮窗")) {
+            SettingRow(title: label("Appearance", "外观")) {
+                Picker(label("Appearance", "外观"), selection: $preferencesStore.preferences.overlay.appearance) {
+                    Text(label("System", "跟随系统")).tag(OverlayPreferences.Appearance.system)
+                    Text(label("Light", "浅色")).tag(OverlayPreferences.Appearance.light)
+                    Text(label("Dark", "深色")).tag(OverlayPreferences.Appearance.dark)
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 240)
+            }
+            Divider()
+            SettingRow(title: label("Text size", "文字大小")) {
+                Picker(label("Text size", "文字大小"), selection: $preferencesStore.preferences.overlay.fontSize) {
+                    ForEach([14, 16, 18], id: \.self) { size in
+                        Text("\(size) pt").tag(size)
+                    }
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 240)
+            }
+            Divider()
+            SettingRow(title: label("Position", "显示位置")) {
+                Picker(label("Position", "显示位置"), selection: $preferencesStore.preferences.overlay.position) {
+                    Text(label("Left", "左下")).tag(OverlayPreferences.Position.left)
+                    Text(label("Center", "底部居中")).tag(OverlayPreferences.Position.center)
+                    Text(label("Right", "右下")).tag(OverlayPreferences.Position.right)
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 240)
+            }
+            Divider()
+            SettingRow(title: label("Bottom spacing", "底部间距")) {
+                HStack {
+                    Slider(value: Binding(
+                        get: { Double(preferencesStore.preferences.overlay.bottomInset) },
+                        set: { preferencesStore.preferences.overlay.bottomInset = Int($0.rounded()) }
+                    ), in: 0...80, step: 1)
+                    .accessibilityLabel(label("Bottom spacing", "底部间距"))
+                    Text("\(preferencesStore.preferences.overlay.bottomInset) pt")
+                        .monospacedDigit().frame(width: 48, alignment: .trailing)
+                }
+                .frame(width: 240)
+            }
+            HStack {
+                Spacer()
+                Button(label("Reset", "恢复默认")) {
+                    preferencesStore.preferences.overlay = OverlayPreferences()
+                }
+                Button(label("Preview overlay", "预览浮窗")) {
+                    sample.recording = true
+                    sample.level = 0.015
+                    sample.liveTranscript = label("Your words appear here as you speak.", "说话时，实时识别的文字会显示在这里。")
+                    preview.showStatus(hud: sample, preferencesStore: preferencesStore)
+                }
+                .disabled(hud.recording || isBusy)
+            }
+        }
+        .onChange(of: preferencesStore.preferences.overlay) { _, preferences in
+            preview.refreshPreview(preferences)
+        }
+        .onChange(of: hud.recording || isBusy) { _, unavailable in
+            if unavailable { preview.hide() }
+        }
+        .onDisappear { preview.hide() }
     }
 }

@@ -17,6 +17,5 @@ final class LiveHUDState {
     }
     var level: Float = 0
     var liveTranscript = ""
-    var liveTranscriptState = LiveTranscriptState()
     var status = "Ready"
 }
