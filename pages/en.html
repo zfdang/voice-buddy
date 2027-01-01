@@ -128,7 +128,7 @@
             <span>MLX · Metal GPU · ANE</span>
           </div>
           <div class="ai-pipeline-steps">
-            <span class="ai-node">🎙️ Acoustic ASR <small class="text-neutral-400 font-mono">(Qwen3-ASR / Whisper / SenseVoice)</small></span>
+            <span class="ai-node">🎙️ Acoustic ASR <small class="text-neutral-400 font-mono">(5 engine families · 7 options)</small></span>
             <span class="ai-arrow">→</span>
             <span class="ai-node ai-node-highlight">🧠 Local Qwen LLM <small class="font-mono">(5-Level Polish)</small></span>
             <span class="ai-arrow">→</span>
@@ -236,7 +236,7 @@
         <div class="w-11 h-11 rounded-2xl bg-limeAccent/40 flex items-center justify-center text-xl">🔥</div>
         <h3 class="text-xl font-bold">Zero Audio Storage</h3>
         <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Local models (Qwen3-ASR / Whisper / SenseVoice) process audio buffers strictly in memory and release them immediately. When using built-in Apple Speech, a temporary WAV file is written briefly to the system temp directory and deleted right after recognition—no recordings are ever retained.
+          Local models (Qwen3-ASR / Cohere Transcribe 2 / Whisper / SenseVoice) process audio buffers strictly in memory and release them immediately. When using built-in Apple Speech, a temporary WAV file is written briefly to the system temp directory and deleted right after recognition—no recordings are ever retained.
         </p>
       </div>
 
@@ -299,7 +299,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-neutral-200 text-neutral-700">Raw Acoustic Transcript (ASR)</span>
-              <span class="text-xs font-mono text-neutral-500">Qwen3-ASR / Whisper Turbo / SenseVoice</span>
+              <span class="text-xs font-mono text-neutral-500">Example · Results vary by engine</span>
             </div>
             <blockquote id="rawTranscriptBox" class="text-base sm:text-lg text-neutral-600 leading-relaxed italic">
               “um hey David so regarding next week's release schedule let's have a quick sync at two pm and QA team please have the test cases ready that's it”
@@ -385,16 +385,16 @@
           <div class="text-xs font-mono uppercase tracking-widest text-sageDark font-bold">03 / ON-DEVICE MODELS</div>
           <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Switch Engines Freely, Tailored for Your Mac.</h2>
           <p class="text-neutral-600 text-base sm:text-lg leading-relaxed">
-            Five leading on-device acoustic models optimized for diverse hardware specs and language workloads.
+            The main branch offers seven options across five engine families. Both Cohere models were added after v1.10.0.
           </p>
         </div>
 
         <!-- Filter Buttons -->
         <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold" role="group" aria-label="Model filters">
-          <button type="button" data-mfilter="all" aria-pressed="true" class="model-filter px-3.5 py-2 rounded-xl bg-ink text-white transition">All Engines (5)</button>
+          <button type="button" data-mfilter="all" aria-pressed="true" class="model-filter px-3.5 py-2 rounded-xl bg-ink text-white transition">All Options (7)</button>
           <button type="button" data-mfilter="fast" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">⚡ 8GB/16GB Fast Pick</button>
           <button type="button" data-mfilter="code" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">💻 Coding & Tech Mixed (0.6B / 1.7B)</button>
-          <button type="button" data-mfilter="multi" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">🌍 90+ Global Languages</button>
+          <button type="button" data-mfilter="multi" aria-pressed="false" class="model-filter px-3.5 py-2 rounded-xl bg-cream hover:bg-neutral-200 text-neutral-700 border border-black/10 transition">🌍 Multilingual</button>
         </div>
       </div>
 
@@ -473,7 +473,41 @@
           </ul>
         </div>
 
-        <!-- 5. Apple Speech -->
+        <!-- 5. Cohere Transcribe 2 Nano -->
+        <div data-mtags="all fast multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold">Cohere Transcribe 2 Nano</h3>
+              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · ~510 MB · ~1.2 GB Unified Memory</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 100~250ms</span>
+          </div>
+          <p class="text-sm font-semibold text-neutral-800">Choose Nano for quick everyday dictation and switching between Chinese and English.</p>
+          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
+            <li>450M parameters and about a quarter of the download size of the 2B version</li>
+            <li>Auto-detects 14 languages including Chinese, English, Japanese and Korean</li>
+            <li>Clean mode can remove fillers even when you select Original</li>
+          </ul>
+        </div>
+
+        <!-- 6. Cohere Transcribe 2 (2B) -->
+        <div data-mtags="all multi" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold">Cohere Transcribe 2 (2B)</h3>
+              <p class="text-xs font-mono text-neutral-500 mt-0.5">MLX 8-bit · ~2.2 GB · ~2.6 GB Unified Memory</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-mono font-bold">⚡ 300~700ms</span>
+          </div>
+          <p class="text-sm font-semibold text-neutral-800">Try 2B for dictation in noisy rooms or when speaking farther from the microphone.</p>
+          <ul class="text-xs sm:text-sm text-neutral-600 space-y-1.5 list-disc list-inside">
+            <li>Suited to English, European languages and mixed-language speech</li>
+            <li>Auto-detects 14 languages including Chinese, English, Japanese and Korean</li>
+            <li>Clean mode can remove fillers even when you select Original</li>
+          </ul>
+        </div>
+
+        <!-- 7. Apple Speech -->
         <div data-mtags="all fast" class="model-card p-6 sm:p-7 rounded-3xl bg-cream border border-black/10 space-y-4 transition">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -490,6 +524,8 @@
           </ul>
         </div>
       </div>
+
+      <p class="text-sm text-neutral-600 leading-relaxed">On the main branch after v1.10.0, Qwen3-ASR and Apple Speech also support Cursor Context Capture. Off by default, it reads nearby text or visible labels in supported windows on your Mac to help recognize names. It skips password fields.</p>
 
       <div class="p-5 rounded-2xl bg-cream border border-black/10 text-xs sm:text-sm text-neutral-700 flex items-center gap-3">
         <span class="text-xl">🧠</span>
