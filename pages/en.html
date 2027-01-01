@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="assets/voice_buddy_color_512.png" />
 
   <meta name="color-scheme" content="light" />
-  <link rel="stylesheet" href="style.css?v=20270101-4" />
+  <link rel="stylesheet" href="style.css?v=20270101-5" />
 </head>
 <body id="top">
 
@@ -135,12 +135,15 @@
             <span class="showcase-offline-badge">AIRPLANE MODE &middot; 0 KB SENT</span>
           </div>
 
-          <div class="showcase-stage showcase-stage--static">
+          <div class="showcase-stage">
             <span class="showcase-live-caption">
               <span class="status-dot" aria-hidden="true"></span>
               <span>Real-Time Streaming &middot; Compact Auto-Scroll</span>
             </span>
-            <img src="assets/dictation_en.png" width="1024" height="216" alt="Voice Buddy compact floating dictation overlay" class="showcase-static" loading="eager" fetchpriority="high" decoding="async" />
+            <picture class="showcase-picture">
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/dictation_en.png?v=20270101" />
+              <img src="assets/dictation_live.gif?v=20270101" width="1168" height="372" alt="Voice Buddy live continuous dictation floating overlay demo" class="showcase-gif" loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
           </div>
 
           <div class="showcase-footer">
@@ -609,12 +612,12 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
               </div>
             </div>
             <p class="sister-desc">
-              Turn a Xiaomi Bluetooth voice remote or Chromecast remote into a wireless virtual mic and hotkey controller for hands-free offline dictation.
+              Free, open-source Bluetooth remote companion (macOS &amp; Windows) with 100% local audio bridging &mdash; turning a Bluetooth voice remote into a wireless AI dictation &amp; workflow controller.
             </p>
             <ul class="sister-points">
-              <li><b>&check;</b><span>Works with Xiaomi Bluetooth &amp; Chromecast voice remotes</span></li>
-              <li><b>&check;</b><span>Wireless virtual mic + customizable hotkey in one thumb click</span></li>
-              <li><b>&check;</b><span>Pairs seamlessly with 100% offline Voice Buddy dictation</span></li>
+              <li><b>&check;</b><span><strong>Multi-remote support:</strong> Works with Chromecast G9N9N, Xiaomi 2 / 2 Pro, G10S Pro BT, T1 mini keyboard, and more</span></li>
+              <li><b>&check;</b><span><strong>Multi-input voice tools:</strong> Integrates with Voice Buddy, Doubao, WeChat Input, Chatterfly, and more &mdash; cycle up to 5 voice modes</span></li>
+              <li><b>&check;</b><span><strong>Global &amp; per-app keymaps:</strong> Customize taps, double taps, and long presses per active app (tabs, prompts, quick replies, shortcuts)</span></li>
             </ul>
             <div class="sister-actions">
               <a href="https://remote.zfdang.com/" target="_blank" rel="noopener" class="btn btn-dark">Explore remote.zfdang.com &nearr;</a>
