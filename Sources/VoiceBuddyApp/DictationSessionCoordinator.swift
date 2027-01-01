@@ -31,24 +31,15 @@ final class DictationSessionCoordinator {
     private var meter: Timer?
     private var gesture = HotkeyGesture()
     private var activePasteboardSession: TemporaryPasteboard?
-    private var fnGesture = FnKeyGesture()
-    private var fnOtherModifiers: NSEvent.ModifierFlags = []
-    private var fnStartedRecording = false
-    private var fnGlobalMonitor: Any?
-    private var fnLocalMonitor: Any?
     private var escMonitor: Any?
 
     struct EventMonitorDriver {
         var addGlobalMonitor: (NSEvent.EventTypeMask, @escaping @Sendable (NSEvent) -> Void) -> Any?
-        var addLocalMonitor: (NSEvent.EventTypeMask, @escaping (NSEvent) -> NSEvent?) -> Any?
         var removeMonitor: (Any) -> Void
 
         static let system = EventMonitorDriver(
             addGlobalMonitor: { mask, handler in
                 NSEvent.addGlobalMonitorForEvents(matching: mask, handler: handler)
-            },
-            addLocalMonitor: { mask, handler in
-                NSEvent.addLocalMonitorForEvents(matching: mask, handler: handler)
             },
             removeMonitor: { monitor in
                 NSEvent.removeMonitor(monitor)
@@ -57,7 +48,6 @@ final class DictationSessionCoordinator {
 
         static let noop = EventMonitorDriver(
             addGlobalMonitor: { _, _ in NSObject() },
-            addLocalMonitor: { _, _ in NSObject() },
             removeMonitor: { _ in }
         )
     }
@@ -68,9 +58,6 @@ final class DictationSessionCoordinator {
     private let getResult: () -> String
     private let registerSystemShortcuts: Bool
     private let eventMonitorDriver: EventMonitorDriver
-    #if DEBUG
-    private(set) var activeShortcutUsesFnForTesting = false
-    #endif
 
     init(
         preferencesStore: PreferencesStore,
@@ -97,8 +84,6 @@ final class DictationSessionCoordinator {
     }
 
     deinit {
-        if let fnGlobalMonitor { eventMonitorDriver.removeMonitor(fnGlobalMonitor) }
-        if let fnLocalMonitor { eventMonitorDriver.removeMonitor(fnLocalMonitor) }
         if let escMonitor { eventMonitorDriver.removeMonitor(escMonitor) }
     }
 
@@ -112,91 +97,8 @@ final class DictationSessionCoordinator {
         }
     }
 
-    func configureShortcutMode() {
-        fnGesture.reset()
-        fnOtherModifiers = registerSystemShortcuts
-            ? NSEvent.modifierFlags.intersection([.shift, .control, .option, .command])
-            : []
-        gesture.reset()
-        fnStartedRecording = false
-        clearFnMonitors()
-        #if DEBUG
-        activeShortcutUsesFnForTesting = preferencesStore.preferences.useFnKey
-        #endif
-        if preferencesStore.preferences.useFnKey {
-            if registerSystemShortcuts {
-                KeyboardShortcuts.disable(.toggleDictation)
-            }
-            let mask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown]
-            fnGlobalMonitor = eventMonitorDriver.addGlobalMonitor(mask) { [weak self] event in
-                let flags = event.modifierFlags, type = event.type
-                Task { @MainActor in self?.handleFnEvent(flags: flags, type: type) }
-            }
-            fnLocalMonitor = eventMonitorDriver.addLocalMonitor(mask) { [weak self] event in
-                let flags = event.modifierFlags, type = event.type
-                Task { @MainActor in self?.handleFnEvent(flags: flags, type: type) }
-                return event
-            }
-            DiagnosticLog.shared.record("shortcut.fn.monitor global=\(fnGlobalMonitor != nil) local=\(fnLocalMonitor != nil)")
-        } else {
-            if registerSystemShortcuts {
-                KeyboardShortcuts.enable(.toggleDictation)
-            }
-        }
-    }
-
-    private func clearFnMonitors() {
-        if let fnGlobalMonitor { eventMonitorDriver.removeMonitor(fnGlobalMonitor); self.fnGlobalMonitor = nil }
-        if let fnLocalMonitor { eventMonitorDriver.removeMonitor(fnLocalMonitor); self.fnLocalMonitor = nil }
-    }
-
     private func clearEscMonitor() {
         if let escMonitor { eventMonitorDriver.removeMonitor(escMonitor); self.escMonitor = nil }
-    }
-
-    private func handleFnEvent(flags: NSEvent.ModifierFlags, type: NSEvent.EventType) {
-        guard preferencesStore.preferences.useFnKey else { return }
-        let action: FnKeyGesture.Action
-        if type == .flagsChanged {
-            let fnDown = flags.contains(.function)
-            let wasDown = fnGesture.isDown
-            let otherModifiers = flags.intersection([.shift, .control, .option, .command])
-            let otherModifiersChanged = otherModifiers != fnOtherModifiers
-            fnOtherModifiers = otherModifiers
-            action = fnGesture.flagsChanged(
-                fnDown: fnDown,
-                otherModifierChanged: otherModifiersChanged,
-                otherModifiersHeld: !otherModifiers.isEmpty,
-                holdToTalk: preferencesStore.preferences.holdToTalk ?? true
-            )
-            if fnDown != wasDown {
-                DiagnosticLog.shared.record("shortcut.fn.transition down=\(fnDown) action=\(String(describing: action))")
-            }
-            if action == .cancel { DiagnosticLog.shared.record("shortcut.fn.chord cancelled=true") }
-        } else if type == .keyDown {
-            action = fnGesture.otherKeyPressed()
-            if action == .cancel { DiagnosticLog.shared.record("shortcut.fn.chord cancelled=true") }
-        } else {
-            return
-        }
-
-        switch action {
-        case .press:
-            let wasRecording = hud.recording
-            hotkeyDown()
-            fnStartedRecording = !wasRecording && hud.recording
-        case .release:
-            hotkeyUp()
-            fnStartedRecording = false
-        case .cancel:
-            if fnStartedRecording && hud.recording { cancel() } else { gesture.reset() }
-            fnStartedRecording = false
-        case .tap:
-            hotkeyDown()
-            hotkeyUp()
-        case .none:
-            break
-        }
     }
 
     func hotkeyDown() {
@@ -783,10 +685,6 @@ final class DictationSessionCoordinator {
 
     func getActivePasteboardSessionForTesting() -> TemporaryPasteboard? {
         self.activePasteboardSession
-    }
-
-    var isFnMonitorActiveForTesting: Bool {
-        fnGlobalMonitor != nil && fnLocalMonitor != nil
     }
     #endif
 }

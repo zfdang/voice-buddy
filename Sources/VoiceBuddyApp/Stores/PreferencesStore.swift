@@ -1,4 +1,5 @@
 import Foundation
+import KeyboardShortcuts
 import Observation
 import VoiceBuddyCore
 
@@ -18,12 +19,29 @@ final class PreferencesStore {
         }
     }
 
-    init(defaults: UserDefaults = .standard, defaultsKey: String = "VoiceBuddy.preferences") {
+    init(
+        defaults: UserDefaults = .standard,
+        defaultsKey: String = "VoiceBuddy.preferences",
+        dictationShortcut: KeyboardShortcuts.Name = .toggleDictation
+    ) {
         self.defaults = defaults
         self.defaultsKey = defaultsKey
-        self.preferences = defaults.data(forKey: defaultsKey)
-            .flatMap { try? JSONDecoder().decode(Preferences.self, from: $0) }
-            ?? Preferences()
+        guard let data = defaults.data(forKey: defaultsKey),
+              let decoded = try? JSONDecoder().decode(Preferences.self, from: data) else {
+            self.preferences = Preferences()
+            return
+        }
+        self.preferences = decoded
+
+        // Only former Fn users need a fallback. Saving drops the legacy flag so
+        // clearing the shortcut later remains an intentional, persistent choice.
+        struct LegacyShortcut: Decodable { let useFnKey: Bool }
+        if (try? JSONDecoder().decode(LegacyShortcut.self, from: data))?.useFnKey == true {
+            if dictationShortcut.shortcut == nil {
+                KeyboardShortcuts.reset(dictationShortcut)
+            }
+            save()
+        }
     }
 
     private func save() {

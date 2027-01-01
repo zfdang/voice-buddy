@@ -118,32 +118,21 @@ struct GeneralSettingsView: View {
 
             SettingsCard(title: t("Shortcut & Recording")) {
                 SettingRow(
-                    title: t("Trigger key"),
-                    subtitle: t("Fn may also trigger the macOS Globe key action.")
+                    title: t("Dictation Shortcut"),
+                    subtitle: t("Press this shortcut in any app to start dictation.")
                 ) {
-                    Picker("", selection: $preferencesStore.preferences.useFnKey) {
-                        Text(t("Custom shortcut")).tag(false)
-                        Text("Fn / 🌐").tag(true)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                    .disabled(hud.recording || isBusy)
+                    KeyboardShortcuts.Recorder(for: .toggleDictation)
+                        .accessibilityLabel(t("Dictation Shortcut"))
+                        .disabled(hud.recording || isBusy)
                 }
                 Divider()
-                if !preferencesStore.preferences.useFnKey {
-                    SettingRow(
-                        title: t("Dictation Shortcut"),
-                        subtitle: t("Press anywhere to trigger dictation")
-                    ) {
-                        KeyboardShortcuts.Recorder(for: .toggleDictation)
-                    }
-                    Divider()
-                }
                 SettingRow(
-                    title: t("Recording Mode"),
-                    subtitle: t("Hold to talk or press once to toggle recording")
+                    title: t("Global Shortcut Mode"),
+                    subtitle: (preferencesStore.preferences.holdToTalk ?? true)
+                        ? t("Hold the shortcut while speaking. Release it to finish.")
+                        : t("Press once to start. Press the same shortcut again to finish.")
                 ) {
-                    Picker("", selection: Binding(
+                    Picker(t("Global Shortcut Mode"), selection: Binding(
                         get: { preferencesStore.preferences.holdToTalk ?? true },
                         set: { preferencesStore.preferences.holdToTalk = $0 }
                     )) {

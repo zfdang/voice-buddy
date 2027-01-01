@@ -195,7 +195,6 @@ public struct Preferences: Codable, Equatable {
     public var overlay = OverlayPreferences()
     public var cursorContextEnabled = false
     public var holdToTalk: Bool? = nil // nil preserves older settings and defaults to hold
-    public var useFnKey = false
     public var sounds = true
     public var autoInsert = true
     public var pauseMediaDuringRecording = true
@@ -229,7 +228,6 @@ public struct Preferences: Codable, Equatable {
         overlay = (try? container.decode(OverlayPreferences.self, forKey: .overlay)) ?? OverlayPreferences()
         cursorContextEnabled = try container.decodeIfPresent(Bool.self, forKey: .cursorContextEnabled) ?? false
         holdToTalk = try container.decodeIfPresent(Bool.self, forKey: .holdToTalk)
-        useFnKey = try container.decodeIfPresent(Bool.self, forKey: .useFnKey) ?? false
         sounds = try container.decodeIfPresent(Bool.self, forKey: .sounds) ?? true
         autoInsert = try container.decodeIfPresent(Bool.self, forKey: .autoInsert) ?? true
         pauseMediaDuringRecording = try container.decodeIfPresent(Bool.self, forKey: .pauseMediaDuringRecording) ?? true
@@ -425,41 +423,4 @@ public struct HotkeyGesture {
         return hold ? .stopHold : .none
     }
     public mutating func reset() { isDown = false }
-}
-
-/// Fn can be used as a modifier, so a chord must not be treated as a dictation tap.
-public struct FnKeyGesture {
-    public enum Action: Equatable { case none, press, release, cancel, tap }
-    public private(set) var isDown = false
-    private var chord = false
-    private var hold = false
-    public init() {}
-    public mutating func flagsChanged(fnDown: Bool, otherModifierChanged: Bool, otherModifiersHeld: Bool, holdToTalk: Bool) -> Action {
-        if fnDown != isDown {
-            let action = fnChanged(down: fnDown, holdToTalk: holdToTalk)
-            if fnDown && otherModifiersHeld {
-                _ = otherKeyPressed()
-                return .none
-            }
-            return action
-        }
-        return fnDown && otherModifierChanged ? otherKeyPressed() : .none
-    }
-    public mutating func fnChanged(down: Bool, holdToTalk: Bool) -> Action {
-        if down {
-            guard !isDown else { return .none }
-            isDown = true; chord = false; hold = holdToTalk
-            return hold ? .press : .none
-        }
-        guard isDown else { return .none }
-        isDown = false
-        guard !chord else { return .none }
-        return hold ? .release : .tap
-    }
-    public mutating func otherKeyPressed() -> Action {
-        guard isDown, !chord else { return .none }
-        chord = true
-        return hold ? .cancel : .none
-    }
-    public mutating func reset() { isDown = false; chord = false; hold = false }
 }

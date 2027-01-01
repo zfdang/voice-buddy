@@ -103,76 +103,6 @@ final class StoreArchitectureTests: XCTestCase {
         XCTAssertEqual(AppLocalizer.string("Cancel Download", interfaceLanguage: "zh"), "取消下载")
     }
 
-    func testShortcutModeSwitchingTogglesFnMonitors() {
-        let suiteName = "VoiceBuddy.ShortcutModeTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        let state = AppState(defaults: defaults, defaultsKey: "prefs")
-        XCTAssertFalse(state.preferences.useFnKey)
-        XCTAssertFalse(state.dictation.activeShortcutUsesFnForTesting)
-        XCTAssertFalse(state.dictation.isFnMonitorActiveForTesting)
-
-        state.preferences.useFnKey = true
-        XCTAssertTrue(state.dictation.activeShortcutUsesFnForTesting)
-        XCTAssertTrue(state.dictation.isFnMonitorActiveForTesting, "Enabling Fn key mode must install Fn event monitors")
-
-        state.preferences.useFnKey = false
-        XCTAssertFalse(state.dictation.activeShortcutUsesFnForTesting)
-        XCTAssertFalse(state.dictation.isFnMonitorActiveForTesting, "Disabling Fn key mode must tear down Fn event monitors")
-    }
-
-    func testDictationCoordinatorInstallsAndRemovesMonitorsThroughDriver() {
-        let suiteName = "VoiceBuddy.MonitorDriverTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        var globalInstalls = 0
-        var localInstalls = 0
-        var removals = 0
-        let driver = DictationSessionCoordinator.EventMonitorDriver(
-            addGlobalMonitor: { _, _ in globalInstalls += 1; return NSObject() },
-            addLocalMonitor: { _, _ in localInstalls += 1; return NSObject() },
-            removeMonitor: { _ in removals += 1 }
-        )
-
-        let prefsStore = PreferencesStore(defaults: defaults, defaultsKey: "prefs")
-        let permissionsStore = PermissionsStore()
-        let hud = LiveHUDState()
-        let catalog = ModelCatalogStore(
-            models: LocalModels(),
-            preferencesStore: prefsStore,
-            hud: hud,
-            isBusy: { false },
-            setBusy: { _ in },
-            getOriginal: { "" },
-            setResult: { _ in }
-        )
-        var coordinator: DictationSessionCoordinator? = DictationSessionCoordinator(
-            preferencesStore: prefsStore,
-            permissionsStore: permissionsStore,
-            modelCatalog: catalog,
-            hud: hud,
-            registerSystemShortcuts: false,
-            eventMonitorDriver: driver,
-            isBusy: { false },
-            setBusy: { _ in },
-            onTranscriptProduced: { _, _ in },
-            getResult: { "" }
-        )
-
-        prefsStore.preferences.useFnKey = true
-        coordinator?.configureShortcutMode()
-        XCTAssertEqual(globalInstalls, 1)
-        XCTAssertEqual(localInstalls, 1)
-        XCTAssertEqual(removals, 0)
-        XCTAssertTrue(coordinator?.isFnMonitorActiveForTesting == true)
-
-        // Deinit must remove both active monitors automatically without relying on OS event taps
-        coordinator = nil
-        XCTAssertEqual(removals, 2)
-    }
-
     func testMenuBarControllerBuildsLocalizedMenuItemsWithoutStatusItem() throws {
         let suiteName = "VoiceBuddy.MenuBarTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
@@ -204,8 +134,40 @@ final class StoreArchitectureTests: XCTestCase {
         ])
     }
 
+    func testLegacyFnShortcutMigration() throws {
+        let suite = "VoiceBuddy.ShortcutMigration.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let name = KeyboardShortcuts.Name(UUID().uuidString, initial: KeyboardShortcuts.Name.toggleDictation.initialShortcut)
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            KeyboardShortcuts.Name(name.rawValue).shortcut = nil
+        }
+        func load() -> PreferencesStore {
+            PreferencesStore(defaults: defaults, defaultsKey: "prefs", dictationShortcut: name)
+        }
+
+        let legacy = Data(#"{"useFnKey":true,"holdToTalk":false}"#.utf8)
+        defaults.set(legacy, forKey: "prefs")
+        let custom = KeyboardShortcuts.Shortcut(.n, modifiers: [.control, .shift])
+        name.shortcut = custom
+        XCTAssertEqual(load().preferences.holdToTalk, false)
+        XCTAssertEqual(name.shortcut, custom)
+
+        name.shortcut = nil
+        _ = load()
+        XCTAssertNil(name.shortcut, "Migration must run only once")
+
+        defaults.set(legacy, forKey: "prefs")
+        _ = load()
+        XCTAssertEqual(name.shortcut, name.initialShortcut)
+
+        defaults.set(Data(#"{"useFnKey":false}"#.utf8), forKey: "prefs")
+        name.shortcut = nil
+        _ = load()
+        XCTAssertNil(name.shortcut, "A disabled shortcut must stay disabled for non-Fn users")
+    }
+
     func testDefaultDictationShortcutIsCtrlShiftV() {
-        XCTAssertFalse(Preferences().useFnKey)
         XCTAssertEqual(
             KeyboardShortcuts.Name.toggleDictation.initialShortcut,
             KeyboardShortcuts.Shortcut(.v, modifiers: [.control, .shift])

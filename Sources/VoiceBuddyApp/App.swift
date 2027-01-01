@@ -64,9 +64,6 @@ final class AppState: ObservableObject {
 
         prefsStore.onPreferencesChanged = { [weak self] oldValue, newValue in
             guard let self else { return }
-            if oldValue.useFnKey != newValue.useFnKey {
-                self.dictation.configureShortcutMode()
-            }
             if oldValue.refinement != newValue.refinement {
                 self.modelCatalog.handleRefinementChanged(from: oldValue.refinement, to: newValue.refinement)
             }
@@ -75,7 +72,6 @@ final class AppState: ObservableObject {
         DiagnosticLog.shared.record("app.start version=\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown")")
         permissionsStore.refreshPermissions()
         dictation.setupKeyboardShortcuts()
-        dictation.configureShortcutMode()
         if !skipModelPreload {
             modelCatalog.autoPreloadModels()
         }

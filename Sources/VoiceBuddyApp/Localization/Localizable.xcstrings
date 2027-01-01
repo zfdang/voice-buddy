@@ -818,23 +818,6 @@
         }
       }
     },
-    "Custom shortcut": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Custom shortcut"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自定义快捷键"
-          }
-        }
-      }
-    },
     "Cut": {
       "extractionState": "manual",
       "localizations": {
@@ -1277,23 +1260,6 @@
         }
       }
     },
-    "Fn may also trigger the macOS Globe key action.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fn may also trigger the macOS Globe key action."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fn 也可能触发 macOS 的地球键功能。"
-          }
-        }
-      }
-    },
     "Focus changed; text copied. Press ⌘V to paste manually.": {
       "extractionState": "manual",
       "localizations": {
@@ -1413,19 +1379,19 @@
         }
       }
     },
-    "Hold to talk or press once to toggle recording": {
+    "Hold the shortcut while speaking. Release it to finish.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hold to talk or press once to toggle recording"
+            "value": "Hold the shortcut while speaking. Release it to finish."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择长按说话还是单次敲击启停"
+            "value": "按住组合键说话，松开后将语音转成文字。"
           }
         }
       }
@@ -2824,19 +2790,19 @@
         }
       }
     },
-    "Press anywhere to trigger dictation": {
+    "Press this shortcut in any app to start dictation.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press anywhere to trigger dictation"
+            "value": "Press this shortcut in any app to start dictation."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 macOS 任意应用中直接唤醒语音输入"
+            "value": "在任意应用中按下这个组合键，即可开始听写。"
           }
         }
       }
@@ -3031,19 +2997,19 @@
         }
       }
     },
-    "Recording Mode": {
+    "Global Shortcut Mode": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recording Mode"
+            "value": "Global Shortcut Mode"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "录音触发模式"
+            "value": "全局快捷键模式"
           }
         }
       }
@@ -4000,19 +3966,19 @@
         }
       }
     },
-    "Trigger key": {
+    "Press once to start. Press the same shortcut again to finish.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trigger key"
+            "value": "Press once to start. Press the same shortcut again to finish."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "触发按键"
+            "value": "按一下开始听写，再按同一个组合键结束并转成文字。"
           }
         }
       }
