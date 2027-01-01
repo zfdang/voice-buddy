@@ -13,7 +13,7 @@ final class OverlayTests: XCTestCase {
         XCTAssertEqual(preferences.overlay.position, .center)
         XCTAssertEqual(preferences.overlay.appearance, .system)
         XCTAssertEqual(preferences.overlay.fontSize, 16)
-        XCTAssertEqual(preferences.overlay.bottomInset, 12)
+        XCTAssertEqual(preferences.overlay.bottomInset, 42)
     }
 
     func testOverlaySettingsPersist() throws {
@@ -29,13 +29,13 @@ final class OverlayTests: XCTestCase {
     func testPlacementUsesVisibleFrameOfTargetDisplay() {
         let frame = CGRect(x: -1440, y: 64, width: 1440, height: 800)
         var prefs = OverlayPreferences()
-        XCTAssertEqual(OverlayLayout.origin(in: frame, preferences: prefs), CGPoint(x: -917, y: 76))
+        XCTAssertEqual(OverlayLayout.origin(in: frame, preferences: prefs), CGPoint(x: -976, y: 106))
         prefs.position = .left
         prefs.bottomInset = 0
         XCTAssertEqual(OverlayLayout.origin(in: frame, preferences: prefs), CGPoint(x: -1428, y: 64))
         prefs.position = .right
         prefs.bottomInset = 80
-        XCTAssertEqual(OverlayLayout.origin(in: frame, preferences: prefs), CGPoint(x: -406, y: 144))
+        XCTAssertEqual(OverlayLayout.origin(in: frame, preferences: prefs), CGPoint(x: -524, y: 144))
     }
 
     @MainActor
@@ -74,7 +74,7 @@ final class OverlayTests: XCTestCase {
                 hud.status = "No audio was captured. Check your microphone and try again."
                 let card = DictationCard(hud: hud, fontSize: size, mascot: NSImage(size: NSSize(width: 22, height: 22)),
                                          listening: "Dictating", placeholder: "Listening…")
-                XCTAssertEqual(ImageRenderer(content: card).nsImage?.size, CGSize(width: 394, height: 108))
+                XCTAssertEqual(ImageRenderer(content: card).nsImage?.size, CGSize(width: 512, height: 108))
             }
         }
     }
@@ -119,7 +119,7 @@ final class OverlayTests: XCTestCase {
             var heights: [Int] = []
             var height = 0
             for y in 76..<210 {
-                let hasInk = stride(from: recording ? 130 : 36, to: 750, by: 3).contains { x in
+                let hasInk = stride(from: recording ? 130 : 36, to: bitmap.pixelsWide - 36, by: 3).contains { x in
                     (bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.redComponent ?? 1) < 0.5
                 }
                 if hasInk {

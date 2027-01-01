@@ -10,7 +10,7 @@ Voice Buddy 是一款基于 **MIT 协议开源**、从底层遵循「本地优�
 
 全部语音识别与文本润色均在 Apple Silicon 芯片本地完成，音频和文字绝不离开你的 Mac，全部 Swift 源码均在 GitHub 公开可审计。
 
-<img src="docs/images/00_recording_overlay.png" width="394" alt="Voice Buddy 听写浮窗" />
+<img src="docs/images/00_recording_overlay.png" width="512" alt="Voice Buddy 听写浮窗" />
 
 听写浮窗显示录音状态、音量和实时转写。文字超过两行时，浮窗向上展开。超过三行后，文字向上滚动，始终显示最新三行。打开「设置 → 通用 → 听写浮窗」，可以调整外观、字号、位置和底部间距。点击「预览浮窗」即可查看效果，无需录音。
 

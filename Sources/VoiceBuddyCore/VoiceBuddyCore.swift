@@ -179,7 +179,7 @@ public struct OverlayPreferences: Codable, Equatable {
     public var position: Position = .center
     public var appearance: Appearance = .system
     public var fontSize = 16
-    public var bottomInset = 12
+    public var bottomInset = 42
 
     public init() {}
 }

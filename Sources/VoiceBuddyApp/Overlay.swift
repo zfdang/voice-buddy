@@ -3,7 +3,7 @@ import SwiftUI
 import VoiceBuddyCore
 
 enum OverlayLayout {
-    static let size = CGSize(width: 394, height: 108)
+    static let size = CGSize(width: 512, height: 108)
     // Reserve the extra line above the card so the panel never moves while typing.
     static let panelSize = CGSize(width: size.width, height: size.height + 32)
     static let radius: CGFloat = 18
