@@ -21,7 +21,7 @@
 | [hummingbird](https://github.com/hummingbird-project/hummingbird) | 2.16.0 | 2.28.1 | speech-swift 限制为 >=2.5.0、<2.17.0。 |
 | [hummingbird-websocket](https://github.com/hummingbird-project/hummingbird-websocket) | 2.6.0 | 2.8.1 | speech-swift 限制为 >=2.6.0、<2.7.0。 |
 | [keyboardshortcuts](https://github.com/sindresorhus/KeyboardShortcuts) | 3.1.0 | 3.1.0 | 已是最新稳定版。 |
-| [launchatlogin](https://github.com/sindresorhus/LaunchAtLogin) | 5.0.2 | 5.0.2 | 已是最新稳定版。 |
+| [launchatlogin](https://github.com/sindresorhus/LaunchAtLogin-Legacy) | 5.0.2 | 5.0.2 | 已是最新稳定版。 |
 | [mlx-swift](https://github.com/ml-explore/mlx-swift) | 0.31.4 | 0.33.0 | mlx-swift-lm 3.31.4 限制在 0.31.x。需要在语音引擎 fork 中配套升级并验证推理。 |
 | [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm) | 3.31.4 | 3.32.3 | speech-swift 精确固定 3.31.4。 |
 | [sparkle](https://github.com/sparkle-project/Sparkle) | 2.10.1 | 2.10.1 | 已是最新稳定版。 |
